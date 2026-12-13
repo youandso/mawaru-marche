@@ -771,7 +771,7 @@
           <li>盤面に出た子の効果が発動して<b>スコア決算</b>。ボックスに残った子はお休み</li>
           <li>ボックスは📦ボタンでいつでも点数・効果の数字つきで見られる。削除アイテムは候補を選ぶ前に使おう</li>
           <li>候補の出現率（1枠あたり）：<b>★1 約70% / ★2 約22% / ★3 約8%</b>。シリーズは5つとも均等で、通常時は変わらない（レア寄りイベントのターンを除く）</li>
-          <li><b>30ターン勝負では10・20ターン目、5ターン判定では10ターン目ごと</b>の開始時にイベント発生（30ターン勝負の30ターン目には出ない）。ランダムな3択から1つ選ぶ（スキップ不可）：削除・更新の回数が増える、★3や仲間の★2がもらえる、スコア加算、候補がレア寄りになる、複製・無料削除・成長など。選ぶ画面では今のボックス（シリーズ別の個数・削除／更新の残り回数・中身の数字）を見ながら選べる</li>
+          <li><b>30ターン勝負では10・20ターン目、5ターン判定では10ターン目ごと</b>の開始時にイベント発生（30ターン勝負の30ターン目には出ない）。ランダムな3択から1つ選ぶ（スキップ不可）：削除・更新の回数が増える（この2つは出やすめで、それぞれ約57%の確率で3択に入る）、★3や仲間の★2がもらえる、スコア加算、候補がレア寄りになる、複製・無料削除・成長など。選ぶ画面では今のボックス（シリーズ別の個数・削除／更新の残り回数・中身の数字）を見ながら選べる</li>
         </ul>
       </div>
       <div class="rule">
@@ -1840,9 +1840,13 @@ function checkRareOffers(){
 /* ================= 節目ターンのイベント =================
    30ターン勝負は10・20ターン目のみ（30ターン目には出さない）、
    5ターン判定は10ターン目ごとの開始時に、ランダムな3択から1つ選ぶ（スキップ不可）。
-   同じイベントは3択の中で重複しない。もらえるアイテム等は選ぶ前に見える。 */
+   同じイベントは3択の中で重複しない。もらえるアイテム等は選ぶ前に見える。
+   削除・更新は出やすめ：重みを他イベントの3倍にした重み付き抽選（重複なし）。
+   通常時（全10種）は削除・更新がそれぞれ約57%の確率で3択に入り、
+   他は各約23%。どちらか一方は約85%、両方は約29%で並ぶ。 */
 var EVENT_IDS = ["remove2","reroll2","star3","seriesStar2","random2",
                  "score500","rare","duplicate","freeDelete","growth"];
+var EVENT_WEIGHTS = { remove2:3, reroll2:3 }; /* 未指定は重み1 */
 function randOf(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
 function dominantSeries(){
   var counts = [0,0,0,0,0];
@@ -1895,11 +1899,19 @@ function drawEventChoices(){
        && (id === "duplicate" || id === "freeDelete" || id === "growth")) return false;
     return true;
   });
-  for(var i = pool.length - 1; i > 0; i--){
-    var j = Math.floor(Math.random() * (i + 1));
-    var tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
+  /* 重み付きで1つずつ引いてプールから除く（3択内の重複なし） */
+  var picked = [];
+  while(picked.length < 3 && pool.length){
+    var total = 0;
+    pool.forEach(function(id){ total += EVENT_WEIGHTS[id] || 1; });
+    var r = Math.random() * total, idx = pool.length - 1;
+    for(var i = 0; i < pool.length; i++){
+      r -= EVENT_WEIGHTS[pool[i]] || 1;
+      if(r < 0){ idx = i; break; }
+    }
+    picked.push(pool.splice(idx, 1)[0]);
   }
-  return pool.slice(0, 3).map(makeEventChoice);
+  return picked.map(makeEventChoice);
 }
 function eventInfo(c){
   var it = c.itemId ? BY_ID[c.itemId] : null;
