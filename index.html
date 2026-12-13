@@ -1467,7 +1467,8 @@ function loadPrefs(){
     document.getElementById("speed-btn").textContent = ["▶ふつう", "▶▶はやい", "⏭即決算"][speedMode];
   }
   if(typeof pr.bgmOn === "boolean") bgmOn = pr.bgmOn;
-  if(pr.lang === "ja" || pr.lang === "en") lang = pr.lang;
+  /* 保存済み設定を優先するが、?lang=en|ja の明示指定があるときはそちらを優先 */
+  if(!urlLangParam && (pr.lang === "ja" || pr.lang === "en")) lang = pr.lang;
   syncBgmButton();
 }
 function mvpInfo(){
@@ -3430,7 +3431,41 @@ document.getElementById("install-dismiss").addEventListener("click", function(){
 var LS_PROFILE = "mawaru-marche-profile-v1";
 var LS_DAILY = "mawaru-marche-daily-v1";
 var LS_CLIENT = "mawaru-marche-client-v1";
-var lang = (navigator.language || "ja").toLowerCase().indexOf("ja") === 0 ? "ja" : "en";
+/* 初期言語の決定順: ?lang=en|ja の明示指定 > 保存済み設定（loadPrefs で上書き）
+   > itch.io 経由なら英語 > ブラウザ言語。
+   itch.io の HTML ゲームは html-classic.itch.zone の iframe 内で動くため、
+   自分のホスト名・リファラ・祖先オリジン（親ページ youandso.itch.io）の
+   いずれかが itch.io / itch.zone なら itch.io 経由と判定する。
+   itch.io から外部リンクで開かれた場合もリファラで拾える。 */
+var urlLangParam = null;
+var lang = (function(){
+  try{
+    var q = new URLSearchParams(window.location.search).get("lang");
+    if(q){
+      q = q.toLowerCase();
+      if(q === "en" || q === "ja") urlLangParam = q;
+    }
+  }catch(e){}
+  if(urlLangParam) return urlLangParam;
+  function isItchHost(host){
+    host = (host || "").toLowerCase();
+    return host === "itch.io" || host.slice(-8) === ".itch.io"
+        || host === "itch.zone" || host.slice(-10) === ".itch.zone";
+  }
+  try{
+    if(isItchHost(window.location.hostname)) return "en";
+    if(document.referrer && isItchHost(new URL(document.referrer).hostname)) return "en";
+    var ancestors = window.location.ancestorOrigins;
+    if(ancestors){
+      for(var i = 0; i < ancestors.length; i++){
+        try{
+          if(isItchHost(new URL(ancestors[i]).hostname)) return "en";
+        }catch(e2){ /* 不透明オリジン "null" 等は読み飛ばす */ }
+      }
+    }
+  }catch(e){}
+  return (navigator.language || "ja").toLowerCase().indexOf("ja") === 0 ? "ja" : "en";
+})();
 var bgmOn = false;
 function L(ja, en){ return lang === "en" ? en : ja; }
 
