@@ -361,6 +361,74 @@
     .ranking{padding:10px}
     .ranking-card{padding:16px 12px 12px; max-height:calc(100dvh - 20px)}
   }
+
+  /* ---------- box confirm modal / delete dialog / spin ---------- */
+  .box-open-btn{background:var(--panel); border-color:var(--line); color:var(--ink)}
+  .spin-btn{grid-column:1/-1; border:0; border-radius:999px; padding:15px 20px;
+    background:linear-gradient(135deg,var(--green),var(--green-d)); color:#fff;
+    font-weight:800; font-size:1.12rem; box-shadow:0 8px 20px rgba(29,158,98,.45); width:100%}
+  .spin-btn:active{transform:scale(.98)}
+  .picked-card{grid-column:1/-1; display:flex; align-items:center; gap:14px;
+    background:var(--panel2); border:3px solid var(--line); border-radius:18px; padding:10px 16px}
+  .picked-card .face{width:58px; height:58px; flex:none}
+  .picked-card .nm{font-weight:800; font-size:1.02rem; line-height:1.3}
+  .picked-card .nums{font-weight:800; color:var(--green-d); font-size:.9rem; font-variant-numeric:tabular-nums}
+  @media (prefers-color-scheme: dark){ .picked-card .nums{color:var(--green)} }
+  .picked-card .tag{color:var(--sub); font-weight:700; font-size:.8rem; line-height:1.5}
+  .boxmodal{position:fixed; inset:0; z-index:85; background:rgba(13,36,25,.66);
+    display:flex; align-items:center; justify-content:center; padding:16px}
+  .boxmodal[hidden]{display:none}
+  .boxmodal-card{background:var(--panel); border-radius:24px; padding:20px 18px 16px; width:100%; max-width:560px;
+    max-height:calc(100dvh - 32px); display:flex; flex-direction:column; box-shadow:var(--shadow)}
+  .boxmodal-head{display:flex; align-items:center; justify-content:space-between; gap:10px}
+  .boxmodal-head h3{margin:0; font-size:1.25rem}
+  .boxmodal-sub{color:var(--sub); font-weight:700; font-size:.86rem; line-height:1.6; margin:6px 2px 0}
+  .boxmodal-sub b{color:var(--ink)}
+  .boxmodal-body{overflow-y:auto; min-height:100px; margin-top:10px; padding-right:2px}
+  .box-rows{display:grid; gap:8px}
+  .box-row{display:flex; align-items:center; gap:12px; width:100%; text-align:left;
+    background:var(--panel2); border:2px solid var(--line); border-radius:16px; padding:8px 12px; color:var(--ink)}
+  .box-row:disabled{opacity:1; cursor:default}
+  .box-row.armed{border-color:#e57373; cursor:pointer}
+  .box-row.armed:active{transform:scale(.99)}
+  .box-row .face{width:48px; height:48px; flex:none}
+  .box-row .meta{flex:1; min-width:0}
+  .box-row .nm{font-weight:800; font-size:.96rem; line-height:1.3}
+  .box-row .nm .st{color:var(--gold); font-size:.8rem; letter-spacing:.1em}
+  .box-row .nums{font-weight:800; color:var(--green-d); font-size:.86rem; font-variant-numeric:tabular-nums; line-height:1.45}
+  @media (prefers-color-scheme: dark){ .box-row .nums{color:var(--green)} }
+  .box-row .tag{color:var(--sub); font-weight:700; font-size:.76rem; line-height:1.5}
+  .box-row .cnt-badge{background:var(--green); color:#fff; border-radius:999px; padding:2px 11px;
+    font-size:.84rem; font-weight:800; flex:none; font-variant-numeric:tabular-nums}
+  .boxmodal-foot{display:flex; flex-wrap:wrap; gap:10px; margin-top:14px}
+  .boxmodal-foot .spin-btn{flex:1 1 100%; padding:14px 20px; font-size:1.08rem}
+  .boxmodal-foot .action-btn{min-width:0}
+  .del-armed-note{background:#fde8e8; border:2px solid #e57373; color:#8f1d1d; font-weight:800;
+    border-radius:14px; padding:9px 14px; margin:10px 0 0; font-size:.9rem; line-height:1.55}
+  @media (prefers-color-scheme: dark){ .del-armed-note{background:#4a1d1d; color:#ffb3b3} }
+  .del-dialog{position:fixed; inset:0; z-index:96; background:rgba(13,36,25,.66);
+    display:flex; align-items:center; justify-content:center; padding:18px}
+  .del-dialog[hidden]{display:none}
+  .del-card{background:var(--panel); border-radius:22px; padding:22px; text-align:center;
+    max-width:360px; width:100%; box-shadow:var(--shadow)}
+  .del-card .face{width:84px; height:84px; margin:0 auto}
+  .del-card h3{margin:8px 0 2px; font-size:1.25rem}
+  .del-card .nums{font-weight:800; color:var(--green-d); font-variant-numeric:tabular-nums; line-height:1.6}
+  @media (prefers-color-scheme: dark){ .del-card .nums{color:var(--green)} }
+  .del-card .tag{color:var(--sub); font-weight:700; font-size:.86rem; line-height:1.6; margin:4px 0 0}
+  .del-card .warn{color:var(--sub); font-weight:700; line-height:1.65; margin:12px 0 18px; font-size:.92rem}
+  .del-card .row{display:flex; gap:10px; justify-content:center; flex-wrap:wrap}
+  @media (max-width:560px){
+    .boxmodal{padding:10px}
+    .boxmodal-card{padding:16px 12px 12px; max-height:calc(100dvh - 20px)}
+    .box-row{gap:9px; padding:7px 10px}
+    .box-row .face{width:42px; height:42px}
+    .box-row .nm{font-size:.9rem}
+    .box-row .nums{font-size:.8rem}
+    .box-row .tag{font-size:.7rem}
+    .picked-card .face{width:48px; height:48px}
+    .spin-btn{padding:13px 16px; font-size:1.05rem}
+  }
   .foot{margin-top:30px; color:var(--sub); font-size:.82rem; font-weight:700; line-height:1.7; text-align:center}
   @media (max-width:560px){
     .wrap{padding:8px 8px 36px}
@@ -427,6 +495,7 @@
       <span class="brand-sub">ルーレット再配置パズル</span>
     </div>
     <div class="brand-right">
+      <button class="rank-btn box-open-btn" id="box-open-btn" aria-label="ボックスの中身を見る">📦<span class="rank-btn-label"> ボックス</span></button>
       <button class="rank-btn" id="ranking-btn" aria-label="みんなのオンラインランキングを開く">🏆<span class="rank-btn-label"> ランキング</span></button>
       <div class="best-chip" id="best-chip" title="このモードのベストスコア">ベスト <b id="best-value">—</b></div>
     </div>
@@ -443,7 +512,7 @@
       <button class="tool-btn" id="restart-btn" aria-label="最初からやり直す">↺ 最初</button>
     </div>
   </div>
-  <p class="lead"><b>3つから1つ選ぶ</b>とボックスに入って、全員で<b>ルーレット再配置</b>。盤面に出た最大16個だけが点数をくれるよ。シリーズは<b>色とマーク</b>で一目で分かる：<b>フルーツ</b>は王様、<b>野菜</b>は増える、<b>きのこ</b>は合算、<b>お菓子</b>はペア、<b>どうぐ</b>は汎用だよ。</p>
+  <p class="lead"><b>3つから1つ選んで</b>ボックスを確認、削除アイテムを使うか決めて<b>「ルーレットをまわす」</b>で全員再配置。盤面に出た最大16個だけが点数をくれるよ。シリーズは<b>色とマーク</b>で一目で分かる：<b>フルーツ</b>は王様、<b>野菜</b>は増える、<b>きのこ</b>は合算、<b>お菓子</b>はペア、<b>どうぐ</b>は汎用だよ。</p>
 
   <div class="stats">
     <div class="stat"><div class="k">ターン</div><div class="v" id="stat-turn">1</div></div>
@@ -457,7 +526,7 @@
     <section class="board-card" id="board-card" aria-label="盤面">
       <div class="board-head">
         <h2>4×4 盤面</h2>
-        <span id="board-note">選ぶとルーレットで再配置されるよ</span>
+        <span id="board-note">選んだらボックス確認→ルーレットボタンだよ</span>
       </div>
       <div class="fx-caption" id="fx-caption" aria-live="polite"></div>
       <div class="board" id="board"></div>
@@ -493,12 +562,13 @@
 
     <div class="side">
       <section class="panel offers-panel" id="offers-panel" aria-label="候補">
-        <h2>どれをボックスに入れる？</h2>
+        <h2 id="offers-title">どれをボックスに入れる？</h2>
         <p class="hint">出現率は最後まで一定。候補1枠あたり ★1 約70% / ★2 約22% / ★3 約8% で、シリーズは5つ均等だよ。色とマークがシリーズの目印。1つのシリーズに寄せるほど、中心キャラや合算が強くなるよ。</p>
         <div class="offers" id="offers"></div>
         <div class="offer-actions">
           <button class="action-btn" id="reroll-btn">候補を更新する<span class="cnt" id="reroll-cnt">×3</span></button>
-          <button class="action-btn" id="remove-btn">ボックスから除去<span class="cnt" id="remove-cnt">×3</span></button>
+          <button class="action-btn" id="box-view-btn">📦 ボックス確認</button>
+          <button class="action-btn" id="remove-btn">削除アイテム<span class="cnt" id="remove-cnt">×3</span></button>
         </div>
       </section>
 
@@ -519,9 +589,10 @@
       <div class="rule">
         <h3>1ターンの流れ</h3>
         <ul>
-          <li>候補3つから<b>1つ選んで</b>ボックスへ（候補の更新・ボックスからの除去もできる）</li>
-          <li>ボックスから<b>最大16個</b>がランダムに選ばれ、4×4盤面に<b>ルーレット再配置</b></li>
-          <li>盤面に出た子の効果が発動して<b>スコア決算</b>。ボックスに残った子はお休み</li>
+          <li>候補3つから<b>1つ選んで</b>ボックスへ</li>
+          <li><b>ボックスの中身を確認</b>（点数・効果の数字つき）。削除アイテムを使うならここで</li>
+          <li><b>「ルーレットをまわす」</b>を押すと、ボックスから<b>最大16個</b>がランダムに選ばれて4×4盤面に<b>再配置</b></li>
+          <li>盤面に出た子の効果が発動して<b>スコア決算</b>。ボックスに残った子はお休み。ボックスは📦ボタンでいつでも見られる</li>
           <li>候補の出現率（1枠あたり）：<b>★1 約70% / ★2 約22% / ★3 約8%</b>。シリーズは5つとも均等で、最後まで変わらない</li>
         </ul>
       </div>
@@ -530,7 +601,7 @@
         <ul>
           <li><b>フルーツ（ピンク）</b>：中心の王様が周囲のフルーツに自分の点数を加算</li>
           <li><b>野菜（緑）</b>：供給役が毎ターン仲間を増やす。数が多いほど全員アップ</li>
-          <li><b>きのこ（紫）</b>：小さい仲間を集めて、女王がその合計点になる</li>
+          <li><b>きのこ（紫）</b>：小さい仲間を集めて、女王が合計点×1.5を加算</li>
           <li><b>お菓子（金）</b>：決まったペアが盤面にそろうと両方ぐっとアップ</li>
           <li><b>どうぐ（青）</b>：どのシリーズとも組める汎用。乗算やコピー担当</li>
         </ul>
@@ -538,10 +609,10 @@
       <div class="rule">
         <h3>中心・合算・コピー</h3>
         <ul>
-          <li><b>すいか大王</b>：隣のフルーツに自分の点数を加算して、さらに×1.3。5ターンごとに自分も×1.3成長</li>
-          <li><b>きのこの女王</b>：盤面のきのこ全員の合計点が自分の点数になる</li>
-          <li><b>にじの鏡</b>：盤面で一番高い子の点数をコピーして×1.5</li>
-          <li>供給で増えすぎると強い子が出にくくなる。除去で割合を調整しよう</li>
+          <li><b>すいか大王</b>：隣のフルーツに自分の点数を加算して、さらに×1.2。5ターンごとに自分も×1.2成長</li>
+          <li><b>きのこの女王</b>：盤面のきのこの合計点×1.5を自分の点数に加算</li>
+          <li><b>にじの鏡</b>：盤面で一番高い子の点数をコピーして×1.4</li>
+          <li>供給で増えすぎると強い子が出にくくなる。削除アイテムで割合を調整しよう</li>
         </ul>
       </div>
       <div class="rule">
@@ -549,7 +620,7 @@
         <ul>
           <li><b>30ターン勝負</b>：30ターン終了時の最終スコアでランク判定</li>
           <li><b>5ターン判定</b>：5ターンごとに目標スコアを判定。届かなければ終了、届けば次の目標へ</li>
-          <li>候補の更新は5ターンごとに1回分もらえる。除去は最初に3回分</li>
+          <li>候補の更新は5ターンごとに1回分もらえる。削除アイテムは最初に3回分</li>
           <li>ルーレットと決算は<b>盤面タップで早送り</b>できる。右上の速度ボタンで「ふつう／はやい／即決算」も切り替えられる</li>
         </ul>
       </div>
@@ -563,6 +634,20 @@
   </details>
 
   <p class="foot">まわるマルシェ — 候補を選んで、ルーレットで回して、シリーズをそろえて点数を伸ばそう。<br>途中でも閉じて大丈夫。次に開くと、つづきから再開できるよ。</p>
+
+  <div class="boxmodal" id="boxmodal" hidden>
+    <div class="boxmodal-card" role="dialog" aria-modal="true" aria-labelledby="boxmodal-title">
+      <div class="boxmodal-head">
+        <h3 id="boxmodal-title">ボックスの中身</h3>
+        <button class="ranking-close" id="boxmodal-close" aria-label="ボックス確認を閉じる">✕</button>
+      </div>
+      <p class="boxmodal-sub" id="boxmodal-sub"></p>
+      <div class="box-summary" id="boxmodal-summary" style="margin-top:10px"></div>
+      <p class="del-armed-note" id="boxmodal-armed" hidden></p>
+      <div class="boxmodal-body" id="boxmodal-body"></div>
+      <div class="boxmodal-foot" id="boxmodal-foot"></div>
+    </div>
+  </div>
 
   <div class="ranking" id="ranking" hidden>
     <div class="ranking-card" role="dialog" aria-modal="true" aria-labelledby="ranking-title">
@@ -589,6 +674,19 @@
       </div>
     </div>
   </div>
+  <div class="del-dialog" id="del-dialog" hidden>
+    <div class="del-card" role="alertdialog" aria-modal="true" aria-labelledby="del-title" aria-describedby="del-warn">
+      <div id="del-face"></div>
+      <h3 id="del-title">削除する？</h3>
+      <div class="nums" id="del-nums"></div>
+      <p class="tag" id="del-tag"></p>
+      <p class="warn" id="del-warn"></p>
+      <div class="row">
+        <button class="btn-ghost" id="del-cancel">やめる</button>
+        <button class="btn-danger" id="del-ok">削除する</button>
+      </div>
+    </div>
+  </div>
 </div>
 <script>
 "use strict";
@@ -596,7 +694,7 @@
 var SERIES = [
   { id:"fruit",    name:"フルーツ", color:"#e84a7f", desc:"王様型：中心が周囲のフルーツに自分の点数を加算" },
   { id:"veggie",   name:"野菜",     color:"#2e9e4f", desc:"供給型：仲間を増やして、数の力で全員アップ" },
-  { id:"mushroom", name:"きのこ",   color:"#7a4fd0", desc:"合算型：小さい仲間を集めて女王が合計点になる" },
+  { id:"mushroom", name:"きのこ",   color:"#7a4fd0", desc:"合算型：小さい仲間を集めて、女王が合計点×1.5を加算" },
   { id:"sweets",   name:"お菓子",   color:"#d97706", desc:"ペア型：決まった組み合わせがそろうと両方アップ" },
   { id:"tool",     name:"どうぐ",   color:"#2b7fd4", desc:"汎用型：どのシリーズとも組める乗算・コピー担当" }
 ];
@@ -627,10 +725,10 @@ var ITEMS = [
   F("corn","とうもろこし",1,2,24,"supply",{supply:"cucumber",c1:"#ffd93b",c2:"#e8bc12",shape:"corn",deco:"none"}),
   F("cabbage","はくさい女王",1,3,45,"supply2",{c1:"#a8dba8",c2:"#7cb87c",shape:"cabbage",deco:"crown"}),
   /* きのこ：合算型 */
-  F("shiitake","しいたけ",2,1,10,"shroom",{c1:"#a9744f",c2:"#85552f",shape:"shroom",deco:"none"}),
-  F("shimeji","しめじ",2,1,7,"shroom",{c1:"#d9c8a9",c2:"#b8a37e",shape:"shroom",deco:"none"}),
-  F("enoki","えのき",2,1,8,"supply",{supply:"shimeji",prob:.6,c1:"#f2e8d5",c2:"#d9c8a9",shape:"enoki",deco:"none"}),
-  F("maitake","まいたけ",2,1,12,"shroom",{c1:"#c9a87c",c2:"#a37f52",shape:"shroom",deco:"none"}),
+  F("shiitake","しいたけ",2,1,13,"shroom",{c1:"#a9744f",c2:"#85552f",shape:"shroom",deco:"none"}),
+  F("shimeji","しめじ",2,1,10,"shroom",{c1:"#d9c8a9",c2:"#b8a37e",shape:"shroom",deco:"none"}),
+  F("enoki","えのき",2,1,10,"supply",{supply:"shimeji",prob:.6,c1:"#f2e8d5",c2:"#d9c8a9",shape:"enoki",deco:"none"}),
+  F("maitake","まいたけ",2,1,15,"shroom",{c1:"#c9a87c",c2:"#a37f52",shape:"shroom",deco:"none"}),
   F("eringi","エリンギ",2,2,22,"pair",{partner:"mash",c1:"#e8dcc4",c2:"#c9b48f",shape:"shroom",deco:"none"}),
   F("mash","マッシュルーム",2,2,22,"pair",{partner:"eringi",c1:"#f5efe0",c2:"#d9cdb2",shape:"shroom",deco:"none"}),
   F("kinoko","きのこの女王",2,3,30,"sum",{c1:"#9b5de5",c2:"#7a3fc9",shape:"shroom",deco:"crown"}),
@@ -658,21 +756,21 @@ function tagText(it){
   switch(it.fx){
     case "guard":    return "王様の隣だと、王様の点数が加算される";
     case "center2":  return "中心：隣のフルーツに自分の点数を加算";
-    case "center3":  return "大王：隣のフルーツに加算して×1.3。5ターンごとに自分も×1.3成長";
-    case "swarm":    return "野菜が多いほど全員アップ（1個につき+15%）";
+    case "center3":  return "大王：隣のフルーツに加算して×1.2。5ターンごとに自分も×1.2成長";
+    case "swarm":    return "野菜が多いほど全員アップ（1個につき+18%）";
     case "supply":   return "供給：盤面に出ると"+BY_ID[it.supply].name+"をボックスに増やす"+(it.prob<1?"（"+Math.round(it.prob*100)+"%）":"");
     case "supply2":  return "供給：盤面に出ると野菜★1を2個ボックスに増やす";
     case "shroom":   return "女王がいると、その合計点の材料になる";
-    case "sum":      return "合算：盤面のきのこ全員の合計点が自分の点数になる";
+    case "sum":      return "合算：盤面のきのこの合計点×1.5を自分の点数に加算";
     case "pair":     return "ペア："+BY_ID[it.partner].name+"と盤面でそろうと両方×2.6";
     case "pairall":  return "お菓子全員×1.6";
     case "support30":return "汎用：隣の子全員+30%";
     case "basket":   return "汎用：盤面の種類数×9点が加算される";
-    case "scissors": return "汎用：盤面に出ると除去回数+1（1回だけ）";
+    case "scissors": return "汎用：盤面に出ると削除アイテム+1（1回だけ）";
     case "ribbon":   return "汎用：隣の★2以上の子×1.6";
-    case "fertilizer":return "汎用：隣の子全員×1.8";
+    case "fertilizer":return "汎用：隣の子全員×1.6";
     case "lamp":     return "汎用：盤面の子全員+15%";
-    case "mirror":   return "コピー：一番高い子の点数をコピーして×1.5";
+    case "mirror":   return "コピー：一番高い子の点数をコピーして×1.4";
   }
   return "";
 }
@@ -851,12 +949,12 @@ function fruitSVG(it){
 
 /* ================= game state ================= */
 var TURN_LIMIT = 30;
-/* レア率低下（★3 10%→8%）に合わせ、シミュレーションで約1割下げた目標 */
-var THRESHOLDS = {5:400,10:2200,15:5000,20:7700,25:10500,30:13200,35:16200,40:19800,45:23800,50:28400};
+/* 序盤は初心者でも通れて後半ほど厳しい目標（各戦略3,000回のシミュレーションで調整） */
+var THRESHOLDS = {5:150,10:900,15:2600,20:5600,25:9200,30:14000,35:19500,40:25500,45:32000,50:39500};
 function thresholdFor(turn){
   if(THRESHOLDS[turn]) return THRESHOLDS[turn];
   var extra = (turn-50)/5;
-  return 28400 + extra*5400 + extra*(extra-1)/2*720;
+  return 39500 + extra*8500 + extra*(extra-1)/2*1200;
 }
 var state = null;
 var gameSeq = 0;
@@ -897,13 +995,15 @@ function startGame(mode){
   gameSeq++;
   state = {
     mode: mode, turn: 1, score: 0, box: [], offers: drawOffers(),
-    rerolls: 3, removes: 3, phase: "choose",
+    rerolls: 3, removes: 3, phase: "choose", pickedId: null,
     board: {}, points: {}, log: [],
-    removeMode: false, confirmKey: null, bestGain: 0, bestTurn: 0, mvpPoints: {}
+    removeMode: false, bestGain: 0, bestTurn: 0, mvpPoints: {}
   };
   document.getElementById("mode-limit").setAttribute("aria-pressed", mode==="limit" ? "true" : "false");
   document.getElementById("mode-threshold").setAttribute("aria-pressed", mode==="threshold" ? "true" : "false");
   document.getElementById("over").classList.remove("show");
+  document.getElementById("boxmodal").hidden = true;
+  document.getElementById("del-dialog").hidden = true;
   skipFx = true; setCaption("");
   document.getElementById("board-card").classList.remove("tappable");
   setMessage(mode==="limit"
@@ -935,12 +1035,13 @@ function isPristine(){
       && state.rerolls === 3 && state.removes === 3;
 }
 function saveGame(){
-  if(!state || state.phase !== "choose") return;
+  if(!state || (state.phase !== "choose" && state.phase !== "confirm")) return;
   if(isPristine()){ lsRemove(LS_SAVE); return; }
   lsSet(LS_SAVE, {
     v: 1, mode: state.mode, turn: state.turn, score: state.score,
     box: state.box.map(function(b){ return {uid:b.uid, itemId:b.itemId, mult:b.mult, used:!!b.used}; }),
     offers: state.offers.slice(), rerolls: state.rerolls, removes: state.removes,
+    phase: state.phase, pickedId: state.pickedId,
     board: Object.keys(state.board).map(function(cell){ return {cell:Number(cell), uid:state.board[cell].uid}; }),
     points: state.points, log: state.log.slice(),
     bestGain: state.bestGain, bestTurn: state.bestTurn, mvpPoints: state.mvpPoints
@@ -981,9 +1082,11 @@ function restoreGame(){
     box: box, offers: d.offers.slice(),
     rerolls: Math.max(0, Math.min(99, Math.floor(d.rerolls) || 0)),
     removes: Math.max(0, Math.min(99, Math.floor(d.removes) || 0)),
-    phase: "choose", board: board, points: points,
+    phase: (d.phase === "confirm" && BY_ID[d.pickedId]) ? "confirm" : "choose",
+    pickedId: BY_ID[d.pickedId] ? d.pickedId : null,
+    board: board, points: points,
     log: Array.isArray(d.log) ? d.log.filter(function(l){ return typeof l === "string"; }).slice(0,4) : [],
-    removeMode: false, confirmKey: null,
+    removeMode: false,
     bestGain: (typeof d.bestGain === "number") ? d.bestGain : 0,
     bestTurn: (typeof d.bestTurn === "number") ? d.bestTurn : 0,
     mvpPoints: mvpPoints
@@ -993,7 +1096,9 @@ function restoreGame(){
   document.getElementById("over").classList.remove("show");
   skipFx = true; setCaption("");
   document.getElementById("board-card").classList.remove("tappable");
-  setMessage("前回のつづきから再開したよ（"+state.turn+"ターン目・"+fmt(state.score)+"点）。候補から1つ選んでね。");
+  setMessage(state.phase === "confirm"
+    ? "前回のつづきだよ（"+state.turn+"ターン目・"+fmt(state.score)+"点）。ボックスを確認して、ルーレットをまわそう。"
+    : "前回のつづきから再開したよ（"+state.turn+"ターン目・"+fmt(state.score)+"点）。候補から1つ選んでね。");
   render();
   return true;
 }
@@ -1240,7 +1345,9 @@ document.getElementById("confirm").addEventListener("click", function(ev){
 });
 document.addEventListener("keydown", function(ev){
   if(ev.key !== "Escape") return;
-  if(!document.getElementById("ranking").hidden) closeRanking();
+  if(!document.getElementById("del-dialog").hidden) closeDeleteDialog();
+  else if(!document.getElementById("boxmodal").hidden) closeBoxModal();
+  else if(!document.getElementById("ranking").hidden) closeRanking();
   else if(!document.getElementById("confirm").hidden) closeConfirm(false);
 });
 window.addEventListener("pagehide", saveGame);
@@ -1276,7 +1383,7 @@ function scoreBoard(board){
   });
   /* 2) 野菜の数の力 */
   if(seriesCount[1] >= 3){
-    var vegMult = 1 + 0.15*(seriesCount[1]-1);
+    var vegMult = 1 + 0.18*(seriesCount[1]-1);
     cells.forEach(function(cell){
       if(BY_ID[board[cell].itemId].series===1) val[cell] *= vegMult;
     });
@@ -1304,7 +1411,7 @@ function scoreBoard(board){
     notes.push("パフェ姫でお菓子全員 ×1.6");
     events.push({cells:cells.filter(function(c){return BY_ID[board[c].itemId].series===3;}), label:"パフェ姫でお菓子全員 ×1.6"});
   }
-  /* 5) 中心キャラ：隣のフルーツに自分の点数を加算（大王はさらに×1.3） */
+  /* 5) 中心キャラ：隣のフルーツに自分の点数を加算（大王はさらに×1.2） */
   cells.forEach(function(cell){
     var it = BY_ID[board[cell].itemId];
     if(it.fx!=="center2" && it.fx!=="center3") return;
@@ -1312,14 +1419,14 @@ function scoreBoard(board){
     neighbors(cell).forEach(function(n){
       if(board[n] && BY_ID[board[n].itemId].series===0 && n!==cell){
         val[n] += add;
-        if(it.fx==="center3") val[n] *= 1.3;
+        if(it.fx==="center3") val[n] *= 1.2;
         hitCells.push(n);
       }
     });
     if(hitCells.length){
-      notes.push(it.name+"が隣のフルーツ"+hitCells.length+"個に +"+Math.round(add)+" 加算"+(it.fx==="center3"?"して×1.3":""));
+      notes.push(it.name+"が隣のフルーツ"+hitCells.length+"個に +"+Math.round(add)+" 加算"+(it.fx==="center3"?"して×1.2":""));
       events.push({cells:[cell].concat(hitCells),
-        label:it.name+"が隣のフルーツ"+hitCells.length+"個に +"+Math.round(add)+" 加算"+(it.fx==="center3"?"して×1.3":"")});
+        label:it.name+"が隣のフルーツ"+hitCells.length+"個に +"+Math.round(add)+" 加算"+(it.fx==="center3"?"して×1.2":"")});
     }
   });
   /* 6) かご：種類数ボーナス */
@@ -1336,22 +1443,22 @@ function scoreBoard(board){
   });
   cells.forEach(function(cell){
     if(BY_ID[board[cell].itemId].fx==="sum" && shroomSum > 0){
-      val[cell] += shroomSum;
-      notes.push("きのこの女王が仲間"+(seriesCount[2]-1)+"個の合計 +"+Math.round(shroomSum)+" を合算！");
+      val[cell] += shroomSum * 1.5;
+      notes.push("きのこの女王が仲間"+(seriesCount[2]-1)+"個の合計 +"+Math.round(shroomSum * 1.5)+" を合算！");
       events.push({cells:cells.filter(function(c){return BY_ID[board[c].itemId].series===2;}),
-                   label:"きのこの女王が仲間の合計 +"+Math.round(shroomSum)+" を合算！"});
+                   label:"きのこの女王が仲間の合計 +"+Math.round(shroomSum * 1.5)+" を合算！"});
     }
   });
-  /* 8) にじの鏡：一番高い子をコピー×1.5 */
+  /* 8) にじの鏡：一番高い子をコピー×1.4 */
   cells.forEach(function(cell){
     if(BY_ID[board[cell].itemId].fx!=="mirror") return;
     var best = 0, bestCell = -1;
     cells.forEach(function(o){ if(o!==cell && val[o] > best){ best = val[o]; bestCell = o; } });
     if(best > 0){
-      val[cell] = best * 1.5;
-      notes.push("にじの鏡が一番高い子をコピー ×1.5！");
+      val[cell] = best * 1.4;
+      notes.push("にじの鏡が一番高い子をコピー ×1.4！");
       events.push({cells:[cell, bestCell],
-        label:"にじの鏡が"+BY_ID[board[bestCell].itemId].name+"（"+Math.round(best)+"点）をコピー ×1.5！"});
+        label:"にじの鏡が"+BY_ID[board[bestCell].itemId].name+"（"+Math.round(best)+"点）をコピー ×1.4！"});
     }
   });
   /* 9) どうぐの乗算（隣・全体） */
@@ -1362,7 +1469,7 @@ function scoreBoard(board){
     if(it.fx==="lamp"){
       cells.forEach(function(o){ if(o!==cell) mult[o] *= 1.15; });
     } else if(it.fx==="support30" || it.fx==="fertilizer" || it.fx==="ribbon"){
-      var m = it.fx==="support30" ? 1.3 : it.fx==="fertilizer" ? 1.8 : 1.6;
+      var m = it.fx==="support30" ? 1.3 : 1.6; /* 肥料・リボンとも×1.6 */
       neighbors(cell).forEach(function(n){
         if(!board[n]) return;
         if(it.fx==="ribbon" && BY_ID[board[n].itemId].star < 2) return;
@@ -1426,18 +1533,32 @@ function setCaption(text){
   el.classList.toggle("show", !!text);
 }
 
-async function chooseOffer(index){
+/* ①候補を選ぶ → ②ボックス確認（削除判断）→ ③ルーレットボタンで配置・決算 */
+function pickOffer(index){
   if(!state || state.phase !== "choose") return;
-  var seq = gameSeq;
   var itemId = state.offers[index];
   var it = BY_ID[itemId];
   state.box.push(newInstance(itemId));
+  state.pickedId = itemId;
+  state.phase = "confirm";
+  state.removeMode = false;
+  setMessage(it.name+"をボックスへ！ 中身を確認して、よければルーレットをまわそう。");
+  beep(660, .12, 0, "triangle");
+  render();
+  saveGame();
+  openBoxModal();
+}
+
+async function spinRoulette(){
+  if(!state || state.phase !== "confirm") return;
+  closeBoxModal(true);
+  var seq = gameSeq;
   state.phase = "roulette";
-  state.removeMode = false; state.confirmKey = null;
+  state.removeMode = false;
   state.points = {};
   skipFx = false;
   var instant = reducedMotion || speedMode === 2;
-  setMessage(it.name+"をボックスへ！ ルーレットで全員再配置中…"+(instant?"":"（盤面タップで早送り）"));
+  setMessage("ルーレットをまわすよ！ 全員再配置中…"+(instant?"":"（盤面タップで早送り）"));
   render();
   document.getElementById("board-card").classList.add("tappable");
   beep(660, .12, 0, "triangle");
@@ -1523,6 +1644,7 @@ async function chooseOffer(index){
   }
   state.turn++;
   state.offers = drawOffers();
+  state.pickedId = null;
   state.phase = "choose";
   render();
   saveGame();
@@ -1551,14 +1673,14 @@ function resolveEffects(){
     } else if(it.fx==="scissors" && !inst.used){
       inst.used = true;
       state.removes++;
-      notes.push("はさみで除去回数 +1");
+      notes.push("はさみで削除アイテム +1");
     }
   });
-  /* すいか大王：5ターンごとに×1.3成長（ボックスにいても育つ） */
+  /* すいか大王：5ターンごとに×1.2成長（ボックスにいても育つ） */
   if(state.turn % 5 === 0){
     state.box.forEach(function(b){
       if(BY_ID[b.itemId].fx==="center3"){
-        b.mult = Math.round(b.mult * 1.3 * 100) / 100;
+        b.mult = Math.round(b.mult * 1.2 * 100) / 100;
         notes.push("すいか大王が成長して ×"+b.mult.toFixed(2)+" になった");
       }
     });
@@ -1579,11 +1701,11 @@ function gameOver(cleared, reason){
   var title, text, faceItem;
   if(state.mode === "limit"){
     var s = state.score;
-    var rank = s>=21500 ? ["伝説の収穫祭","suika"] :
-               s>=18200 ? ["マルシェ王","kinoko"] :
-               s>=15000 ? ["畑の主","cabbage"] :
-               s>=11800 ? ["パティシエ","parfait"] :
-               s>=8600 ? ["マルシェ見習い","apple"] :
+    var rank = s>=30000 ? ["伝説の収穫祭","suika"] :
+               s>=24000 ? ["マルシェ王","kinoko"] :
+               s>=20000 ? ["畑の主","cabbage"] :
+               s>=16000 ? ["パティシエ","parfait"] :
+               s>=12000 ? ["マルシェ見習い","apple"] :
                           ["もぎたて新人","mikan"];
     title = rank[0];
     faceItem = BY_ID[rank[1]];
@@ -1615,6 +1737,8 @@ function gameOver(cleared, reason){
   setShareStatus("");
   resetNickForm();
   updateBestChip();
+  document.getElementById("boxmodal").hidden = true;
+  document.getElementById("del-dialog").hidden = true;
   document.getElementById("over").classList.add("show");
   beep(784,.2,0,"triangle"); beep(988,.2,.15,"triangle"); beep(1318,.4,.3,"triangle");
   render();
@@ -1662,10 +1786,11 @@ function renderStats(){
     bar.style.width = Math.min(100, (state.turn-1)/TURN_LIMIT*100) + "%";
   }
   document.getElementById("board-note").textContent =
+    state.phase==="confirm" ? "ボックスを確認して、ルーレットをまわそう" :
     state.phase==="roulette" ? "ルーレット中… タップで早送り" :
     state.phase==="scored" ? "決算中… タップで早送り" :
     state.box.length > 16 ? "ボックス"+state.box.length+"個から16個が出場（1個あたり約"+Math.round(1600/state.box.length)+"%）" :
-    "選ぶとルーレットで再配置されるよ";
+    "選んだらボックス確認→ルーレットボタンだよ";
   updateBestChip();
 }
 function renderBoard(shuffling, pop, hlCells, showPoints){
@@ -1740,33 +1865,52 @@ function offerBadges(it){
   }).join("") + '</span>';
 }
 function renderSide(){
-  /* offers */
+  /* offers / confirm */
   var offersEl = document.getElementById("offers");
-  offersEl.innerHTML = state.offers.map(function(id, i){
-    var it = BY_ID[id];
-    return '<button class="offer star'+it.star+'" style="--sc:'+SERIES[it.series].color+'" data-offer="'+i+'" '+(state.phase!=="choose"?"disabled":"")+' aria-label="'+it.name+'（'+SERIES[it.series].name+'）を選ぶ">'
-      + fruitSVG(it)
+  var titleEl = document.getElementById("offers-title");
+  if(state.phase === "confirm" && BY_ID[state.pickedId]){
+    var pit = BY_ID[state.pickedId];
+    titleEl.textContent = "ボックスに入れたよ";
+    offersEl.innerHTML =
+      '<div class="picked-card" style="border-color:'+SERIES[pit.series].color+'">'
+      + fruitSVG(pit)
       + '<span class="meta">'
-      +   '<span class="series-chip" style="background:'+SERIES[it.series].color+'">'+seriesIcon(it.series)+SERIES[it.series].name+'</span>'
-      +   '<span class="nm">'+it.name+'</span>'
-      +   '<span class="st">'+stars(it.star)+'</span>'
-      +   '<span class="base">基本 '+it.base+' 点</span>'
-      +   '<span class="tag">'+tagText(it)+'</span>'
-      +   offerBadges(it)
-      + '</span></button>';
-  }).join("");
-  offersEl.querySelectorAll("[data-offer]").forEach(function(btn){
-    btn.addEventListener("click", function(){ chooseOffer(Number(btn.getAttribute("data-offer"))); });
-  });
+      +   '<span class="series-chip" style="background:'+SERIES[pit.series].color+'">'+seriesIcon(pit.series)+SERIES[pit.series].name+'</span>'
+      +   '<div class="nm">'+pit.name+' <span style="color:var(--gold)">'+stars(pit.star)+'</span></div>'
+      +   '<div class="nums">基本 '+pit.base+' 点 ・ ボックス '+state.box.length+' 個</div>'
+      +   '<div class="tag">'+tagText(pit)+'</div>'
+      + '</span></div>'
+      + '<button class="spin-btn" id="spin-btn">🎡 ルーレットをまわす</button>';
+    document.getElementById("spin-btn").addEventListener("click", spinRoulette);
+  } else {
+    titleEl.textContent = "どれをボックスに入れる？";
+    offersEl.innerHTML = state.offers.map(function(id, i){
+      var it = BY_ID[id];
+      return '<button class="offer star'+it.star+'" style="--sc:'+SERIES[it.series].color+'" data-offer="'+i+'" '+(state.phase!=="choose"?"disabled":"")+' aria-label="'+it.name+'（'+SERIES[it.series].name+'）を選ぶ">'
+        + fruitSVG(it)
+        + '<span class="meta">'
+        +   '<span class="series-chip" style="background:'+SERIES[it.series].color+'">'+seriesIcon(it.series)+SERIES[it.series].name+'</span>'
+        +   '<span class="nm">'+it.name+'</span>'
+        +   '<span class="st">'+stars(it.star)+'</span>'
+        +   '<span class="base">基本 '+it.base+' 点</span>'
+        +   '<span class="tag">'+tagText(it)+'</span>'
+        +   offerBadges(it)
+        + '</span></button>';
+    }).join("");
+    offersEl.querySelectorAll("[data-offer]").forEach(function(btn){
+      btn.addEventListener("click", function(){ pickOffer(Number(btn.getAttribute("data-offer"))); });
+    });
+  }
   /* actions */
   var rerollBtn = document.getElementById("reroll-btn");
   var removeBtn = document.getElementById("remove-btn");
   document.getElementById("reroll-cnt").textContent = "×"+state.rerolls;
   document.getElementById("remove-cnt").textContent = "×"+state.removes;
   rerollBtn.disabled = state.phase!=="choose" || state.rerolls<=0;
-  removeBtn.disabled = state.phase!=="choose" || state.removes<=0 || state.box.length===0;
+  removeBtn.disabled = (state.phase!=="choose" && state.phase!=="confirm")
+    || state.removes<=0 || state.box.length===0;
   removeBtn.classList.toggle("armed", state.removeMode);
-  removeBtn.firstChild.textContent = state.removeMode ? "除去する子をタップ（もう一度で確定）" : "ボックスから除去";
+  removeBtn.firstChild.textContent = state.removeMode ? "削除をやめる" : "削除アイテム";
   /* box summary */
   var counts = [0,0,0,0,0];
   state.box.forEach(function(b){ counts[BY_ID[b.itemId].series]++; });
@@ -1774,7 +1918,7 @@ function renderSide(){
     return '<span class="sum" style="background:'+s.color+'">'+seriesIcon(i)+s.name+' '+counts[i]+'個</span>';
   }).join("");
   document.getElementById("box-hint").textContent = state.removeMode
-    ? "除去したい子をタップして、もう一度タップで確定。盤面に出る確率を上げたいときに使ってね。"
+    ? "削除したい子をタップしてね。確認画面で「削除する」を押すと消えるよ。"
     : state.box.length > 16
       ? "ボックス"+state.box.length+"個から16個だけ出場。残った子はそのターンお休み（効果なし）。増やしすぎに注意！"
       : "毎ターン、ここから最大16個がランダムに選ばれて盤面へ。残った子はそのターンお休み（効果なし）。";
@@ -1797,24 +1941,22 @@ function renderSide(){
   });
   listEl.innerHTML = sorted.map(function(g){
     var it = BY_ID[g.itemId];
-    var extra = g.mult > 1 ? "×"+g.mult.toFixed(2)+"成長" : "";
-    var confirm = state.removeMode && state.confirmKey===g.key;
-    return '<button class="box-item'+(confirm?" confirm":"")+'" style="border-color:'+SERIES[it.series].color+(state.removeMode?'':';opacity:1;cursor:default')+'" data-key="'+g.key+'" data-uid="'+g.uid+'" '
+    var extra = g.mult > 1 ? " ・ 成長×"+g.mult.toFixed(2) : "";
+    return '<button class="box-item" style="border-color:'+SERIES[it.series].color+(state.removeMode?'':';opacity:1;cursor:default')+'" data-uid="'+g.uid+'" '
       + (state.removeMode ? '' : 'disabled')
-      + ' aria-label="'+it.name+(g.count>1?" "+g.count+"個":"")+(state.removeMode?"を1個除去":"")+'">'
+      + ' aria-label="'+it.name+' 基本'+it.base+'点'+(g.count>1?" "+g.count+"個":"")+(state.removeMode?"を1個削除":"")+'">'
       + seriesBadge(it.series)
       + fruitSVG(it)
       + '<span>'+it.name+' <span class="st">'+stars(it.star)+'</span>'
-      + (extra ? ' <small>'+extra+'</small>' : '')
-      + (confirm ? ' <small>もう一度で1個除去</small>' : '')
+      + ' <small>基本'+it.base+'点'+extra+'</small>'
       + '</span>'
       + (g.count > 1 ? '<span class="cnt-badge">×'+g.count+'</span>' : '')
       + '</button>';
   }).join("");
   if(state.removeMode){
-    listEl.querySelectorAll("[data-key]").forEach(function(btn){
+    listEl.querySelectorAll("[data-uid]").forEach(function(btn){
       btn.addEventListener("click", function(){
-        tapBoxItem(btn.getAttribute("data-key"), Number(btn.getAttribute("data-uid")));
+        openDeleteDialog(Number(btn.getAttribute("data-uid")));
       });
     });
   }
@@ -1825,27 +1967,168 @@ function renderLog(){
 }
 
 /* ================= actions ================= */
-function tapBoxItem(key, uid){
-  if(state.phase !== "choose" || !state.removeMode) return;
-  if(state.confirmKey !== key){
-    state.confirmKey = key;
-    renderSide();
-    return;
+/* ================= ボックス確認モーダル・削除 ================= */
+function boxGroups(){
+  var groups = {}, order = [];
+  state.box.forEach(function(b){
+    var key = b.itemId + "|" + b.mult;
+    if(!groups[key]){ groups[key] = {key:key, itemId:b.itemId, mult:b.mult, count:0, uid:b.uid}; order.push(key); }
+    groups[key].count++;
+  });
+  return order.map(function(k){ return groups[k]; }).sort(function(a,b){
+    var ia = BY_ID[a.itemId], ib = BY_ID[b.itemId];
+    return ia.series-ib.series || ib.star-ia.star || ib.base-ia.base || b.count-a.count;
+  });
+}
+function renderBoxModal(){
+  var counts = [0,0,0,0,0];
+  state.box.forEach(function(b){ counts[BY_ID[b.itemId].series]++; });
+  document.getElementById("boxmodal-title").textContent =
+    state.phase === "confirm" ? "ボックス確認" : "ボックスの中身";
+  var sub = state.turn+"ターン目 ・ ボックス <b>"+state.box.length+" 個</b>";
+  if(state.phase === "confirm" && BY_ID[state.pickedId]){
+    var pit = BY_ID[state.pickedId];
+    sub += "<br><b>"+pit.name+"</b>（基本 "+pit.base+" 点）を入れたよ。削除アイテムを使うか決めて、ルーレットをまわそう。";
   }
+  sub += "<br>" + (state.box.length > 16
+    ? "毎ターン16個だけ出場（1個あたり約"+Math.round(1600/state.box.length)+"%）。残った子はお休み。"
+    : "16個までは毎ターン全員が盤面に出るよ。");
+  document.getElementById("boxmodal-sub").innerHTML = sub;
+  document.getElementById("boxmodal-summary").innerHTML = SERIES.map(function(s,i){
+    return '<span class="sum" style="background:'+s.color+'">'+seriesIcon(i)+s.name+' '+counts[i]+'個</span>';
+  }).join("");
+  var armed = document.getElementById("boxmodal-armed");
+  armed.hidden = !state.removeMode;
+  if(state.removeMode)
+    armed.textContent = "削除アイテム使用中（残り ×"+state.removes+"）。削除する子をタップしてね。";
+  var body = document.getElementById("boxmodal-body");
+  if(state.box.length === 0){
+    body.innerHTML = '<p class="box-empty">まだ空っぽ。候補から1つ選んでね。</p>';
+  } else {
+    body.innerHTML = '<div class="box-rows">' + boxGroups().map(function(g){
+      var it = BY_ID[g.itemId];
+      var nums = "基本 "+it.base+" 点 ・ 所持 ×"+g.count
+        + (g.mult > 1 ? " ・ 成長×"+g.mult.toFixed(2)+"（基本点に倍率）" : "");
+      return '<button class="box-row'+(state.removeMode?" armed":"")+'" data-uid="'+g.uid+'"'
+        + (state.removeMode ? '' : ' disabled')
+        + ' style="border-color:'+SERIES[it.series].color+'"'
+        + ' aria-label="'+it.name+' 基本'+it.base+'点 '+g.count+'個'+(state.removeMode?"を1個削除":"")+'">'
+        + fruitSVG(it)
+        + '<span class="meta">'
+        +   '<span class="series-chip" style="background:'+SERIES[it.series].color+'">'+seriesIcon(it.series)+SERIES[it.series].name+'</span>'
+        +   '<div class="nm">'+it.name+' <span class="st">'+stars(it.star)+'</span></div>'
+        +   '<div class="nums">'+nums+'</div>'
+        +   '<div class="tag">'+tagText(it)+'</div>'
+        + '</span>'
+        + '<span class="cnt-badge">×'+g.count+'</span>'
+        + '</button>';
+    }).join("") + '</div>';
+    if(state.removeMode){
+      body.querySelectorAll("[data-uid]").forEach(function(btn){
+        btn.addEventListener("click", function(){
+          openDeleteDialog(Number(btn.getAttribute("data-uid")));
+        });
+      });
+    }
+  }
+  /* footer */
+  var foot = document.getElementById("boxmodal-foot");
+  var canDelete = (state.phase === "choose" || state.phase === "confirm") && state.box.length > 0;
+  var html = "";
+  if(state.phase === "confirm")
+    html += '<button class="spin-btn" id="boxmodal-spin">🎡 ルーレットをまわす</button>';
+  if(canDelete)
+    html += '<button class="action-btn'+(state.removeMode?" armed":"")+'" id="boxmodal-delete"'
+      + (state.removes<=0 ? ' disabled' : '') + '>'
+      + (state.removeMode ? "削除をやめる" : "削除アイテムを使う")
+      + '<span class="cnt">×'+state.removes+'</span></button>';
+  html += '<button class="action-btn" id="boxmodal-close-btn">'
+    + (state.phase === "confirm" ? "あとでまわす" : "閉じる") + '</button>';
+  foot.innerHTML = html;
+  var spinBtn = document.getElementById("boxmodal-spin");
+  if(spinBtn) spinBtn.addEventListener("click", spinRoulette);
+  var delBtn = document.getElementById("boxmodal-delete");
+  if(delBtn) delBtn.addEventListener("click", function(){
+    state.removeMode = !state.removeMode;
+    renderBoxModal(); renderSide();
+  });
+  document.getElementById("boxmodal-close-btn").addEventListener("click", function(){ closeBoxModal(); });
+}
+function openBoxModal(){
+  if(!state) return;
+  renderBoxModal();
+  document.getElementById("boxmodal").hidden = false;
+}
+function closeBoxModal(silent){
+  document.getElementById("boxmodal").hidden = true;
+  if(state && state.removeMode){
+    state.removeMode = false;
+    if(!silent) renderSide();
+  }
+}
+document.getElementById("boxmodal-close").addEventListener("click", function(){ closeBoxModal(); });
+document.getElementById("boxmodal").addEventListener("click", function(ev){
+  if(ev.target === this) closeBoxModal();
+});
+document.getElementById("box-open-btn").addEventListener("click", openBoxModal);
+document.getElementById("box-view-btn").addEventListener("click", openBoxModal);
+
+/* 削除の確認ダイアログ */
+var pendingDeleteUid = null;
+function openDeleteDialog(uid){
+  if(!state || state.removes <= 0) return;
+  var inst = null, count = 0;
+  state.box.forEach(function(b){
+    if(b.uid === uid) inst = b;
+    if(inst && b.itemId === inst.itemId && b.mult === inst.mult) count++;
+  });
+  if(!inst) return;
+  /* count は inst 確定後に数え直す */
+  count = state.box.filter(function(b){
+    return b.itemId === inst.itemId && b.mult === inst.mult;
+  }).length;
+  var it = BY_ID[inst.itemId];
+  pendingDeleteUid = uid;
+  document.getElementById("del-face").innerHTML = fruitSVG(it);
+  document.getElementById("del-title").textContent = it.name+"を削除する？";
+  document.getElementById("del-nums").textContent =
+    SERIES[it.series].name+" ・ "+stars(it.star)+" ・ 基本 "+it.base+" 点 ・ 所持 ×"+count
+    + (inst.mult > 1 ? " ・ 成長×"+inst.mult.toFixed(2) : "");
+  document.getElementById("del-tag").textContent = tagText(it);
+  document.getElementById("del-warn").textContent =
+    "1個だけ削除するよ。元には戻せない。削除アイテムを1回使う（残り ×"+state.removes+" → ×"+(state.removes-1)+"）。";
+  document.getElementById("del-dialog").hidden = false;
+  document.getElementById("del-cancel").focus();
+}
+function closeDeleteDialog(){
+  document.getElementById("del-dialog").hidden = true;
+  pendingDeleteUid = null;
+}
+document.getElementById("del-cancel").addEventListener("click", closeDeleteDialog);
+document.getElementById("del-dialog").addEventListener("click", function(ev){
+  if(ev.target === this) closeDeleteDialog();
+});
+document.getElementById("del-ok").addEventListener("click", function(){
+  if(pendingDeleteUid === null || !state || state.removes <= 0){ closeDeleteDialog(); return; }
+  var uid = pendingDeleteUid;
   var target = null;
   state.box = state.box.filter(function(b){
     if(b.uid === uid){ target = b; return false; }
     return true;
   });
+  closeDeleteDialog();
+  if(!target) return;
   state.removes--;
-  state.removeMode = false;
-  state.confirmKey = null;
-  if(target) pushLog(BY_ID[target.itemId].name+"をボックスから除去した");
-  setMessage("除去完了。残りの除去は"+state.removes+"回だよ。候補から1つ選んでね。");
+  if(state.removes <= 0) state.removeMode = false;
+  pushLog(BY_ID[target.itemId].name+"を削除した（削除アイテム残り ×"+state.removes+"）");
+  setMessage(BY_ID[target.itemId].name+"を削除したよ。削除アイテムの残りは ×"+state.removes+"。"
+    + (state.phase === "confirm" ? " よければルーレットをまわそう。" : " 候補から1つ選んでね。"));
   beep(520,.12,0,"triangle");
   render();
+  if(!document.getElementById("boxmodal").hidden) renderBoxModal();
   saveGame();
-}
+});
+
 document.getElementById("reroll-btn").addEventListener("click", function(){
   if(state.phase !== "choose" || state.rerolls <= 0) return;
   state.rerolls--;
@@ -1857,11 +2140,16 @@ document.getElementById("reroll-btn").addEventListener("click", function(){
   saveGame();
 });
 document.getElementById("remove-btn").addEventListener("click", function(){
-  if(state.phase !== "choose") return;
-  state.removeMode = !state.removeMode;
-  state.confirmKey = null;
+  if(state.phase !== "choose" && state.phase !== "confirm") return;
+  if(state.removeMode){
+    state.removeMode = false;
+    renderSide();
+    return;
+  }
+  if(state.removes <= 0 || state.box.length === 0) return;
+  state.removeMode = true;
   renderSide();
-  if(state.removeMode) document.getElementById("box-list").scrollIntoView({behavior: reducedMotion ? "auto" : "smooth", block:"nearest"});
+  openBoxModal();
 });
 function switchMode(mode){
   if(state && state.mode === mode && state.phase !== "over") return; /* 同じモードの誤タップでは消えない */
