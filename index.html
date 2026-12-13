@@ -433,6 +433,49 @@
     .picked-card .face{width:48px; height:48px}
     .spin-btn{padding:13px 16px; font-size:1.05rem}
   }
+  /* ---------- 10ターンごとのイベント ---------- */
+  .eventmodal{position:fixed; inset:0; z-index:95; background:rgba(13,36,25,.7);
+    display:flex; align-items:center; justify-content:center; padding:16px}
+  .eventmodal[hidden]{display:none}
+  .event-card{background:var(--panel); border-radius:24px; padding:20px 18px 16px; width:100%; max-width:640px;
+    max-height:calc(100dvh - 32px); overflow-y:auto; box-shadow:var(--shadow)}
+  .event-head{text-align:center}
+  .event-head .event-kicker{display:inline-block; background:linear-gradient(135deg,#ffd93b,#f2a81d); color:#5a3a00;
+    font-weight:800; font-size:.8rem; padding:3px 14px; border-radius:999px}
+  .event-head h3{margin:8px 0 2px; font-size:1.35rem}
+  .event-head p{color:var(--sub); font-weight:700; font-size:.88rem; line-height:1.6; margin:0}
+  .event-choices{display:grid; gap:10px; margin-top:16px}
+  @media (min-width:640px){ .event-choices{grid-template-columns:repeat(3,1fr)} }
+  .event-choice{display:flex; align-items:center; gap:12px; text-align:left; width:100%;
+    background:var(--panel2); border:3px solid var(--line); border-radius:18px; padding:12px 14px; color:var(--ink);
+    transition:transform .12s ease, border-color .12s ease}
+  @media (min-width:640px){
+    .event-choice{flex-direction:column; text-align:center; padding:16px 12px}
+    .event-choice .event-meta{align-items:center}
+  }
+  .event-choice:hover{border-color:var(--gold); transform:translateY(-2px)}
+  .event-choice:active{transform:scale(.98)}
+  .event-choice:focus-visible{outline:3px solid var(--gold); outline-offset:2px}
+  .event-icon{flex:none; width:56px; height:56px; display:flex; align-items:center; justify-content:center;
+    font-size:1.9rem; line-height:1}
+  .event-icon .face{width:56px; height:56px}
+  .event-icon.two{width:auto}
+  .event-icon.two .face{width:44px; height:44px}
+  .event-icon.two .face + .face{margin-left:-14px}
+  .event-meta{display:flex; flex-direction:column; gap:2px; min-width:0}
+  .event-title{font-weight:800; font-size:1rem; line-height:1.35}
+  .event-desc{color:var(--sub); font-weight:700; font-size:.8rem; line-height:1.55}
+  @media (max-width:560px){
+    .eventmodal{padding:10px}
+    .event-card{padding:16px 12px 12px; max-height:calc(100dvh - 20px)}
+    .event-head h3{font-size:1.18rem}
+    .event-choice{gap:10px; padding:10px 12px}
+    .event-icon{width:46px; height:46px; font-size:1.6rem}
+    .event-icon .face{width:46px; height:46px}
+    .event-icon.two .face{width:38px; height:38px}
+    .event-title{font-size:.94rem}
+    .event-desc{font-size:.76rem}
+  }
   .foot{margin-top:30px; color:var(--sub); font-size:.82rem; font-weight:700; line-height:1.7; text-align:center}
   @media (max-width:560px){
     .wrap{padding:8px 8px 36px}
@@ -517,7 +560,7 @@
       <button class="tool-btn" id="restart-btn" aria-label="最初からやり直す">↺ 最初</button>
     </div>
   </div>
-  <p class="lead"><b>3つから1つ選ぶ</b>か、いいのがなければ<b>スルー</b>。どちらでも<b>すぐルーレット</b>で全員再配置。盤面に出た最大16個だけが点数をくれるよ。ボックスは📦ボタンでいつでも数字付きで確認できる。シリーズは<b>色とマーク</b>で一目で分かる：<b>フルーツ</b>は王様、<b>野菜</b>は増える、<b>きのこ</b>は合算、<b>お菓子</b>はペア、<b>どうぐ</b>は汎用だよ。</p>
+  <p class="lead"><b>3つから1つ選ぶ</b>か、いいのがなければ<b>スルー</b>。どちらでも<b>すぐルーレット</b>で全員再配置。盤面に出た最大16個だけが点数をくれるよ。ボックスは📦ボタンでいつでも数字付きで確認できる。<b>10ターン目ごと</b>に3択イベントもあるよ。シリーズは<b>色とマーク</b>で一目で分かる：<b>フルーツ</b>は王様、<b>野菜</b>は増える、<b>きのこ</b>は合算、<b>お菓子</b>はペア、<b>どうぐ</b>は汎用だよ。</p>
 
   <div class="stats">
     <div class="stat"><div class="k">ターン</div><div class="v" id="stat-turn">1</div></div>
@@ -568,7 +611,7 @@
     <div class="side">
       <section class="panel offers-panel" id="offers-panel" aria-label="候補">
         <h2 id="offers-title">どれをボックスに入れる？</h2>
-        <p class="hint">出現率は最後まで一定。候補1枠あたり ★1 約70% / ★2 約22% / ★3 約8% で、シリーズは5つ均等だよ。色とマークがシリーズの目印。1つのシリーズに寄せるほど、中心キャラや合算が強くなるよ。いいのがなければスルーして取らないこともできる（回数制限なし）。</p>
+        <p class="hint">出現率は通常時一定（レア寄りイベント時を除く）。候補1枠あたり ★1 約70% / ★2 約22% / ★3 約8% で、シリーズは5つ均等だよ。色とマークがシリーズの目印。1つのシリーズに寄せるほど、中心キャラや合算が強くなるよ。いいのがなければスルーして取らないこともできる（回数制限なし）。10・20・30…ターン目の開始時には、削除・更新が増えたりアイテムがもらえたりするイベントの3択が出るよ。</p>
         <div class="offers" id="offers"></div>
         <button class="skip-btn" id="skip-btn" aria-label="候補をスルーして、アイテムを取らずにルーレットへ進む">⏭ スルー（選ばない）</button>
         <div class="offer-actions">
@@ -599,7 +642,8 @@
           <li>選ぶかスルーしたら<b>すぐルーレット</b>：ボックスから<b>最大16個</b>がランダムに選ばれて4×4盤面に<b>再配置</b></li>
           <li>盤面に出た子の効果が発動して<b>スコア決算</b>。ボックスに残った子はお休み</li>
           <li>ボックスは📦ボタンでいつでも点数・効果の数字つきで見られる。削除アイテムは候補を選ぶ前に使おう</li>
-          <li>候補の出現率（1枠あたり）：<b>★1 約70% / ★2 約22% / ★3 約8%</b>。シリーズは5つとも均等で、最後まで変わらない</li>
+          <li>候補の出現率（1枠あたり）：<b>★1 約70% / ★2 約22% / ★3 約8%</b>。シリーズは5つとも均等で、通常時は変わらない（レア寄りイベントのターンを除く）</li>
+          <li><b>10・20・30…ターン目の開始時</b>にイベント発生。ランダムな3択から1つ選ぶ（スキップ不可）：削除・更新の回数が増える、★3や仲間の★2がもらえる、スコア加算、候補がレア寄りになる、複製・無料削除・成長など</li>
         </ul>
       </div>
       <div class="rule">
@@ -626,7 +670,7 @@
         <ul>
           <li><b>30ターン勝負</b>：30ターン終了時の最終スコアでランク判定</li>
           <li><b>5ターン判定</b>：5ターンごとに目標スコアを判定。届かなければ終了、届けば次の目標へ</li>
-          <li>候補の更新は5ターンごとに1回分もらえる。削除アイテムは最初に3回分</li>
+          <li>候補の更新は<b>10ターンごとに1回分</b>もらえる。削除アイテムは最初に3回分。どちらもイベントで増やせる</li>
           <li>ルーレットと決算は<b>盤面タップで早送り</b>できる。右上の速度ボタンで「ふつう／はやい／即決算」も切り替えられる</li>
         </ul>
       </div>
@@ -691,6 +735,16 @@
         <button class="btn-ghost" id="del-cancel">やめる</button>
         <button class="btn-danger" id="del-ok">削除する</button>
       </div>
+    </div>
+  </div>
+  <div class="eventmodal" id="eventmodal" hidden>
+    <div class="event-card" role="dialog" aria-modal="true" aria-labelledby="event-title">
+      <div class="event-head">
+        <span class="event-kicker" id="event-kicker">🎪 イベント</span>
+        <h3 id="event-title">どれを選ぶ？</h3>
+        <p>10ターンごとのお楽しみ。3つのうち1つを選んでね（選ぶまで進めないよ）。</p>
+      </div>
+      <div class="event-choices" id="event-choices"></div>
     </div>
   </div>
 </div>
@@ -982,17 +1036,19 @@ function newInstance(itemId){
 }
 /* 候補1枠あたりのレアリティ出現率（シリーズは5つ均等） */
 var RARITY_RATES = [0.70, 0.22, 0.08]; /* ★1 / ★2 / ★3 */
-function drawOffer(){
+var RARE_RATES = [0.20, 0.45, 0.35]; /* イベント「レア寄り」のとき */
+function drawOffer(rare){
+  var rates = rare ? RARE_RATES : RARITY_RATES;
   var series = Math.floor(Math.random() * SERIES.length);
   var r = Math.random();
-  var star = r < RARITY_RATES[0] ? 1 : (r < RARITY_RATES[0] + RARITY_RATES[1] ? 2 : 3);
+  var star = r < rates[0] ? 1 : (r < rates[0] + rates[1] ? 2 : 3);
   var pool = ITEMS.filter(function(it){ return it.series === series && it.star === star; });
   return pool[Math.floor(Math.random()*pool.length)].id;
 }
-function drawOffers(){
+function drawOffers(rare){
   var out = [], guard = 0;
   while(out.length < 3 && guard++ < 60){
-    var id = drawOffer();
+    var id = drawOffer(rare);
     if(out.indexOf(id) === -1) out.push(id);
   }
   return out;
@@ -1003,13 +1059,15 @@ function startGame(mode){
     mode: mode, turn: 1, score: 0, box: [], offers: drawOffers(),
     rerolls: 3, removes: 3, phase: "choose", pickedId: null,
     board: {}, points: {}, log: [],
-    removeMode: false, bestGain: 0, bestTurn: 0, mvpPoints: {}
+    removeMode: false, bestGain: 0, bestTurn: 0, mvpPoints: {},
+    pendingEvent: null, lastEventTurn: 0, rareTurn: 0
   };
   document.getElementById("mode-limit").setAttribute("aria-pressed", mode==="limit" ? "true" : "false");
   document.getElementById("mode-threshold").setAttribute("aria-pressed", mode==="threshold" ? "true" : "false");
   document.getElementById("over").classList.remove("show");
   document.getElementById("boxmodal").hidden = true;
   document.getElementById("del-dialog").hidden = true;
+  document.getElementById("eventmodal").hidden = true;
   skipFx = true; setCaption("");
   document.getElementById("board-card").classList.remove("tappable");
   setMessage(mode==="limit"
@@ -1041,7 +1099,7 @@ function isPristine(){
       && state.rerolls === 3 && state.removes === 3;
 }
 function saveGame(){
-  if(!state || (state.phase !== "choose" && state.phase !== "confirm")) return;
+  if(!state || (state.phase !== "choose" && state.phase !== "confirm" && state.phase !== "event")) return;
   if(isPristine()){ lsRemove(LS_SAVE); return; }
   lsSet(LS_SAVE, {
     v: 1, mode: state.mode, turn: state.turn, score: state.score,
@@ -1050,7 +1108,8 @@ function saveGame(){
     phase: state.phase, pickedId: state.pickedId,
     board: Object.keys(state.board).map(function(cell){ return {cell:Number(cell), uid:state.board[cell].uid}; }),
     points: state.points, log: state.log.slice(),
-    bestGain: state.bestGain, bestTurn: state.bestTurn, mvpPoints: state.mvpPoints
+    bestGain: state.bestGain, bestTurn: state.bestTurn, mvpPoints: state.mvpPoints,
+    pendingEvent: state.pendingEvent, lastEventTurn: state.lastEventTurn, rareTurn: state.rareTurn
   });
 }
 function clearSave(){ lsRemove(LS_SAVE); }
@@ -1083,29 +1142,38 @@ function restoreGame(){
   if(d.mvpPoints && typeof d.mvpPoints === "object") Object.keys(d.mvpPoints).forEach(function(id){
     if(BY_ID[id] && typeof d.mvpPoints[id] === "number") mvpPoints[id] = d.mvpPoints[id];
   });
+  var pendingEvent = validPendingEvent(d.pendingEvent);
   state = {
     mode: d.mode, turn: Math.floor(d.turn), score: Math.floor(d.score),
     box: box, offers: d.offers.slice(),
     rerolls: Math.max(0, Math.min(99, Math.floor(d.rerolls) || 0)),
     removes: Math.max(0, Math.min(99, Math.floor(d.removes) || 0)),
-    phase: (d.phase === "confirm" && BY_ID[d.pickedId]) ? "confirm" : "choose",
+    phase: pendingEvent ? "event"
+      : (d.phase === "confirm" && BY_ID[d.pickedId]) ? "confirm" : "choose",
     pickedId: BY_ID[d.pickedId] ? d.pickedId : null,
     board: board, points: points,
     log: Array.isArray(d.log) ? d.log.filter(function(l){ return typeof l === "string"; }).slice(0,4) : [],
     removeMode: false,
     bestGain: (typeof d.bestGain === "number") ? d.bestGain : 0,
     bestTurn: (typeof d.bestTurn === "number") ? d.bestTurn : 0,
-    mvpPoints: mvpPoints
+    mvpPoints: mvpPoints,
+    pendingEvent: pendingEvent,
+    lastEventTurn: (typeof d.lastEventTurn === "number") ? Math.floor(d.lastEventTurn) : 0,
+    rareTurn: (typeof d.rareTurn === "number") ? Math.floor(d.rareTurn) : 0
   };
   document.getElementById("mode-limit").setAttribute("aria-pressed", state.mode==="limit" ? "true" : "false");
   document.getElementById("mode-threshold").setAttribute("aria-pressed", state.mode==="threshold" ? "true" : "false");
   document.getElementById("over").classList.remove("show");
   skipFx = true; setCaption("");
   document.getElementById("board-card").classList.remove("tappable");
-  setMessage(state.phase === "confirm"
+  setMessage(state.phase === "event"
+    ? "前回のつづきだよ（"+state.turn+"ターン目・"+fmt(state.score)+"点）。イベントを選んでね。"
+    : state.phase === "confirm"
     ? "前回のつづきだよ（"+state.turn+"ターン目・"+fmt(state.score)+"点）。ルーレットをまわそう。"
     : "前回のつづきから再開したよ（"+state.turn+"ターン目・"+fmt(state.score)+"点）。候補から1つ選んでね（スルーもできるよ）。");
   render();
+  if(state.phase === "event") showEventModal();
+  else maybeStartEvent(); /* 旧セーブが10の倍数ターンならイベントを出す */
   return true;
 }
 function updateBestChip(){
@@ -1523,6 +1591,229 @@ function beep(freq, dur, delay, type){
   }catch(e){ /* 音が出なくてもゲームは続く */ }
 }
 
+/* ================= 10ターンごとのイベント =================
+   10・20・30…ターン目の開始時に、ランダムな3択から1つ選ぶ（スキップ不可）。
+   同じイベントは3択の中で重複しない。もらえるアイテム等は選ぶ前に見える。 */
+var EVENT_IDS = ["remove2","reroll2","star3","seriesStar2","random2",
+                 "score500","rare","duplicate","freeDelete","growth"];
+function randOf(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+function dominantSeries(){
+  var counts = [0,0,0,0,0];
+  state.box.forEach(function(b){ counts[BY_ID[b.itemId].series]++; });
+  var max = Math.max.apply(null, counts);
+  var ties = [];
+  counts.forEach(function(n,i){ if(n === max) ties.push(i); });
+  return { series: randOf(ties), count: max };
+}
+function weakestInstance(){
+  var best = null;
+  state.box.forEach(function(b){
+    var it = BY_ID[b.itemId];
+    var power = it.base * b.mult;
+    if(!best || power < best.power
+       || (power === best.power && it.star < BY_ID[best.inst.itemId].star))
+      best = { inst:b, power:power };
+  });
+  return best ? best.inst : null;
+}
+function makeEventChoice(id){
+  var c = { id:id };
+  if(id === "star3"){
+    c.itemId = randOf(ITEMS.filter(function(it){ return it.star === 3; })).id;
+  } else if(id === "seriesStar2"){
+    var dom = dominantSeries();
+    c.series = dom.series; c.count = dom.count;
+    c.itemId = randOf(ITEMS.filter(function(it){
+      return it.series === dom.series && it.star === 2;
+    })).id;
+  } else if(id === "random2"){
+    var ids = [], guard = 0;
+    while(ids.length < 2 && guard++ < 40){
+      var rid = drawOffer(false);
+      if(ids.indexOf(rid) === -1) ids.push(rid);
+    }
+    c.itemIds = ids;
+  } else if(id === "duplicate" || id === "growth"){
+    var inst = randOf(state.box);
+    c.uid = inst.uid; c.itemId = inst.itemId; c.mult = inst.mult;
+  } else if(id === "freeDelete"){
+    var weak = weakestInstance();
+    c.uid = weak.uid; c.itemId = weak.itemId; c.mult = weak.mult;
+  }
+  return c;
+}
+function drawEventChoices(){
+  var pool = EVENT_IDS.filter(function(id){
+    if(state.box.length === 0
+       && (id === "duplicate" || id === "freeDelete" || id === "growth")) return false;
+    return true;
+  });
+  for(var i = pool.length - 1; i > 0; i--){
+    var j = Math.floor(Math.random() * (i + 1));
+    var tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
+  }
+  return pool.slice(0, 3).map(makeEventChoice);
+}
+function eventInfo(c){
+  var it = c.itemId ? BY_ID[c.itemId] : null;
+  switch(c.id){
+    case "remove2": return { icon:"✂️", title:"削除アイテム +2回",
+      desc:"不要な子を2回ぶん片付けられる。強い子の割合を上げよう。" };
+    case "reroll2": return { icon:"🔄", title:"候補の更新 +2回",
+      desc:"候補を2回ぶん引き直せる。ほしいシリーズを狙おう。" };
+    case "star3": return { icon:fruitSVG(it), title:"★3「"+it.name+"」をもらう",
+      desc:SERIES[it.series].name+"・基本 "+it.base+" 点。"+tagText(it) };
+    case "seriesStar2": return { icon:fruitSVG(it), title:"★2「"+it.name+"」をもらう",
+      desc:(c.count > 0
+        ? "一番多い"+SERIES[c.series].name+"（×"+c.count+"）の仲間。"
+        : SERIES[c.series].name+"の仲間。")
+        +"基本 "+it.base+" 点。"+tagText(it) };
+    case "random2": {
+      var a = BY_ID[c.itemIds[0]], b = BY_ID[c.itemIds[1]];
+      return { icon:'<span class="event-icon two">'+fruitSVG(a)+fruitSVG(b)+'</span>',
+        bareIcon:true, title:"アイテム2個をもらう",
+        desc:"「"+a.name+"」（"+SERIES[a.series].name+" "+stars(a.star)+"）と「"
+             +b.name+"」（"+SERIES[b.series].name+" "+stars(b.star)+"）がボックスへ。" };
+    }
+    case "score500": return { icon:"⭐", title:"スコア +500点",
+      desc:"その場で500点加算。判定やランクに直結するよ。" };
+    case "rare": return { icon:"✨", title:"このターンの候補がレア寄り",
+      desc:"候補を引き直して、★2・★3が出やすくなる（★3 約35%）。更新してもこのターンはレア寄りのまま。" };
+    case "duplicate": return { icon:fruitSVG(it), title:"「"+it.name+"」を複製する",
+      desc:"ボックスの"+it.name+"（"+SERIES[it.series].name+" "+stars(it.star)
+           +"・基本 "+it.base+" 点）がもう1個増える。" };
+    case "freeDelete": return { icon:"🧹", title:"「"+it.name+"」を無料で削除",
+      desc:"一番弱い"+it.name+"（基本 "+it.base+" 点）を、削除アイテムを使わずに片付ける。" };
+    case "growth": return { icon:"🌱", title:"「"+it.name+"」が成長 ×1.5",
+      desc:it.name+"の点数が1.5倍になる（×"+(c.mult||1).toFixed(2)
+           +" → ×"+((c.mult||1)*1.5).toFixed(2)+"）。" };
+  }
+  return { icon:"🎪", title:"イベント", desc:"" };
+}
+function validPendingEvent(pe){
+  if(!pe || typeof pe.turn !== "number" || !Array.isArray(pe.choices)
+     || pe.choices.length !== 3) return null;
+  var seen = {}, ok = true;
+  pe.choices.forEach(function(c){
+    if(!c || EVENT_IDS.indexOf(c.id) === -1 || seen[c.id]) ok = false;
+    seen[c && c.id] = true;
+    if(c && c.itemId && !BY_ID[c.itemId]) ok = false;
+    if(c && c.itemIds && (!Array.isArray(c.itemIds)
+       || !c.itemIds.every(function(id){ return !!BY_ID[id]; }))) ok = false;
+    if(c && (c.id === "star3" || c.id === "seriesStar2" || c.id === "duplicate"
+             || c.id === "freeDelete" || c.id === "growth") && !BY_ID[c.itemId]) ok = false;
+    if(c && c.id === "random2" && (!Array.isArray(c.itemIds) || c.itemIds.length !== 2)) ok = false;
+  });
+  if(!ok) return null;
+  return { turn: Math.floor(pe.turn), choices: pe.choices.map(function(c){
+    return { id:c.id, itemId:c.itemId || null, itemIds:c.itemIds || null,
+             uid:(typeof c.uid === "number" ? c.uid : null),
+             series:(typeof c.series === "number" ? c.series : null),
+             count:(typeof c.count === "number" ? c.count : 0),
+             mult:(typeof c.mult === "number" && c.mult > 0) ? c.mult : 1 };
+  }) };
+}
+function maybeStartEvent(){
+  if(!state || state.phase !== "choose" || state.pendingEvent) return;
+  if(state.turn % 10 !== 0 || state.lastEventTurn >= state.turn) return;
+  state.pendingEvent = { turn: state.turn, choices: drawEventChoices() };
+  state.lastEventTurn = state.turn;
+  state.phase = "event";
+  state.removeMode = false;
+  render();
+  showEventModal();
+  saveGame();
+  beep(784,.16,0,"triangle"); beep(1046,.2,.12,"triangle"); beep(1318,.28,.24,"triangle");
+}
+function showEventModal(){
+  if(!state || !state.pendingEvent) return;
+  document.getElementById("event-kicker").textContent =
+    "🎪 "+state.pendingEvent.turn+"ターン目イベント";
+  var box = document.getElementById("event-choices");
+  box.innerHTML = state.pendingEvent.choices.map(function(c, i){
+    var info = eventInfo(c);
+    return '<button class="event-choice" data-event="'+i+'" aria-label="'+info.title+'">'
+      + (info.bareIcon ? info.icon : '<span class="event-icon" aria-hidden="true">'+info.icon+'</span>')
+      + '<span class="event-meta"><span class="event-title">'+info.title+'</span>'
+      + '<span class="event-desc">'+info.desc+'</span></span></button>';
+  }).join("");
+  box.querySelectorAll("[data-event]").forEach(function(btn){
+    btn.addEventListener("click", function(){ chooseEvent(Number(btn.getAttribute("data-event"))); });
+  });
+  document.getElementById("eventmodal").hidden = false;
+  var first = box.querySelector(".event-choice");
+  if(first) first.focus();
+}
+function chooseEvent(index){
+  if(!state || state.phase !== "event" || !state.pendingEvent) return;
+  var c = state.pendingEvent.choices[index];
+  if(!c) return;
+  var info = eventInfo(c);
+  var msg = "";
+  var findInst = function(){
+    var found = null;
+    state.box.forEach(function(b){ if(b.uid === c.uid) found = b; });
+    return found;
+  };
+  switch(c.id){
+    case "remove2":
+      state.removes += 2;
+      msg = "削除アイテムが +2回になったよ（残り ×"+state.removes+"）。";
+      break;
+    case "reroll2":
+      state.rerolls += 2;
+      msg = "候補の更新が +2回になったよ（残り ×"+state.rerolls+"）。";
+      break;
+    case "star3":
+    case "seriesStar2":
+      state.box.push(newInstance(c.itemId));
+      msg = BY_ID[c.itemId].name+"がボックスに入ったよ！";
+      break;
+    case "random2":
+      c.itemIds.forEach(function(id){ state.box.push(newInstance(id)); });
+      msg = c.itemIds.map(function(id){ return BY_ID[id].name; }).join("と")
+          + "がボックスに入ったよ！";
+      break;
+    case "score500":
+      state.score += 500;
+      msg = "スコア +500点！ 合計 "+fmt(state.score)+" 点になったよ。";
+      break;
+    case "rare":
+      state.rareTurn = state.turn;
+      state.offers = drawOffers(true);
+      msg = "このターンの候補がレア寄りになったよ。★3が出やすい！";
+      break;
+    case "duplicate": {
+      var src = findInst();
+      var copy = newInstance(c.itemId);
+      if(src){ copy.mult = src.mult; copy.used = src.used; }
+      state.box.push(copy);
+      msg = BY_ID[c.itemId].name+"がもう1個増えたよ！";
+      break;
+    }
+    case "freeDelete": {
+      var target = findInst();
+      if(target) state.box = state.box.filter(function(b){ return b.uid !== c.uid; });
+      msg = BY_ID[c.itemId].name+"を無料で削除したよ。";
+      break;
+    }
+    case "growth": {
+      var inst = findInst();
+      if(inst) inst.mult = Math.round(inst.mult * 1.5 * 100) / 100;
+      msg = BY_ID[c.itemId].name+"が成長して ×"+(inst ? inst.mult.toFixed(2) : "?")+" になったよ！";
+      break;
+    }
+  }
+  state.pendingEvent = null;
+  state.phase = "choose";
+  document.getElementById("eventmodal").hidden = true;
+  pushLog("🎪イベント「"+info.title+"」");
+  setMessage(msg + " 候補から1つ選んでね（スルーもできるよ）。");
+  beep(1046,.18,0,"triangle"); beep(1568,.26,.12,"triangle");
+  render();
+  saveGame();
+}
+
 /* ================= turn flow ================= */
 function sleep(ms){ return new Promise(function(res){ setTimeout(res, ms); }); }
 /* 盤面タップで早送りできる sleep */
@@ -1648,14 +1939,18 @@ async function spinRoulette(actionText){
       gameOver(false, "目標 "+fmt(target)+" 点に届かなかった…（"+fmt(state.score)+" 点）");
       return;
     }
-    state.rerolls++;
-    pushLog(state.turn+"ターン判定クリア！ 候補の更新 +1");
+    if(state.turn % 10 === 0){
+      state.rerolls++;
+      pushLog(state.turn+"ターン判定クリア！ 候補の更新 +1（10ターンごと）");
+    } else {
+      pushLog(state.turn+"ターン判定クリア！");
+    }
     setMessage("判定クリア！ 次の目標は"+(state.turn+5)+"ターン目までに "+fmt(thresholdFor(state.turn+5))+" 点だよ。");
     beep(1046,.2,0,"triangle"); beep(1318,.3,.12,"triangle");
   }
   if(state.mode === "limit"){
     if(state.turn >= TURN_LIMIT){ gameOver(true); return; }
-    if(state.turn % 5 === 0){ state.rerolls++; pushLog("5ターン経過で候補の更新 +1"); }
+    if(state.turn % 10 === 0){ state.rerolls++; pushLog("10ターン経過で候補の更新 +1"); }
   }
   state.turn++;
   state.offers = drawOffers();
@@ -1663,6 +1958,7 @@ async function spinRoulette(actionText){
   state.phase = "choose";
   render();
   saveGame();
+  maybeStartEvent(); /* 10・20・30…ターン目開始時のイベント */
 }
 
 function resolveEffects(){
@@ -1801,6 +2097,7 @@ function renderStats(){
     bar.style.width = Math.min(100, (state.turn-1)/TURN_LIMIT*100) + "%";
   }
   document.getElementById("board-note").textContent =
+    state.phase==="event" ? "🎪 イベントを選んでね" :
     state.phase==="confirm" ? "ルーレットをまわそう" :
     state.phase==="roulette" ? "ルーレット中… タップで早送り" :
     state.phase==="scored" ? "決算中… タップで早送り" :
@@ -2148,7 +2445,7 @@ document.getElementById("skip-btn").addEventListener("click", skipOffer);
 document.getElementById("reroll-btn").addEventListener("click", function(){
   if(state.phase !== "choose" || state.rerolls <= 0) return;
   state.rerolls--;
-  state.offers = drawOffers();
+  state.offers = drawOffers(state.rareTurn === state.turn);
   pushLog("候補を更新した（残り"+state.rerolls+"回）");
   setMessage("候補を入れ替えたよ。どれにする？");
   beep(740,.1,0,"triangle"); beep(988,.12,.07,"triangle");
