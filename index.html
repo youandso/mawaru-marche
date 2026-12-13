@@ -652,6 +652,49 @@
   .install-bar p b{color:var(--ink)}
   .install-bar .btn-primary{padding:9px 18px; font-size:.92rem}
   .install-dismiss{border:0; background:transparent; color:var(--sub); font-weight:800; padding:8px}
+  /* ---------- デイリー / 実績・統計 / トースト ---------- */
+  .tools{flex-wrap:wrap; justify-content:flex-end}
+  .daily-bar{display:none; align-items:center; gap:10px; flex-wrap:wrap; margin:10px 0 0;
+    background:linear-gradient(135deg,#fff3cf,var(--panel)); border:2px solid var(--gold);
+    border-radius:16px; padding:9px 14px; box-shadow:var(--shadow); font-weight:800; font-size:.9rem}
+  @media (prefers-color-scheme: dark){ .daily-bar{background:linear-gradient(135deg,#4a3a12,var(--panel))} }
+  .daily-bar.show{display:flex}
+  .daily-bar .daily-note{color:var(--sub); font-weight:700; font-size:.82rem}
+  .daily-bar b{color:var(--green-d)}
+  @media (prefers-color-scheme: dark){ .daily-bar b{color:var(--green)} }
+  .toast-wrap{position:fixed; left:0; right:0; top:10px; z-index:130; display:flex;
+    flex-direction:column; align-items:center; gap:8px; pointer-events:none; padding:0 12px}
+  .toast{background:rgba(23,61,42,.95); color:#fff; font-weight:800; font-size:.92rem;
+    padding:11px 20px; border-radius:999px; box-shadow:0 12px 30px rgba(0,0,0,.35);
+    border:2px solid var(--gold); text-align:center; max-width:94vw;
+    animation:tutIn .35s cubic-bezier(.2,1.4,.4,1) both}
+  .toast small{display:block; color:#ffe9a8; font-size:.78rem; margin-top:2px}
+  .stats-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:12px 0}
+  .ach-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:10px 0 4px}
+  @media (max-width:560px){ .ach-grid{grid-template-columns:1fr} }
+  .ach-item{display:flex; gap:10px; align-items:flex-start; background:var(--panel2);
+    border:2px solid var(--line); border-radius:14px; padding:9px 12px; min-width:0}
+  .ach-item.locked{opacity:.55; filter:saturate(.4)}
+  .ach-item .ach-icon{font-size:1.5rem; line-height:1.2; flex:none}
+  .ach-item .ach-name{font-weight:800; font-size:.9rem; line-height:1.35}
+  .ach-item .ach-desc{color:var(--sub); font-weight:700; font-size:.76rem; line-height:1.5}
+  .cat-item{position:relative}
+  .cat-item.locked{opacity:.62; filter:saturate(.35)}
+  .cat-item .got-badge{position:absolute; top:6px; right:6px; font-size:.64rem; font-weight:800;
+    padding:2px 8px; border-radius:999px; background:var(--green); color:#fff}
+  .cat-item.locked .got-badge{background:var(--sub)}
+  .collection-line{font-weight:800; margin:0 2px 6px}
+  .collection-line b{color:var(--green-d)}
+  @media (prefers-color-scheme: dark){ .collection-line b{color:var(--green)} }
+  @media (max-width:560px){
+    .topbar{flex-wrap:wrap}
+    .modes button{padding:6px 6px; font-size:.74rem}
+    .brand h1{font-size:1rem}
+    .brand-right{gap:4px}
+    .rank-btn{padding:4px 8px}
+    .best-chip{font-size:.7rem; padding:4px 8px}
+    .tool-btn{font-size:.72rem; padding:6px 8px}
+  }
 </style>
 </head>
 <body>
@@ -666,6 +709,7 @@
     <div class="brand-right">
       <button class="rank-btn box-open-btn" id="box-open-btn" aria-label="ボックスの中身を見る">📦<span class="rank-btn-label"> ボックス</span></button>
       <button class="rank-btn" id="ranking-btn" aria-label="みんなのオンラインランキングを開く">🏆<span class="rank-btn-label"> ランキング</span></button>
+      <button class="rank-btn box-open-btn" id="stats-btn" aria-label="実績と統計を見る">📊<span class="rank-btn-label"> 記録</span></button>
       <div class="best-chip" id="best-chip" title="このモードのベストスコア">ベスト <b id="best-value">—</b></div>
     </div>
   </header>
@@ -674,10 +718,13 @@
     <div class="modes" role="group" aria-label="モード選択">
       <button id="mode-limit" aria-pressed="true">30ターン</button>
       <button id="mode-threshold" aria-pressed="false">5ターン判定</button>
+      <button id="mode-daily" aria-pressed="false">📅 デイリー</button>
     </div>
     <div class="tools">
       <button class="tool-btn" id="speed-btn" aria-label="ルーレットと決算の速度">▶ふつう</button>
       <button class="tool-btn" id="sound-btn" aria-pressed="true" aria-label="効果音と振動のオン・オフ" title="効果音と振動">🔊 音 ON</button>
+      <button class="tool-btn" id="bgm-btn" aria-pressed="false" aria-label="BGMのオン・オフ" title="BGM">🎵 BGM OFF</button>
+      <button class="tool-btn" id="lang-btn" aria-label="言語を切り替える / Switch language">🌐 English</button>
       <button class="tool-btn" id="restart-btn" aria-label="最初からやり直す">↺ 最初</button>
     </div>
   </div>
@@ -686,7 +733,8 @@
     <button class="btn-primary" id="install-btn">📲 追加する</button>
     <button class="install-dismiss" id="install-dismiss" aria-label="案内を閉じる">✕</button>
   </div>
-  <p class="lead"><b>3つから1つ選ぶ</b>か、いいのがなければ<b>スルー</b>。どちらでも<b>すぐルーレット</b>で全員再配置。盤面に出た最大16個だけが点数をくれるよ。ボックスは📦ボタンでいつでも数字付きで確認できる。3択イベントは<b>30ターン勝負では10・20ターン目</b>、<b>5ターン判定では10ターン目ごと</b>に出るよ。シリーズは<b>色とマーク</b>で一目で分かる：<b>フルーツ</b>は王様、<b>野菜</b>は増える、<b>きのこ</b>は合算、<b>お菓子</b>はペア、<b>どうぐ</b>は汎用だよ。</p>
+  <div class="daily-bar" id="daily-bar" aria-live="polite"></div>
+  <p class="lead"><b>3つから1つ選ぶ</b>か、いいのがなければ<b>スルー</b>。どちらでも<b>すぐルーレット</b>で全員再配置。盤面に出た最大16個だけが点数をくれるよ。ボックスは📦ボタンでいつでも数字付きで確認できる。3択イベントは<b>30ターン勝負では10・20ターン目</b>、<b>5ターン判定では10ターン目ごと</b>に出るよ。<b>📅デイリー</b>は日付シードで全員同じ候補・イベント・ルーレットになる30ターン勝負だよ。シリーズは<b>色とマーク</b>で一目で分かる：<b>フルーツ</b>は王様、<b>野菜</b>は増える、<b>きのこ</b>は合算、<b>お菓子</b>はペア、<b>どうぐ</b>は汎用だよ。</p>
 
   <div class="stats">
     <div class="stat"><div class="k">ターン</div><div class="v" id="stat-turn">1</div></div>
@@ -794,10 +842,12 @@
         </ul>
       </div>
       <div class="rule">
-        <h3>2つのモード</h3>
+        <h3>3つのモード</h3>
         <ul>
           <li><b>30ターン勝負</b>：30ターン終了時の最終スコアでランク判定</li>
           <li><b>5ターン判定</b>：5ターンごとに目標スコアを判定。届かなければ終了、届けば次の目標へ</li>
+          <li><b>📅 デイリーチャレンジ</b>：日付がシードになる30ターン勝負。同じ日は全員、候補・イベント・ルーレット結果が同じ並びになる。1日何回でも遊べるけど、ランキング登録はその日のベストを出したときがおすすめ。🏆ランキングの「📅 デイリー」タブで今日の記録だけが見られるよ</li>
+          <li><b>📊 記録</b>：実績（全14種）と図鑑の収集率、プレイ回数・最高／平均スコア・よく使うシリーズが残るよ</li>
           <li>候補の更新は<b>10ターンごとに1回分</b>もらえる。削除アイテムは最初に3回分。どちらもイベントで増やせる</li>
           <li>ルーレットと決算は<b>盤面タップで早送り</b>できる。右上の速度ボタンで「ふつう／はやい／即決算」も切り替えられる</li>
         </ul>
@@ -807,11 +857,24 @@
 
   <section class="section">
     <h2>図鑑（5シリーズ × 7種）</h2>
+    <p class="collection-line" id="collection-line"></p>
     <div id="catalog"></div>
   </section>
   </details>
 
-  <p class="foot"><button class="tool-btn" id="tutorial-btn" type="button">🎓 チュートリアルをもう一度見る</button><br><br>まわるマルシェ — 候補を選んで、ルーレットで回して、シリーズをそろえて点数を伸ばそう。<br>途中でも閉じて大丈夫。次に開くと、つづきから再開できるよ。</p>
+  <p class="foot"><button class="tool-btn" id="tutorial-btn" type="button">🎓 チュートリアルをもう一度見る</button>
+  <button class="tool-btn" id="stats-btn2" type="button">📊 実績と統計を見る</button><br><br>まわるマルシェ — 候補を選んで、ルーレットで回して、シリーズをそろえて点数を伸ばそう。<br>途中でも閉じて大丈夫。次に開くと、つづきから再開できるよ。</p>
+
+  <div class="ranking" id="statsmodal" hidden>
+    <div class="ranking-card" role="dialog" aria-modal="true" aria-labelledby="stats-title">
+      <div class="ranking-head">
+        <h3 id="stats-title">📊 きろく</h3>
+        <button class="ranking-close" id="stats-close" aria-label="記録を閉じる">✕</button>
+      </div>
+      <div class="ranking-body" id="stats-body"></div>
+    </div>
+  </div>
+  <div class="toast-wrap" id="toast-wrap" aria-live="polite"></div>
 
   <div class="tutorial" id="tutorial" hidden>
     <div class="tutorial-card" role="dialog" aria-modal="false" aria-labelledby="tutorial-title">
@@ -848,9 +911,10 @@
       <div class="ranking-tabs" role="group" aria-label="ランキングのモード">
         <button id="rank-tab-turn30" aria-pressed="true">30ターン勝負</button>
         <button id="rank-tab-threshold" aria-pressed="false">5ターン判定</button>
+        <button id="rank-tab-daily" aria-pressed="false">📅 デイリー</button>
       </div>
       <div class="ranking-body" id="ranking-body" aria-live="polite"></div>
-      <p class="ranking-foot">上位20件を表示中。ゲーム終了後にニックネームを入れて登録できるよ。</p>
+      <p class="ranking-foot" id="ranking-foot">上位20件を表示中。ゲーム終了後にニックネームを入れて登録できるよ。</p>
     </div>
   </div>
 
@@ -1190,11 +1254,11 @@ var RARITY_RATES = [0.70, 0.22, 0.08]; /* ★1 / ★2 / ★3 */
 var RARE_RATES = [0.20, 0.45, 0.35]; /* イベント「レア寄り」のとき */
 function drawOffer(rare){
   var rates = rare ? RARE_RATES : RARITY_RATES;
-  var series = Math.floor(Math.random() * SERIES.length);
-  var r = Math.random();
+  var series = Math.floor(gameRandom() * SERIES.length);
+  var r = gameRandom();
   var star = r < rates[0] ? 1 : (r < rates[0] + rates[1] ? 2 : 3);
   var pool = ITEMS.filter(function(it){ return it.series === series && it.star === star; });
-  return pool[Math.floor(Math.random()*pool.length)].id;
+  return pool[Math.floor(gameRandom()*pool.length)].id;
 }
 function drawOffers(rare){
   var out = [], guard = 0;
@@ -1206,22 +1270,28 @@ function drawOffers(rare){
 }
 function startGame(mode){
   gameSeq++;
+  var dailyDate = mode === "daily" ? todayKey() : null;
   state = {
-    mode: mode, turn: 1, score: 0, box: [], offers: drawOffers(),
+    mode: mode, turn: 1, score: 0, box: [], offers: [],
     rerolls: 3, removes: 3, phase: "choose", pickedId: null,
     board: {}, points: {}, log: [],
     removeMode: false, bestGain: 0, bestTurn: 0, mvpPoints: {},
-    pendingEvent: null, lastEventTurn: 0, rareTurn: 0
+    pendingEvent: null, lastEventTurn: 0, rareTurn: 0,
+    dailyDate: dailyDate,
+    rngState: dailyDate ? dailySeed(dailyDate) : 0,
+    counted: false, finished: false
   };
-  document.getElementById("mode-limit").setAttribute("aria-pressed", mode==="limit" ? "true" : "false");
-  document.getElementById("mode-threshold").setAttribute("aria-pressed", mode==="threshold" ? "true" : "false");
+  state.offers = drawOffers();
+  syncModeButtons();
   document.getElementById("over").classList.remove("show");
   document.getElementById("boxmodal").hidden = true;
   document.getElementById("del-dialog").hidden = true;
   document.getElementById("eventmodal").hidden = true;
   skipFx = true; setCaption("");
   document.getElementById("board-card").classList.remove("tappable");
-  setMessage(mode==="limit"
+  setMessage(mode==="daily"
+    ? "📅 デイリーチャレンジ（"+dailyDate+"）。今日は全員同じ候補・イベント・ルーレットだよ。まずは候補から1つ選んでね（スルーもできるよ）。"
+    : mode==="limit"
     ? "30ターンでどこまで伸ばせるかな？ まずは候補から1つ選んでね（スルーもできるよ）。"
     : "5ターンごとに目標判定。最初の目標は5ターン目までに "+fmt(thresholdFor(5))+" 点だよ。");
   render();
@@ -1242,7 +1312,8 @@ function loadBest(){
   var b = lsGet(LS_BEST) || {};
   return {
     limit: (typeof b.limit === "number" && b.limit > 0) ? Math.floor(b.limit) : 0,
-    threshold: (typeof b.threshold === "number" && b.threshold > 0) ? Math.floor(b.threshold) : 0
+    threshold: (typeof b.threshold === "number" && b.threshold > 0) ? Math.floor(b.threshold) : 0,
+    daily: (typeof b.daily === "number" && b.daily > 0) ? Math.floor(b.daily) : 0
   };
 }
 function isPristine(){
@@ -1260,14 +1331,19 @@ function saveGame(){
     board: Object.keys(state.board).map(function(cell){ return {cell:Number(cell), uid:state.board[cell].uid}; }),
     points: state.points, log: state.log.slice(),
     bestGain: state.bestGain, bestTurn: state.bestTurn, mvpPoints: state.mvpPoints,
-    pendingEvent: state.pendingEvent, lastEventTurn: state.lastEventTurn, rareTurn: state.rareTurn
+    pendingEvent: state.pendingEvent, lastEventTurn: state.lastEventTurn, rareTurn: state.rareTurn,
+    dailyDate: state.dailyDate || null,
+    rngState: (typeof state.rngState === "number") ? state.rngState >>> 0 : 0,
+    counted: !!state.counted
   });
 }
 function clearSave(){ lsRemove(LS_SAVE); }
 function restoreGame(){
   var d = lsGet(LS_SAVE);
   if(!d || d.v !== 1) return false;
-  if(d.mode !== "limit" && d.mode !== "threshold") return false;
+  if(d.mode !== "limit" && d.mode !== "threshold" && d.mode !== "daily") return false;
+  /* デイリーのセーブは当日だけ有効（日付が変わったら今日の並びで新規開始） */
+  if(d.mode === "daily" && d.dailyDate !== todayKey()){ clearSave(); return false; }
   if(!(d.turn >= 1) || !(d.score >= 0)) return false;
   if(!Array.isArray(d.box) || d.box.length > 60) return false;
   if(!Array.isArray(d.offers) || d.offers.length !== 3) return false;
@@ -1311,10 +1387,12 @@ function restoreGame(){
     mvpPoints: mvpPoints,
     pendingEvent: pendingEvent,
     lastEventTurn: (typeof d.lastEventTurn === "number") ? Math.floor(d.lastEventTurn) : 0,
-    rareTurn: (typeof d.rareTurn === "number") ? Math.floor(d.rareTurn) : 0
+    rareTurn: (typeof d.rareTurn === "number") ? Math.floor(d.rareTurn) : 0,
+    dailyDate: d.mode === "daily" ? d.dailyDate : null,
+    rngState: (typeof d.rngState === "number") ? d.rngState >>> 0 : 0,
+    counted: !!d.counted, finished: false
   };
-  document.getElementById("mode-limit").setAttribute("aria-pressed", state.mode==="limit" ? "true" : "false");
-  document.getElementById("mode-threshold").setAttribute("aria-pressed", state.mode==="threshold" ? "true" : "false");
+  syncModeButtons();
   document.getElementById("over").classList.remove("show");
   skipFx = true; setCaption("");
   document.getElementById("board-card").classList.remove("tappable");
@@ -1330,13 +1408,14 @@ function restoreGame(){
 }
 function updateBestChip(){
   if(!state) return;
-  var best = bestScores[state.mode] || 0;
+  var best = state.mode === "daily" ? dailyBestToday() : (bestScores[state.mode] || 0);
   document.getElementById("best-value").textContent = best > 0 ? fmt(best)+"点" : "—";
   var chip = document.getElementById("best-chip");
-  chip.title = (state.mode === "limit" ? "30ターン勝負" : "5ターン判定") + "のベストスコア";
+  chip.title = (state.mode === "daily" ? "今日のデイリー" : state.mode === "limit" ? "30ターン勝負" : "5ターン判定") + "のベストスコア";
   chip.classList.toggle("live", best > 0 && state.score > best);
+  renderDailyBar();
 }
-function savePrefs(){ lsSet(LS_PREFS, {soundOn:soundOn, speedMode:speedMode}); }
+function savePrefs(){ lsSet(LS_PREFS, {soundOn:soundOn, speedMode:speedMode, bgmOn:bgmOn, lang:lang}); }
 function loadPrefs(){
   var pr = lsGet(LS_PREFS);
   if(!pr) return;
@@ -1350,6 +1429,9 @@ function loadPrefs(){
     speedMode = pr.speedMode;
     document.getElementById("speed-btn").textContent = ["▶ふつう", "▶▶はやい", "⏭即決算"][speedMode];
   }
+  if(typeof pr.bgmOn === "boolean") bgmOn = pr.bgmOn;
+  if(pr.lang === "ja" || pr.lang === "en") lang = pr.lang;
+  syncBgmButton();
 }
 function mvpInfo(){
   var bestId = null, bestPts = 0;
@@ -1360,7 +1442,17 @@ function mvpInfo(){
 }
 function shareText(){
   var mvp = mvpInfo();
-  var modeLabel = state.mode === "limit"
+  if(lang === "en"){
+    var modeLabelEn = state.mode === "daily" ? "Daily Challenge " + state.dailyDate
+      : state.mode === "limit" ? "30-Turn Match"
+      : "5-Turn Checkpoints, reached turn " + state.turn;
+    return "I scored " + fmt(state.score) + " pts in Mawaru Marche (" + modeLabelEn + ")! "
+         + "Best turn +" + fmt(state.bestGain) + " pts"
+         + (mvp ? ", MVP " + itemNameEn(mvp.item) + " (" + fmt(mvp.points) + " pts total)" : "")
+         + ". #MawaruMarche";
+  }
+  var modeLabel = state.mode === "daily" ? "デイリーチャレンジ "+state.dailyDate
+    : state.mode === "limit"
     ? "30ターン勝負"
     : "5ターン判定・"+state.turn+"ターン到達";
   return "「まわるマルシェ」で "+fmt(state.score)+" 点！（"+modeLabel+"）"
@@ -1400,7 +1492,7 @@ function supaHeaders(extra){
   if(extra) Object.keys(extra).forEach(function(k){ h[k] = extra[k]; });
   return h;
 }
-function rankModeOf(mode){ return mode === "limit" ? "turn30" : "threshold"; }
+function rankModeOf(mode){ return mode === "daily" ? "daily" : mode === "limit" ? "turn30" : "threshold"; }
 function escHtml(s){
   return String(s).replace(/[&<>"']/g, function(c){
     return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c];
@@ -1434,6 +1526,19 @@ function resetNickForm(){
   btn.disabled = false;
   btn.textContent = "スコアを登録";
   setNickStatus(saved ? "" : "ニックネームは次回から自動で入るよ。");
+  /* デイリーはその日のベストだけ登録するのがおすすめ（登録済みベスト以下は止める） */
+  if(state && state.mode === "daily"){
+    var submitted = dailySubmittedBest();
+    if(submitted > 0 && state.score <= submitted){
+      btn.disabled = true;
+      btn.textContent = "今日のベスト登録済み ✓";
+      setNickStatus("今日はすでに "+fmt(submitted)+" 点を登録済みだよ。デイリーはその日のベストだけ登録するのがおすすめ。ベストを更新したらまた登録できるよ。");
+    } else if(submitted > 0){
+      setNickStatus("今日の登録ベスト "+fmt(submitted)+" 点を更新！ このスコアを登録しよう。");
+    } else {
+      setNickStatus("デイリーは1日何回でも遊べるよ。ランキング登録はその日のベストを出したときがおすすめ。");
+    }
+  }
 }
 
 /* ランキング対策（クライアント側）：不適切ワード・スコア上限・連続送信制限。
@@ -1455,9 +1560,13 @@ function nicknameProblem(nickname){
 function scoreProblem(){
   if(!state || !Number.isInteger(state.score) || state.score < 0)
     return "スコアを確認できなかったよ。";
-  if(state.mode === "limit"){
+  if(state.mode === "limit" || state.mode === "daily"){
     if(state.turn < TURN_LIMIT) return "ゲームが終わってから登録してね。";
     if(state.score > 150000) return "スコアが上限を超えているため登録できないよ。";
+    if(state.mode === "daily" && state.dailyDate !== todayKey())
+      return "このデイリーは日付が変わったため登録できないよ。今日のデイリーで遊んでね。";
+    if(state.mode === "daily" && state.score <= dailySubmittedBest())
+      return "今日の登録ベスト以下のため登録できないよ。ベストを更新してね。";
   } else {
     if(state.turn % 5 !== 0) return "ゲームが終わってから登録してね。";
     if(state.score > thresholdFor(state.turn) * 3 + 30000)
@@ -1525,6 +1634,7 @@ document.getElementById("nick-form").addEventListener("submit", function(ev){
     submittedId = (rows && rows[0] && rows[0].id !== undefined) ? rows[0].id : -1;
     try{ localStorage.setItem(LS_NICK, nickname); }catch(e){ /* 保存できなくても登録は完了 */ }
     recordRankSubmit(nickname, mode);
+    if(mode === "daily") recordDailySubmitted(state.score);
     input.disabled = true;
     btn.textContent = "登録済み ✓";
     setNickStatus("ランキングに登録できたよ！");
@@ -1553,10 +1663,19 @@ function loadRanking(){
   var mode = rankingMode;
   document.getElementById("rank-tab-turn30").setAttribute("aria-pressed", mode === "turn30" ? "true" : "false");
   document.getElementById("rank-tab-threshold").setAttribute("aria-pressed", mode === "threshold" ? "true" : "false");
+  document.getElementById("rank-tab-daily").setAttribute("aria-pressed", mode === "daily" ? "true" : "false");
+  document.getElementById("ranking-foot").textContent = mode === "daily"
+    ? "📅 今日（"+todayKey()+"）のデイリー上位20件を表示中。登録はその日のベストがおすすめだよ。"
+    : "上位20件を表示中。ゲーム終了後にニックネームを入れて登録できるよ。";
   var body = document.getElementById("ranking-body");
   body.innerHTML = '<p class="ranking-msg">読み込み中…</p>';
   var url = SUPA_URL + "/rest/v1/scores?select=id,nickname,score,mode,created_at"
           + "&mode=eq." + mode + "&order=score.desc,created_at.asc&limit=20";
+  if(mode === "daily"){
+    var range = todayRangeISO();
+    url += "&created_at=gte." + encodeURIComponent(range[0])
+         + "&created_at=lt." + encodeURIComponent(range[1]);
+  }
   fetch(url, { headers: supaHeaders() }).then(function(res){
     if(!res.ok) throw new Error("HTTP " + res.status);
     return res.json();
@@ -1596,6 +1715,9 @@ document.getElementById("rank-tab-turn30").addEventListener("click", function(){
 document.getElementById("rank-tab-threshold").addEventListener("click", function(){
   if(rankingMode !== "threshold"){ rankingMode = "threshold"; rankingHighlightId = null; loadRanking(); }
 });
+document.getElementById("rank-tab-daily").addEventListener("click", function(){
+  if(rankingMode !== "daily"){ rankingMode = "daily"; rankingHighlightId = null; loadRanking(); }
+});
 
 /* 誤タップ防止：進行中ゲームがあるときだけ確認する */
 var pendingConfirm = null;
@@ -1624,6 +1746,7 @@ document.addEventListener("keydown", function(ev){
   if(ev.key !== "Escape") return;
   if(!document.getElementById("del-dialog").hidden) closeDeleteDialog();
   else if(!document.getElementById("boxmodal").hidden) closeBoxModal();
+  else if(!document.getElementById("statsmodal").hidden) closeStats();
   else if(!document.getElementById("ranking").hidden) closeRanking();
   else if(!document.getElementById("confirm").hidden) closeConfirm(false);
 });
@@ -1761,16 +1884,19 @@ function scoreBoard(board){
   });
   return { points:points, total:total, synergyNotes:notes, events:events };
 }
-function randomBoard(){
+function randomBoard(visualOnly){
+  /* visualOnly=true はルーレット演出用（デイリーのシードを消費しない）。
+     最終配置だけ gameRandom を使い、全員同じ結果になる。 */
+  var rnd = visualOnly ? Math.random : gameRandom;
   var pool = state.box.slice();
   for(var i=pool.length-1; i>0; i--){
-    var j = Math.floor(Math.random()*(i+1));
+    var j = Math.floor(rnd()*(i+1));
     var t = pool[i]; pool[i] = pool[j]; pool[j] = t;
   }
   var chosen = pool.slice(0, Math.min(16, pool.length));
   var cells = [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15];
   for(var k=cells.length-1; k>0; k--){
-    var m = Math.floor(Math.random()*(k+1));
+    var m = Math.floor(rnd()*(k+1));
     var u = cells[k]; cells[k] = cells[m]; cells[m] = u;
   }
   var board = {};
@@ -1847,7 +1973,7 @@ function checkRareOffers(){
 var EVENT_IDS = ["remove2","reroll2","star3","seriesStar2","random2",
                  "score500","rare","duplicate","freeDelete","growth"];
 var EVENT_WEIGHTS = { remove2:3, reroll2:3 }; /* 未指定は重み1 */
-function randOf(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+function randOf(arr){ return arr[Math.floor(gameRandom()*arr.length)]; }
 function dominantSeries(){
   var counts = [0,0,0,0,0];
   state.box.forEach(function(b){ counts[BY_ID[b.itemId].series]++; });
@@ -1904,7 +2030,7 @@ function drawEventChoices(){
   while(picked.length < 3 && pool.length){
     var total = 0;
     pool.forEach(function(id){ total += EVENT_WEIGHTS[id] || 1; });
-    var r = Math.random() * total, idx = pool.length - 1;
+    var r = gameRandom() * total, idx = pool.length - 1;
     for(var i = 0; i < pool.length; i++){
       r -= EVENT_WEIGHTS[pool[i]] || 1;
       if(r < 0){ idx = i; break; }
@@ -1975,7 +2101,7 @@ function validPendingEvent(pe){
 function isEventTurn(mode, turn){
   if(turn % 10 !== 0) return false;
   /* 30ターン勝負では最終30ターン目にイベントを出さない（10・20ターン目のみ） */
-  if(mode === "limit" && turn >= TURN_LIMIT) return false;
+  if(mode !== "threshold" && turn >= TURN_LIMIT) return false;
   return true;
 }
 function maybeStartEvent(){
@@ -2086,10 +2212,11 @@ function chooseEvent(index){
     case "star3":
     case "seriesStar2":
       state.box.push(newInstance(c.itemId));
+      collectItem(c.itemId);
       msg = BY_ID[c.itemId].name+"がボックスに入ったよ！";
       break;
     case "random2":
-      c.itemIds.forEach(function(id){ state.box.push(newInstance(id)); });
+      c.itemIds.forEach(function(id){ state.box.push(newInstance(id)); collectItem(id); });
       msg = c.itemIds.map(function(id){ return BY_ID[id].name; }).join("と")
           + "がボックスに入ったよ！";
       break;
@@ -2107,6 +2234,7 @@ function chooseEvent(index){
       var copy = newInstance(c.itemId);
       if(src){ copy.mult = src.mult; copy.used = src.used; }
       state.box.push(copy);
+      collectItem(c.itemId);
       msg = BY_ID[c.itemId].name+"がもう1個増えたよ！";
       break;
     }
@@ -2156,6 +2284,9 @@ function pickOffer(index){
   var itemId = state.offers[index];
   var it = BY_ID[itemId];
   state.box.push(newInstance(itemId));
+  collectItem(itemId);
+  notePickSeries(it.series);
+  markPlayStarted();
   state.pickedId = itemId;
   state.phase = "confirm"; /* spinRoulette への引き継ぎ用。画面には出ない */
   state.removeMode = false;
@@ -2166,6 +2297,7 @@ function pickOffer(index){
 /* スルー：アイテムを取らずにそのままルーレットへ（回数制限なし） */
 function skipOffer(){
   if(!state || state.phase !== "choose") return;
+  markPlayStarted();
   state.pickedId = null;
   state.phase = "confirm"; /* 同上 */
   state.removeMode = false;
@@ -2196,7 +2328,7 @@ async function spinRoulette(actionText){
   for(var i=0; i<intervals.length; i++){
     if(seq !== gameSeq) return;
     if(skipFx) break;
-    state.board = randomBoard();
+    state.board = randomBoard(true);
     renderBoard(true);
     sfxTick(i);
     await sleepFx(intervals[i]);
@@ -2234,6 +2366,7 @@ async function spinRoulette(actionText){
 
   var from = state.score, to = state.score + result.total;
   state.score = to;
+  checkGainAchievements(result.total);
   if(result.total > state.bestGain){ state.bestGain = result.total; state.bestTurn = state.turn; }
   Object.keys(state.board).forEach(function(cell){
     var id = state.board[cell].itemId;
@@ -2273,7 +2406,7 @@ async function spinRoulette(actionText){
     setMessage("判定クリア！ 次の目標は"+(state.turn+5)+"ターン目までに "+fmt(thresholdFor(state.turn+5))+" 点だよ。");
     beep(1046,.2,0,"triangle"); beep(1318,.3,.12,"triangle");
   }
-  if(state.mode === "limit"){
+  if(state.mode === "limit" || state.mode === "daily"){
     if(state.turn >= TURN_LIMIT){ gameOver(true); return; }
     if(state.turn % 10 === 0){ state.rerolls++; pushLog("10ターン経過で候補の更新 +1"); }
   }
@@ -2293,17 +2426,19 @@ function resolveEffects(){
   /* 供給役：仲間をボックスに増やす */
   Object.keys(board).forEach(function(cellKey){
     var inst = board[cellKey], it = BY_ID[inst.itemId];
-    if(it.fx==="supply" && Math.random() < it.prob){
+    if(it.fx==="supply" && gameRandom() < it.prob){
       if(state.box.length < BOX_CAP){
         state.box.push(newInstance(it.supply));
+        collectItem(it.supply);
         notes.push(it.name+"が"+BY_ID[it.supply].name+"を供給した");
       }
     } else if(it.fx==="supply2"){
       var veg1 = ITEMS.filter(function(x){ return x.series===1 && x.star===1; });
       var added = [];
       for(var i=0; i<2 && state.box.length < BOX_CAP; i++){
-        var pick = veg1[Math.floor(Math.random()*veg1.length)];
+        var pick = veg1[Math.floor(gameRandom()*veg1.length)];
         state.box.push(newInstance(pick.id));
+        collectItem(pick.id);
         added.push(pick.name);
       }
       if(added.length) notes.push(it.name+"が"+added.join("と")+"を供給した");
@@ -2329,14 +2464,16 @@ function resolveEffects(){
 function gameOver(cleared, reason){
   state.phase = "over";
   clearSave();
-  var prevBest = bestScores[state.mode] || 0;
+  var prevBest = state.mode === "daily" ? dailyBestToday() : (bestScores[state.mode] || 0);
   var bestUpdated = state.score > prevBest;
   if(bestUpdated){
-    bestScores[state.mode] = state.score;
+    bestScores[state.mode] = Math.max(bestScores[state.mode] || 0, state.score);
     lsSet(LS_BEST, bestScores);
+    if(state.mode === "daily") recordDailyBest(state.score);
   }
+  recordFinish(cleared);
   var title, text, faceItem;
-  if(state.mode === "limit"){
+  if(state.mode === "limit" || state.mode === "daily"){
     var s = state.score;
     var rank = s>=30000 ? ["伝説の収穫祭","suika"] :
                s>=24000 ? ["マルシェ王","kinoko"] :
@@ -2346,7 +2483,9 @@ function gameOver(cleared, reason){
                           ["もぎたて新人","mikan"];
     title = rank[0];
     faceItem = BY_ID[rank[1]];
-    text = "30ターンおつかれさま！ シリーズを絞るほど、中心キャラや合算が伸びるよ。";
+    text = state.mode === "daily"
+      ? "📅 デイリー（"+state.dailyDate+"）おつかれさま！ 1日何回でも挑戦できるよ。ランキング登録は今日のベストを出したときがおすすめ。"
+      : "30ターンおつかれさま！ シリーズを絞るほど、中心キャラや合算が伸びるよ。";
   } else if(cleared){
     title = "判定クリア！"; faceItem = BY_ID["suika"]; text = "";
   } else {
@@ -2367,7 +2506,8 @@ function gameOver(cleared, reason){
     + (mvp ? fruitSVG(mvp.item) + '<span>'+mvp.item.name+'<br><small>合計 '+fmt(mvp.points)+' 点</small></span>' : '—')
     + '</div></div>'
     + '<div class="bd-item"><div class="k">モード</div><div class="v">'
-    + (state.mode === "limit" ? '30ターン勝負' : '5ターン判定<br><small>'+state.turn+'ターン到達</small>') + '</div></div>'
+    + (state.mode === "daily" ? '📅 デイリー<br><small>'+state.dailyDate+'</small>'
+       : state.mode === "limit" ? '30ターン勝負' : '5ターン判定<br><small>'+state.turn+'ターン到達</small>') + '</div></div>'
     + '<div class="bd-item"><div class="k">集めた子</div><div class="v">'+state.box.length+' 個</div></div>';
   document.getElementById("over-best").textContent = bestUpdated
     ? "ベストスコア更新！ "+fmt(state.score)+" 点"
@@ -2378,7 +2518,7 @@ function gameOver(cleared, reason){
   document.getElementById("boxmodal").hidden = true;
   document.getElementById("del-dialog").hidden = true;
   document.getElementById("over").classList.add("show");
-  sfxGameOver(state.mode === "limit" || cleared);
+  sfxGameOver(state.mode !== "threshold" || cleared);
   render();
 }
 
@@ -2408,7 +2548,7 @@ function render(){
 }
 function renderStats(){
   document.getElementById("stat-turn").innerHTML =
-    state.mode==="limit" ? state.turn+'<small> / '+TURN_LIMIT+'</small>' : state.turn;
+    state.mode!=="threshold" ? state.turn+'<small> / '+TURN_LIMIT+'</small>' : state.turn;
   document.getElementById("stat-score").textContent = fmt(state.score);
   document.getElementById("stat-box").innerHTML = state.box.length + '<small> 個</small>';
   var targetEl = document.getElementById("stat-target");
@@ -2797,18 +2937,20 @@ document.getElementById("remove-btn").addEventListener("click", function(){
 function switchMode(mode){
   if(state && state.mode === mode && state.phase !== "over") return; /* 同じモードの誤タップでは消えない */
   requestConfirm(
-    mode === "limit" ? "30ターン勝負に切り替える？" : "5ターン判定に切り替える？",
+    mode === "daily" ? "📅 デイリーチャレンジに切り替える？"
+      : mode === "limit" ? "30ターン勝負に切り替える？" : "5ターン判定に切り替える？",
     "切り替える",
     function(){ startGame(mode); });
 }
 document.getElementById("mode-limit").addEventListener("click", function(){ switchMode("limit"); });
 document.getElementById("mode-threshold").addEventListener("click", function(){ switchMode("threshold"); });
+document.getElementById("mode-daily").addEventListener("click", function(){ switchMode("daily"); });
 document.getElementById("restart-btn").addEventListener("click", function(){
   requestConfirm("最初からやり直す？", "やり直す", function(){ startGame(state.mode); });
 });
 document.getElementById("again-btn").addEventListener("click", function(){ startGame(state.mode); });
 document.getElementById("switch-btn").addEventListener("click", function(){
-  startGame(state.mode==="limit" ? "threshold" : "limit");
+  startGame(state.mode==="limit" ? "threshold" : state.mode==="threshold" ? "daily" : "limit");
 });
 document.getElementById("speed-btn").addEventListener("click", function(){
   speedMode = (speedMode + 1) % 3;
@@ -2895,8 +3037,12 @@ async function makeShareImage(){
   ctx.textAlign = "center"; ctx.fillStyle = "#173d2a";
   var font = '"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif';
   ctx.font = "800 44px " + font;
-  ctx.fillText("🎡 まわるマルシェ", W/2, 155);
-  var modeLabel = state.mode === "limit" ? "30ターン勝負" : "5ターン判定・" + state.turn + "ターン到達";
+  ctx.fillText(lang === "en" ? "🎡 Mawaru Marche" : "🎡 まわるマルシェ", W/2, 155);
+  var modeLabel = lang === "en"
+    ? (state.mode === "daily" ? "Daily Challenge " + state.dailyDate
+       : state.mode === "limit" ? "30-Turn Match" : "5-Turn Checkpoints · Turn " + state.turn)
+    : (state.mode === "daily" ? "デイリーチャレンジ " + state.dailyDate
+       : state.mode === "limit" ? "30ターン勝負" : "5ターン判定・" + state.turn + "ターン到達");
   ctx.font = "700 34px " + font; ctx.fillStyle = "#52705f";
   ctx.fillText(modeLabel, W/2, 208);
   /* ランクキャラ */
@@ -2904,12 +3050,16 @@ async function makeShareImage(){
   var face = await svgImage(faceItem);
   if(face){ ctx.drawImage(face.img, W/2-130, 235, 260, 260); URL.revokeObjectURL(face.url); }
   ctx.fillStyle = "#173d2a"; ctx.font = "800 58px " + font;
-  ctx.fillText(state.resultTitle || "結果", W/2, 560);
+  ctx.fillText(lang === "en" ? rankTitleEn(state.resultTitle) : (state.resultTitle || "結果"), W/2, 560);
   ctx.fillStyle = "#147a4a"; ctx.font = "800 118px " + font;
-  ctx.fillText(fmt(state.score) + " 点", W/2, 685);
+  ctx.fillText(fmt(state.score) + (lang === "en" ? " pts" : " 点"), W/2, 685);
   /* 下段スタッツ */
   var mvp = mvpInfo();
-  var boxes = [
+  var boxes = lang === "en" ? [
+    ["Best turn", "+" + fmt(state.bestGain) + " pts"],
+    ["MVP", mvp ? itemNameEn(mvp.item) : "—"],
+    ["Collected", state.box.length + " items"]
+  ] : [
     ["最高ターン", "+" + fmt(state.bestGain) + " 点"],
     ["MVP", mvp ? mvp.item.name : "—"],
     ["集めた子", state.box.length + " 個"]
@@ -2928,7 +3078,7 @@ async function makeShareImage(){
     if(mvpImg){ ctx.drawImage(mvpImg.img, 120+300+85, 700, 90, 90); URL.revokeObjectURL(mvpImg.url); }
   }
   ctx.fillStyle = "#52705f"; ctx.font = "700 30px " + font;
-  ctx.fillText("#まわるマルシェ", W/2, 970);
+  ctx.fillText(lang === "en" ? "#MawaruMarche" : "#まわるマルシェ", W/2, 970);
   return new Promise(function(resolve){
     if(canvas.toBlob) canvas.toBlob(resolve, "image/png");
     else resolve(null);
@@ -3065,28 +3215,964 @@ document.getElementById("install-dismiss").addEventListener("click", function(){
     showInstallBar("<b>ホーム画面に追加</b>：Safariの共有ボタン（□↑）→「ホーム画面に追加」で、アプリみたいに起動できるよ。", false);
 })();
 
+
+/* ================= デイリー / 実績・統計 / BGM / 英語 / アクセス解析 =================
+   デイリー: 日付シードの決定的乱数（mulberry32）で、同じ日は全員
+   候補・イベント・最終配置・供給結果が同じ並びになる。
+   ルーレット演出中の盤面だけは演出用乱数でシードを消費しない。
+   アクセス解析: Supabase の plays テーブルへ開始・終了を匿名送信。
+   テーブル未作成・通信失敗でもゲームは壊れない（失敗は無視）。
+   必要なSQLは開発報告を参照。 */
+var LS_PROFILE = "mawaru-marche-profile-v1";
+var LS_DAILY = "mawaru-marche-daily-v1";
+var LS_CLIENT = "mawaru-marche-client-v1";
+var lang = (navigator.language || "ja").toLowerCase().indexOf("ja") === 0 ? "ja" : "en";
+var bgmOn = false;
+function L(ja, en){ return lang === "en" ? en : ja; }
+
+/* ---------- デイリー ---------- */
+function todayKey(){
+  var d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0")
+       + "-" + String(d.getDate()).padStart(2,"0");
+}
+function todayRangeISO(){
+  var d = new Date();
+  var start = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  var end = new Date(d.getFullYear(), d.getMonth(), d.getDate()+1);
+  return [start.toISOString(), end.toISOString()];
+}
+function dailySeed(dateKey){
+  var h = 2166136261, str = "mawaru-marche-daily-" + dateKey;
+  for(var i=0;i<str.length;i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+function gameRandom(){
+  if(state && state.mode === "daily"){
+    state.rngState = (state.rngState + 0x6D2B79F5) >>> 0;
+    var t = state.rngState;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  }
+  return Math.random();
+}
+function syncModeButtons(){
+  if(!state) return;
+  document.getElementById("mode-limit").setAttribute("aria-pressed", state.mode==="limit" ? "true" : "false");
+  document.getElementById("mode-threshold").setAttribute("aria-pressed", state.mode==="threshold" ? "true" : "false");
+  document.getElementById("mode-daily").setAttribute("aria-pressed", state.mode==="daily" ? "true" : "false");
+  renderDailyBar();
+}
+function dailyRecord(){
+  var d = lsGet(LS_DAILY);
+  if(!d || d.date !== todayKey()) return { date: todayKey(), best: 0, submitted: 0 };
+  return { date: d.date, best: d.best|0, submitted: d.submitted|0 };
+}
+function dailyBestToday(){ return dailyRecord().best; }
+function dailySubmittedBest(){ return dailyRecord().submitted; }
+function recordDailyBest(score){
+  var d = dailyRecord();
+  if(score > d.best){ d.best = score; lsSet(LS_DAILY, d); }
+}
+function recordDailySubmitted(score){
+  var d = dailyRecord();
+  if(score > d.submitted){ d.submitted = score; lsSet(LS_DAILY, d); }
+  recordDailyBest(score);
+}
+function renderDailyBar(){
+  var bar = document.getElementById("daily-bar");
+  if(!bar) return;
+  var show = !!(state && state.mode === "daily");
+  bar.classList.toggle("show", show);
+  if(!show){ bar.innerHTML = ""; return; }
+  var best = dailyBestToday(), submitted = dailySubmittedBest();
+  bar.innerHTML = "📅 " + L("デイリーチャレンジ", "Daily Challenge") + " " + state.dailyDate
+    + ' <span class="daily-note">'
+    + L("今日は全員同じ候補・イベント・ルーレット。1日何回でも遊べるよ。",
+        "Everyone gets the same offers, events and roulette today. Play as many times as you like.")
+    + "</span>"
+    + (best > 0 ? " <span>" + L("今日のベスト", "Today's best") + " <b>" + fmt(best) + " " + L("点","pts") + "</b></span>" : "")
+    + (submitted > 0 ? ' <span class="daily-note">' + L("ランキング登録済み","On the ranking") + " " + fmt(submitted) + " " + L("点","pts") + "</span>" : "");
+}
+
+/* ---------- プロフィール（実績・図鑑・統計） ---------- */
+function emptyProfile(){
+  return { plays:0, finishes:0, totalScore:0, bestGain:0, bestScore:0, bestThresholdTurn:0,
+    modePlays:{}, modeFinishes:{}, modeTotal:{},
+    seriesPicks:[0,0,0,0,0], collected:{}, star3:0, ach:{}, dailyDays:{} };
+}
+var profile = (function(){
+  var p = lsGet(LS_PROFILE), base = emptyProfile();
+  if(!p || typeof p !== "object") return base;
+  Object.keys(base).forEach(function(k){ if(p[k] !== undefined) base[k] = p[k]; });
+  if(!Array.isArray(base.seriesPicks) || base.seriesPicks.length !== 5) base.seriesPicks = [0,0,0,0,0];
+  return base;
+})();
+function saveProfile(){ lsSet(LS_PROFILE, profile); }
+function collectedKinds(){
+  return Object.keys(profile.collected).filter(function(id){ return BY_ID[id] && profile.collected[id] > 0; }).length;
+}
+var ACHIEVEMENTS = [
+  { id:"first_play", icon:"🌱", ja:"はじめの一歩", en:"First Step",
+    dja:"初めてプレイする", den:"Play your first game",
+    test:function(){ return profile.plays >= 1; } },
+  { id:"first_finish", icon:"🏁", ja:"初ゴール", en:"First Finish",
+    dja:"ゲームを最後まで終える", den:"Finish a game",
+    test:function(){ return profile.finishes >= 1; } },
+  { id:"finish10", icon:"🔁", ja:"常連さん", en:"Regular",
+    dja:"ゲームを10回終える", den:"Finish 10 games",
+    test:function(){ return profile.finishes >= 10; } },
+  { id:"score12k", icon:"🎪", ja:"マルシェ見習い", en:"Market Apprentice",
+    dja:"1ゲームで12,000点以上", den:"Score 12,000+ in one game",
+    test:function(){ return profile.bestScore >= 12000; } },
+  { id:"score20k", icon:"👑", ja:"畑の主", en:"Lord of the Field",
+    dja:"1ゲームで20,000点以上", den:"Score 20,000+ in one game",
+    test:function(){ return profile.bestScore >= 20000; } },
+  { id:"legend30k", icon:"🌈", ja:"伝説の収穫祭", en:"Legendary Harvest",
+    dja:"1ゲームで30,000点以上（伝説ランク）", den:"Score 30,000+ in one game (Legend rank)",
+    test:function(){ return profile.bestScore >= 30000; } },
+  { id:"star3_1", icon:"✨", ja:"レア発見", en:"Rare Find",
+    dja:"★3を初めて手に入れる", den:"Get your first ★3",
+    test:function(){ return profile.star3 >= 1; } },
+  { id:"star3_10", icon:"💎", ja:"レアハンター", en:"Rare Hunter",
+    dja:"★3を累計10個集める", den:"Collect 10 ★3 items in total",
+    test:function(){ return profile.star3 >= 10; } },
+  { id:"collect10", icon:"📖", ja:"図鑑デビュー", en:"Collector Debut",
+    dja:"図鑑を10種集める", den:"Collect 10 kinds in the catalog",
+    test:function(){ return collectedKinds() >= 10; } },
+  { id:"collect_all", icon:"🏆", ja:"図鑑コンプリート", en:"Catalog Complete",
+    dja:"全35種を集める", den:"Collect all 35 kinds",
+    test:function(){ return collectedKinds() >= ITEMS.length; } },
+  { id:"daily1", icon:"📅", ja:"デイリーデビュー", en:"Daily Debut",
+    dja:"デイリーチャレンジをプレイする", den:"Play the Daily Challenge",
+    test:function(){ return Object.keys(profile.dailyDays).length >= 1; } },
+  { id:"gain2000", icon:"🔥", ja:"大得点ターン", en:"Big Turn",
+    dja:"1ターンで2,000点以上稼ぐ", den:"Earn 2,000+ pts in one turn",
+    test:function(){ return profile.bestGain >= 2000; } },
+  { id:"threshold20", icon:"🧗", ja:"判定の壁を越えて", en:"Beyond the Wall",
+    dja:"5ターン判定で20ターンに到達する", den:"Reach turn 20 in 5-Turn Checkpoints",
+    test:function(){ return (profile.bestThresholdTurn||0) >= 20; } },
+  { id:"series50", icon:"🎯", ja:"シリーズ一筋", en:"Series Devotee",
+    dja:"同じシリーズを累計50回選ぶ", den:"Pick the same series 50 times in total",
+    test:function(){ return Math.max.apply(null, profile.seriesPicks) >= 50; } }
+];
+function showToast(title, sub){
+  var wrap = document.getElementById("toast-wrap");
+  if(!wrap) return;
+  var el = document.createElement("div");
+  el.className = "toast";
+  el.textContent = title;
+  if(sub){
+    var sm = document.createElement("small");
+    sm.textContent = sub;
+    el.appendChild(sm);
+  }
+  wrap.appendChild(el);
+  setTimeout(function(){ el.remove(); }, 3800);
+}
+function checkAchievements(){
+  var unlocked = [];
+  ACHIEVEMENTS.forEach(function(a){
+    if(!profile.ach[a.id] && a.test()){
+      profile.ach[a.id] = Date.now();
+      unlocked.push(a);
+    }
+  });
+  if(unlocked.length){
+    saveProfile();
+    unlocked.forEach(function(a, i){
+      setTimeout(function(){
+        showToast("🏅 " + L("実績解除！「","Achievement unlocked! “") + L(a.ja, a.en) + L("」","”"),
+                  L(a.dja, a.den));
+        beep(1046,.16,0,"triangle",.055); beep(1318,.22,.1,"triangle",.055);
+        buzz([25,40,25]);
+      }, i * 900);
+    });
+  }
+}
+function collectItem(itemId){
+  var it = BY_ID[itemId];
+  if(!it) return;
+  profile.collected[itemId] = (profile.collected[itemId] || 0) + 1;
+  if(it.star >= 3) profile.star3++;
+  saveProfile();
+  renderCatalog();
+  checkAchievements();
+}
+function notePickSeries(si){
+  profile.seriesPicks[si]++;
+  saveProfile();
+  checkAchievements();
+}
+function markPlayStarted(){
+  if(!state || state.counted) return;
+  state.counted = true;
+  profile.plays++;
+  profile.modePlays[state.mode] = (profile.modePlays[state.mode] || 0) + 1;
+  if(state.mode === "daily") profile.dailyDays[state.dailyDate] = true;
+  saveProfile();
+  trackPlay("start");
+  checkAchievements();
+}
+function recordFinish(cleared){
+  if(!state || state.finished) return;
+  if(!state.counted) markPlayStarted();
+  state.finished = true;
+  profile.finishes++;
+  profile.totalScore += state.score;
+  profile.modeFinishes[state.mode] = (profile.modeFinishes[state.mode] || 0) + 1;
+  profile.modeTotal[state.mode] = (profile.modeTotal[state.mode] || 0) + state.score;
+  profile.bestScore = Math.max(profile.bestScore || 0, state.score);
+  if(state.mode === "threshold")
+    profile.bestThresholdTurn = Math.max(profile.bestThresholdTurn || 0, state.turn);
+  saveProfile();
+  trackPlay("finish");
+  checkAchievements();
+}
+function checkGainAchievements(gain){
+  if(gain > profile.bestGain){
+    profile.bestGain = gain;
+    saveProfile();
+  }
+  checkAchievements();
+}
+
+/* ---------- 統計モーダル ---------- */
+function modeLabelOf(mode){
+  return mode === "daily" ? L("📅 デイリー","📅 Daily")
+    : mode === "limit" ? L("30ターン勝負","30-Turn Match")
+    : L("5ターン判定","5-Turn Checkpoints");
+}
+function renderStatsModal(){
+  var kinds = collectedKinds();
+  var pct = Math.round(kinds / ITEMS.length * 100);
+  var avg = profile.finishes ? Math.round(profile.totalScore / profile.finishes) : 0;
+  var fav = 0;
+  profile.seriesPicks.forEach(function(n,i){ if(n > profile.seriesPicks[fav]) fav = i; });
+  var achDone = ACHIEVEMENTS.filter(function(a){ return profile.ach[a.id]; }).length;
+  function bd(k, v){
+    return '<div class="bd-item"><div class="k">' + k + '</div><div class="v">' + v + '</div></div>';
+  }
+  var html = '<div class="stats-grid">'
+    + bd(L("プレイ回数","Games played"), fmt(profile.plays) + " " + L("回",""))
+    + bd(L("終了したゲーム","Games finished"), fmt(profile.finishes) + " " + L("回",""))
+    + bd(L("最高スコア","Best score"), fmt(Math.max(profile.bestScore||0, bestScores.limit, bestScores.threshold, bestScores.daily)) + " " + L("点","pts"))
+    + bd(L("平均スコア","Average score"), (profile.finishes ? fmt(avg) : "—") + " " + L("点","pts"))
+    + bd(L("最高ターン","Best turn"), "+" + fmt(profile.bestGain) + " " + L("点","pts"))
+    + bd(L("よく使うシリーズ","Favorite series"),
+         profile.seriesPicks[fav] > 0
+           ? seriesName(fav) + ' <small>×' + profile.seriesPicks[fav] + '</small>' : "—")
+    + bd(L("図鑑コンプ率","Catalog completion"), kinds + " / " + ITEMS.length + " " + L("種","kinds") + L("（"," (") + pct + L("%）","%)"))
+    + bd(L("実績","Achievements"), achDone + " / " + ACHIEVEMENTS.length)
+    + '</div>';
+  html += '<h4 style="margin:14px 2px 4px">' + L("モード別記録","By mode") + '</h4>'
+    + '<div class="stats-grid">'
+    + ["limit","threshold","daily"].map(function(m){
+        var fin = profile.modeFinishes[m] || 0;
+        var mavg = fin ? Math.round((profile.modeTotal[m]||0) / fin) : 0;
+        var best = m === "daily" ? Math.max(bestScores.daily||0, dailyBestToday()) : (bestScores[m]||0);
+        return bd(modeLabelOf(m),
+          L("プレイ","Played") + " " + (profile.modePlays[m]||0) + " / "
+          + L("終了","Finished") + " " + fin + "<br><small>"
+          + L("ベスト","Best") + " " + (best ? fmt(best) : "—") + " " + L("点","pts")
+          + " ・ " + L("平均","Avg") + " " + (fin ? fmt(mavg) : "—") + " " + L("点","pts")
+          + (m === "daily" ? " ・ " + L("今日のベスト","Today") + " "
+              + (dailyBestToday() ? fmt(dailyBestToday()) : "—") + " " + L("点","pts") : "")
+          + "</small>");
+      }).join("")
+    + '</div>';
+  html += '<h4 style="margin:14px 2px 4px">🏅 ' + L("実績","Achievements")
+    + L("（"," (") + achDone + " / " + ACHIEVEMENTS.length + L("）",")") + "</h4>"
+    + '<div class="ach-grid">'
+    + ACHIEVEMENTS.map(function(a){
+        var done = !!profile.ach[a.id];
+        return '<div class="ach-item' + (done ? "" : " locked") + '">'
+          + '<span class="ach-icon">' + (done ? a.icon : "🔒") + '</span>'
+          + '<span><span class="ach-name">' + L(a.ja, a.en) + '</span><br>'
+          + '<span class="ach-desc">' + L(a.dja, a.den) + '</span></span></div>';
+      }).join("")
+    + '</div>'
+    + '<p class="ranking-foot">' + L("記録はこの端末に保存されるよ。図鑑の入手状況は「あそびかたと図鑑」で確認できるよ。",
+        "Records are saved on this device. See the catalog below for collection status.") + '</p>';
+  document.getElementById("stats-body").innerHTML = html;
+  document.getElementById("stats-title").textContent = "📊 " + L("きろく","Records");
+}
+function openStats(){
+  renderStatsModal();
+  document.getElementById("statsmodal").hidden = false;
+}
+function closeStats(){
+  document.getElementById("statsmodal").hidden = true;
+}
+document.getElementById("stats-btn").addEventListener("click", openStats);
+document.getElementById("stats-btn2").addEventListener("click", openStats);
+document.getElementById("stats-close").addEventListener("click", closeStats);
+document.getElementById("statsmodal").addEventListener("click", function(ev){
+  if(ev.target === this) closeStats();
+});
+
+/* ---------- アクセス解析（Supabase plays テーブル・匿名） ----------
+   必要なSQL（Supabase SQL Editor で1回実行）:
+   create table if not exists public.plays (
+     id bigint generated always as identity primary key,
+     event_type text not null check (event_type in ('start','finish')),
+     mode text not null check (mode in ('turn30','threshold','daily')),
+     score integer, turns integer, lang text,
+     client_id text, session_id text,
+     created_at timestamptz not null default now()
+   );
+   alter table public.plays enable row level security;
+   create policy "anon insert plays" on public.plays
+     for insert to anon with check (true);
+   -- 集計はダッシュボード側で（select は anon に開放しない）:
+   -- select date(created_at), event_type, mode, count(*) from public.plays group by 1,2,3 order by 1 desc;
+   テーブル未作成でも insert は失敗するだけで、ゲームには影響しない。 */
+var analyticsSession = Math.random().toString(36).slice(2) + Date.now().toString(36);
+function analyticsClientId(){
+  try{
+    var id = localStorage.getItem(LS_CLIENT);
+    if(!id){
+      id = (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
+         : Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
+      localStorage.setItem(LS_CLIENT, id);
+    }
+    return id;
+  }catch(e){ return "unknown"; }
+}
+function trackPlay(eventType){
+  try{
+    fetch(SUPA_URL + "/rest/v1/plays", {
+      method: "POST",
+      headers: supaHeaders({ "Content-Type": "application/json", "Prefer": "return=minimal" }),
+      body: JSON.stringify({
+        event_type: eventType,
+        mode: rankModeOf(state ? state.mode : "limit"),
+        score: eventType === "finish" && state ? state.score : null,
+        turns: state ? state.turn : null,
+        lang: lang,
+        client_id: analyticsClientId(),
+        session_id: analyticsSession
+      }),
+      keepalive: true
+    }).then(function(){}, function(){ /* 失敗は無視 */ });
+  }catch(e){ /* 解析がなくてもゲームは続く */ }
+}
+
+/* ---------- BGM（WebAudio合成ループ・効果音と別設定） ---------- */
+var bgmTimer = null, bgmStep = 0, bgmGain = null;
+var BGM_CHORDS = [
+  [261.63, 329.63, 392.00, 523.25], /* C */
+  [220.00, 261.63, 329.63, 440.00], /* Am */
+  [174.61, 220.00, 261.63, 349.23], /* F */
+  [196.00, 246.94, 293.66, 392.00]  /* G */
+];
+var BGM_PATTERN = [0,1,2,3,2,1,2,3];
+function syncBgmButton(){
+  var btn = document.getElementById("bgm-btn");
+  if(!btn) return;
+  btn.textContent = bgmOn ? "🎵 BGM ON" : "🎵 BGM OFF";
+  btn.setAttribute("aria-pressed", bgmOn ? "true" : "false");
+}
+function bgmNote(freq, dur, vol, type){
+  var t = audioCtx.currentTime;
+  var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  o.type = type || "triangle"; o.frequency.value = freq;
+  g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+  o.connect(g); g.connect(bgmGain);
+  o.start(t); o.stop(t + dur);
+}
+function startBgm(){
+  if(bgmTimer || !bgmOn) return;
+  try{
+    if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if(audioCtx.state === "suspended") audioCtx.resume();
+    if(!bgmGain){
+      bgmGain = audioCtx.createGain();
+      bgmGain.gain.value = 0.5; /* 各音の音量と合わせて控えめに */
+      bgmGain.connect(audioCtx.destination);
+    }
+  }catch(e){ return; }
+  bgmTimer = setInterval(function(){
+    if(!bgmOn){ stopBgm(); return; }
+    var bar = Math.floor(bgmStep / 8) % BGM_CHORDS.length;
+    var chord = BGM_CHORDS[bar];
+    var idx = BGM_PATTERN[bgmStep % 8];
+    bgmNote(chord[idx] * 2, 0.42, 0.028, "triangle");       /* メロディ */
+    if(bgmStep % 4 === 0) bgmNote(chord[0] / 2, 0.9, 0.035, "sine"); /* ベース */
+    if(bgmStep % 8 === 4) bgmNote(chord[1], 0.7, 0.016, "sine");     /* 和音の余韻 */
+    bgmStep++;
+  }, 300);
+}
+function stopBgm(){
+  if(bgmTimer){ clearInterval(bgmTimer); bgmTimer = null; }
+}
+document.getElementById("bgm-btn").addEventListener("click", function(){
+  bgmOn = !bgmOn;
+  syncBgmButton();
+  savePrefs();
+  if(bgmOn){ audioUnlocked = true; startBgm(); }
+  else stopBgm();
+});
+document.addEventListener("pointerdown", function(){
+  if(bgmOn) startBgm(); /* 前回のON設定は最初のタップで再開（自動再生制限対策） */
+}, { passive:true });
+
+/* ---------- 英語対応 ----------
+   UI・説明・アイテム名・イベント文を辞書で置換する。元の日本語を
+   ノードごとに保持し、日本語へ戻すときは復元する。動的に増える
+   要素は MutationObserver で追随する（ランキングの名前は対象外）。 */
+var EN_ITEMS = {
+  apple:"Apple", mikan:"Mandarin", banana:"Banana", grape:"Grapes",
+  peach:"Peach", melon:"Melon", suika:"Watermelon King",
+  carrot:"Carrot", cucumber:"Cucumber", eggplant:"Eggplant", tomato:"Tomato",
+  pumpkin:"Pumpkin", corn:"Corn", cabbage:"Cabbage Queen",
+  shiitake:"Shiitake", shimeji:"Shimeji", enoki:"Enoki", maitake:"Maitake",
+  eringi:"King Oyster", mash:"Button Mushroom", kinoko:"Mushroom Queen",
+  cookie:"Cookie", candy:"Candy", donut:"Donut", pudding:"Pudding",
+  choco:"Chocolate", cake:"Shortcake", parfait:"Parfait Princess",
+  watering:"Watering Can", basket:"Basket", scissors:"Scissors",
+  ribbon:"Ribbon", fertilizer:"Magic Fertilizer", lamp:"Sun Lamp",
+  mirror:"Rainbow Mirror"
+};
+var EN_SERIES = ["Fruit", "Veggies", "Mushrooms", "Sweets", "Tools"];
+function itemNameEn(it){ return EN_ITEMS[it.id] || it.name; }
+function seriesName(i){ return lang === "en" ? EN_SERIES[i] : SERIES[i].name; }
+function rankTitleEn(title){
+  var map = { "伝説の収穫祭":"Legendary Harvest", "マルシェ王":"Market King",
+    "畑の主":"Lord of the Field", "パティシエ":"Pâtissier",
+    "マルシェ見習い":"Market Apprentice", "もぎたて新人":"Fresh Newcomer",
+    "判定クリア！":"Checkpoint Clear!" };
+  return map[title] || "Result";
+}
+var PHRASES = [
+  /* アイテム名・シリーズ */
+  ["すいか大王","Watermelon King"],["はくさい女王","Cabbage Queen"],
+  ["きのこの女王","Mushroom Queen"],["パフェ姫","Parfait Princess"],
+  ["まほうの肥料","Magic Fertilizer"],["たいようランプ","Sun Lamp"],
+  ["にじの鏡","Rainbow Mirror"],["マッシュルーム","Button Mushroom"],
+  ["ショートケーキ","Shortcake"],["チョコレート","Chocolate"],
+  ["とうもろこし","Corn"],["エリンギ","King Oyster"],["キャンディ","Candy"],
+  ["ドーナツ","Donut"],["クッキー","Cookie"],["プリン","Pudding"],
+  ["じょうろ","Watering Can"],["はさみ","Scissors"],["リボン","Ribbon"],
+  ["かご","Basket"],["りんご","Apple"],["みかん","Mandarin"],["バナナ","Banana"],
+  ["ぶどう","Grapes"],["もも","Peach"],["メロン","Melon"],["にんじん","Carrot"],
+  ["きゅうり","Cucumber"],["なす","Eggplant"],["トマト","Tomato"],
+  ["かぼちゃ","Pumpkin"],["しいたけ","Shiitake"],["しめじ","Shimeji"],
+  ["えのき","Enoki"],["まいたけ","Maitake"],
+  ["フルーツ（ピンク）","Fruit (pink)"],["野菜（緑）","Veggies (green)"],
+  ["きのこ（紫）","Mushrooms (purple)"],["お菓子（金）","Sweets (gold)"],
+  ["どうぐ（青）","Tools (blue)"],
+  ["フルーツ","Fruit"],["野菜","Veggies"],["きのこ","Mushrooms"],
+  ["お菓子","Sweets"],["どうぐ","Tools"],["シリーズ","series"],
+  /* ブランド・基本UI */
+  ["まわるマルシェ","Mawaru Marche"],["ルーレット再配置パズル","Roulette Shuffle Puzzle"],
+  ["みんなのオンラインランキングを開く","Open the online ranking"],
+  ["みんなのランキングに登録する","Join the ranking"],
+  ["みんなのランキング","Everyone's Ranking"],
+  ["実績と統計を見る","View achievements & stats"],
+  ["ボックスの中身を見る","View your box"],["ボックス確認を閉じる","Close box view"],
+  ["ボックス確認","View Box"],["ボックスの中身","Your Box"],["今のボックス","Current box"],
+  ["ランキングのモード","Ranking mode"],["ランキングを閉じる","Close ranking"],
+  ["記録を閉じる","Close records"],["モード選択","Mode select"],
+  ["ルーレットと決算の速度","Roulette & scoring speed"],
+  ["効果音と振動のオン・オフ","Toggle sound & vibration"],["効果音と振動","Sound & vibration"],
+  ["BGMのオン・オフ","Toggle BGM"],["最初からやり直す","Restart"],
+  ["30ターン勝負","30-Turn Match"],["5ターン判定","5-Turn Checkpoints"],
+  ["デイリーチャレンジ","Daily Challenge"],["📅デイリー","📅 Daily"],["デイリー","Daily"],
+  ["30ターン","30 turns"],["5ターン","5 turns"],
+  ["▶ふつう","▶ Normal"],["▶▶はやい","▶▶ Fast"],["⏭即決算","⏭ Instant"],
+  ["🔊 音 ON","🔊 Sound ON"],["🔇 音 OFF","🔇 Sound OFF"],["↺ 最初","↺ Restart"],
+  ["ベスト","Best"],["ランキング","Ranking"],["ボックス","Box"],["記録","Records"],
+  ["ターン","Turn"],["スコア","Score"],["目標","Goal"],["盤面","Board"],
+  ["候補","Offers"],["どれをボックスに入れる？","Which one goes in your box?"],
+  ["ボックスに入れたよ","Added to your box"],
+  ["⏭ スルー（選ばない）","⏭ Skip (take nothing)"],
+  ["候補をスルーして、アイテムを取らずにルーレットへ進む","Skip the offers and spin the roulette without taking an item"],
+  ["候補を更新する","Reroll offers"],["削除アイテム","Remove item"],
+  ["削除をやめる","Cancel removal"],["削除アイテムを使う","Use a remove item"],
+  ["もう一度あそぶ","Play again"],["📸 結果画像をシェア","📸 Share result image"],
+  ["モードを変える","Change mode"],["ニックネーム（12文字まで）","Nickname (up to 12 chars)"],
+  ["スコアを登録","Submit score"],["登録中…","Submitting…"],
+  ["登録済み ✓","Submitted ✓"],["もう一度登録する","Try submitting again"],
+  ["今日のベスト登録済み ✓","Today's best submitted ✓"],
+  ["ホーム画面に追加","Add to Home Screen"],["📲 追加する","📲 Add"],
+  ["案内を閉じる","Dismiss"],["🎓 チュートリアルをもう一度見る","🎓 Replay tutorial"],
+  ["📊 実績と統計を見る","📊 Achievements & stats"],
+  ["あそびかたと図鑑（5シリーズ × 7種）","How to play & Catalog (5 series × 7)"],
+  ["図鑑（5シリーズ × 7種）","Catalog (5 series × 7)"],["あそびかた","How to play"],
+  ["スキップ","Skip"],["つぎへ","Next"],["あそぶ！","Play!"],
+  ["つづける","Keep playing"],["やり直す","Restart"],["切り替える","Switch"],
+  ["やめる","Cancel"],["削除する","Remove"],["閉じる","Close"],
+  ["あとでまわす","Spin later"],["🎡 ルーレットをまわす","🎡 Spin the roulette"],
+  ["ルーレットをまわそう","Time to spin"],
+  ["どれを選ぶ？","Which do you choose?"],["🎪 イベント","🎪 Event"],
+  ["読み込み中…","Loading…"],["もう一度読み込む","Reload"],
+  ["終了！","Finished!"],["結果","Result"],
+  /* リード・ヒント・説明 */
+  ["3つから1つ選ぶ","Pick 1 of 3 offers"],
+  ["か、いいのがなければ"," — or if none look good, "],
+  ["スルー","skip"],
+  ["。どちらでも",". Either way, "],
+  ["すぐルーレット","the roulette spins right away"],
+  ["で全員再配置。盤面に出た最大16個だけが点数をくれるよ。ボックスは📦ボタンでいつでも数字付きで確認できる。3択イベントは",
+   " and everyone is reshuffled. Only up to 16 items on the board score. Tap 📦 anytime to check your box with numbers. Events appear on "],
+  ["30ターン勝負では10・20ターン目","turns 10 & 20 in the 30-Turn Match"],
+  ["5ターン判定では10ターン目ごと","every 10th turn in 5-Turn Checkpoints"],
+  ["に出るよ。",". "],
+  ["は日付シードで全員同じ候補・イベント・ルーレットになる30ターン勝負だよ。シリーズは",
+   " is a 30-turn match where the date seeds the same offers, events and roulette for everyone. Series are shown by "],
+  ["色とマーク","color and icon"],
+  ["で一目で分かる："," at a glance: "],
+  ["は王様、"," has a king, "],["は増える、"," multiply, "],
+  ["は合算、"," add up, "],["はペア、"," pair up, "],
+  ["は汎用だよ。"," work with anything."],
+  ["出現率は通常時一定（レア寄りイベント時を除く）。候補1枠あたり ★1 約70% / ★2 約22% / ★3 約8% で、シリーズは5つ均等だよ。色とマークがシリーズの目印。1つのシリーズに寄せるほど、中心キャラや合算が強くなるよ。いいのがなければスルーして取らないこともできる（回数制限なし）。30ターン勝負では10・20ターン目、5ターン判定では10ターン目ごとの開始時に、削除・更新が増えたりアイテムがもらえたりするイベントの3択が出るよ（30ターン勝負の30ターン目には出ない）。",
+   "Offer rates are fixed (except during rare-boost events): per slot ★1 ~70% / ★2 ~22% / ★3 ~8%, series equally likely. Color and icon mark each series. Focusing on one series makes its center and sum effects stronger. Skip if nothing fits (unlimited). At the start of turns 10 & 20 (30-Turn Match) or every 10th turn (Checkpoints), pick 1 of 3 events: extra removes/rerolls, free items, and more (no event on turn 30 of the Match)."],
+  ["毎ターン、ここから最大16個がランダムに選ばれて盤面へ。残った子はそのターンお休み（効果なし）。",
+   "Each turn up to 16 items are randomly chosen for the board. The rest sit out that turn (no effect)."],
+  ["すると、アプリみたいにすぐ起動できるよ。"," for app-like quick launch."],
+  ["：Safariの共有ボタン（□↑）→「ホーム画面に追加」で、アプリみたいに起動できるよ。",
+   ": tap Safari's Share button (□↑) → “Add to Home Screen” for app-like launch."],
+  ["候補を選んで、ルーレットで回して、シリーズをそろえて点数を伸ばそう。",
+   "Pick offers, spin the roulette, line up a series, and rack up points."],
+  ["途中でも閉じて大丈夫。次に開くと、つづきから再開できるよ。",
+   "You can close mid-game — it resumes where you left off."],
+  /* ルール */
+  ["1ターンの流れ","Turn flow"],
+  ["候補3つから","From 3 offers, "],["1つ選んで","pick 1"],
+  ["ボックスへ。いいのがなければ"," for your box. If none fit, "],
+  ["「スルー（選ばない）」","“Skip”"],
+  ["で取らずに進める（回数制限なし）"," to take nothing (unlimited)"],
+  ["選ぶかスルーしたら","After picking or skipping, "],
+  ["：ボックスから",": up to "],
+  ["最大16個","16 items"],
+  ["がランダムに選ばれて4×4盤面に"," are randomly placed on the 4×4 board — "],
+  ["再配置","reshuffled"],
+  ["盤面に出た子の効果が発動して","Board items trigger their effects for "],
+  ["スコア決算","scoring"],
+  ["。ボックスに残った子はお休み",". Items left in the box sit out"],
+  ["ボックスは📦ボタンでいつでも点数・効果の数字つきで見られる。削除アイテムは候補を選ぶ前に使おう",
+   "Tap 📦 anytime to see box numbers and effects. Use remove items before picking"],
+  ["候補の出現率（1枠あたり）：","Offer rates (per slot): "],
+  ["★1 約70% / ★2 約22% / ★3 約8%","★1 ~70% / ★2 ~22% / ★3 ~8%"],
+  ["。シリーズは5つとも均等で、通常時は変わらない（レア寄りイベントのターンを除く）",
+   ". All 5 series are equally likely and rates don't change (except rare-boost events)"],
+  ["の開始時にイベント発生（30ターン勝負の30ターン目には出ない）。ランダムな3択から1つ選ぶ（スキップ不可）：削除・更新の回数が増える（この2つは出やすめで、それぞれ約57%の確率で3択に入る）、★3や仲間の★2がもらえる、スコア加算、候補がレア寄りになる、複製・無料削除・成長など。選ぶ画面では今のボックス（シリーズ別の個数・削除／更新の残り回数・中身の数字）を見ながら選べる",
+   ", an event starts (none on turn 30 of the Match). Pick 1 of 3 at random (no skipping): extra removes/rerolls (these two appear often, ~57% each), a ★3 or a matching ★2, bonus score, rare-boosted offers, duplicate, free removal, growth, and more. You can inspect your box (series counts, removes/rerolls left, item numbers) while choosing"],
+  ["シリーズの型（色とマーク）","Series types (color & icon)"],
+  ["：中心の王様が周囲のフルーツに自分の点数を加算",": the king in the center adds its points to neighboring Fruit"],
+  ["：供給役が毎ターン仲間を増やす。数が多いほど全員アップ",": suppliers add allies each turn; more Veggies boost everyone"],
+  ["：小さい仲間を集めて、女王が合計点×1.5を加算",": gather small allies; the Queen adds their total ×1.5"],
+  ["：決まったペアが盤面にそろうと両方ぐっとアップ",": matching pairs on the board both jump up"],
+  ["：どのシリーズとも組める汎用。乗算やコピー担当",": all-rounders that pair with any series — multipliers and copying"],
+  ["中心・合算・コピー","Center, sum & copy"],
+  ["：隣のフルーツに自分の点数を加算して、さらに×1.2。5ターンごとに自分も×1.2成長",
+   ": adds its points to neighboring Fruit, then ×1.2. Grows ×1.2 every 5 turns"],
+  ["：盤面のきのこの合計点×1.5を自分の点数に加算",
+   ": adds the board's Mushroom total ×1.5 to its own points"],
+  ["：盤面で一番高い子の点数をコピーして×1.4",
+   ": copies the highest item's points ×1.4"],
+  ["供給で増えすぎると強い子が出にくくなる。削除アイテムで割合を調整しよう",
+   "Too much supply dilutes your strong items. Trim with remove items"],
+  ["3つのモード","Three modes"],["2つのモード","Two modes"],
+  ["：30ターン終了時の最終スコアでランク判定",": final score after 30 turns decides your rank"],
+  ["：5ターンごとに目標スコアを判定。届かなければ終了、届けば次の目標へ",
+   ": hit the target every 5 turns or the game ends; clear it to aim higher"],
+  ["：日付がシードになる30ターン勝負。同じ日は全員、候補・イベント・ルーレット結果が同じ並びになる。1日何回でも遊べるけど、ランキング登録はその日のベストを出したときがおすすめ。🏆ランキングの「📅 デイリー」タブで今日の記録だけが見られるよ",
+   ": a 30-turn match seeded by the date. Everyone gets the same offers, events and roulette that day. Play as often as you like, but submitting your best score of the day is recommended. See today's records in the 🏆 ranking's Daily tab"],
+  ["：実績（全14種）と図鑑の収集率、プレイ回数・最高／平均スコア・よく使うシリーズが残るよ",
+   ": achievements (14), catalog completion, games played, best/average score and favorite series are recorded"],
+  ["候補の更新は","Rerolls: "],["10ターンごとに1回分"," +1 every 10 turns"],
+  ["もらえる。削除アイテムは最初に3回分。どちらもイベントで増やせる",
+   ". You start with 3 removes. Events can add more of both"],
+  ["ルーレットと決算は","The roulette and scoring can be "],
+  ["盤面タップで早送り","fast-forwarded by tapping the board"],
+  ["できる。右上の速度ボタンで「ふつう／はやい／即決算」も切り替えられる",". Use the speed button (top right) for Normal / Fast / Instant"],
+  /* シリーズ説明・効果テキスト */
+  ["王様型：中心が周囲のフルーツに自分の点数を加算","King type: center adds its points to neighboring Fruit"],
+  ["供給型：仲間を増やして、数の力で全員アップ","Supply type: adds allies; numbers boost everyone"],
+  ["合算型：小さい仲間を集めて、女王が合計点×1.5を加算","Sum type: Queen adds allies' total ×1.5"],
+  ["ペア型：決まった組み合わせがそろうと両方アップ","Pair type: matching pairs both power up"],
+  ["汎用型：どのシリーズとも組める乗算・コピー担当","All-rounder: multipliers & copying for any series"],
+  ["王様の隣だと、王様の点数が加算される","Next to a king, gains the king's points"],
+  ["中心：隣のフルーツに自分の点数を加算","Center: adds its points to neighboring Fruit"],
+  ["大王：隣のフルーツに加算して×1.2。5ターンごとに自分も×1.2成長",
+   "King: adds to neighboring Fruit then ×1.2. Grows ×1.2 every 5 turns"],
+  ["野菜が多いほど全員アップ（1個につき+18%）","More Veggies boost everyone (+18% each)"],
+  ["供給：盤面に出ると","Supply: on the board, adds "],
+  ["をボックスに増やす"," to your box"],
+  ["供給：盤面に出ると野菜★1を2個ボックスに増やす","Supply: on the board, adds two ★1 Veggies to your box"],
+  ["女王がいると、その合計点の材料になる","Feeds the Queen's total when she's out"],
+  ["合算：盤面のきのこの合計点×1.5を自分の点数に加算","Sum: adds board Mushroom total ×1.5 to itself"],
+  ["ペア：","Pair: with "],["と盤面でそろうと両方×2.6"," on the board, both ×2.6"],
+  ["お菓子全員×1.6","All Sweets ×1.6"],
+  ["汎用：隣の子全員+30%","All-round: neighbors +30%"],
+  ["汎用：盤面の種類数×9点が加算される","All-round: +9 pts per distinct kind on board"],
+  ["汎用：盤面に出ると削除アイテム+1（1回だけ）","All-round: on the board, +1 remove item (once)"],
+  ["汎用：隣の★2以上の子×1.6","All-round: neighboring ★2+ items ×1.6"],
+  ["汎用：隣の子全員×1.6","All-round: all neighbors ×1.6"],
+  ["汎用：盤面の子全員+15%","All-round: whole board +15%"],
+  ["コピー：一番高い子の点数をコピーして×1.4","Copy: copies the highest item ×1.4"],
+  /* 候補バッジ */
+  ["ペア相手あり！","Pair partner owned!"],["すいか大王あり","Watermelon King owned"],
+  ["中心キャラあり","Center owned"],["を強化"," boosted"],
+  ["女王あり・合算の材料","Queen owned — feeds her sum"],
+  ["を合算"," summed"],["パフェ姫あり","Parfait Princess owned"],
+  ["・数の力"," · numbers boost"],["を強化"," boosted"],
+  ["最高の子をコピー","Copies your best"],["同じ子","Same item "],
+  ["所持"," owned"],["新シリーズ","New series"],
+  ["★3 レア！","★3 Rare!"],["★3 レア出現！","★3 Rare appeared!"],
+  ["基本","Base"],["点"," pts"],["個"," items"],["成長","growth"],
+  ["を選ぶ"," — pick this"],["（"," ("],["）",")"],
+  /* 盤面・メッセージ */
+  ["選ぶかスルーしたら、すぐルーレットだよ","Pick or skip to spin right away"],
+  ["🎪 イベントを選んでね","🎪 Choose an event"],
+  ["ルーレット中… タップで早送り","Spinning… tap to fast-forward"],
+  ["決算中… タップで早送り","Scoring… tap to fast-forward"],
+  ["決算中…（盤面タップで早送り）","Scoring… (tap board to fast-forward)"],
+  ["個から16個が出場（1個あたり約"," items, 16 play (~"],
+  ["個から16個だけ出場。残った子はそのターンお休み（効果なし）。増やしすぎに注意！",
+   " items, only 16 play. The rest sit out (no effect). Don't overfill!"],
+  ["ルーレット開始！ 全員再配置中…","Roulette start! Reshuffling everyone…"],
+  ["（盤面タップで早送り）"," (tap board to fast-forward)"],
+  ["をボックスへ！"," into the box!"],
+  ["スルーしたよ。アイテムは取らない。","Skipped. Taking nothing."],
+  ["候補をスルーした（アイテムなし）","Skipped the offers (no item)"],
+  ["ゲット！"," got!"],
+  ["ボックスが空っぽだから、盤面も空っぽだよ。","Your box is empty, so the board is empty too."],
+  ["盤面","Board: "],["個が活躍"," items scored"],
+  ["、ボックスで",", "],["個がお休み。"," sat out in the box."],
+  ["コンボ！ ","Combo! "],
+  ["🌈 伝説級の大得点！","🌈 Legendary score!"],["🔥 大得点！","🔥 Big score!"],
+  ["⭐ すごい！","⭐ Amazing!"],["✨ ","✨ "],["コンボ！"," combo!"],
+  ["🎉 いい感じ！","🎉 Nice!"],
+  ["判定クリア！ 次の目標は","Checkpoint clear! Next goal: "],
+  ["ターン目までに"," turns — reach "],["点だよ。"," pts."],
+  ["ターン判定クリア！ 候補の更新 +1（10ターンごと）","-turn checkpoint clear! +1 reroll (every 10 turns)"],
+  ["ターン判定クリア！","-turn checkpoint clear!"],
+  ["10ターン経過で候補の更新 +1","10 turns passed: +1 reroll"],
+  ["目標 ","Goal "],["点に届かなかった…（"," pts missed… ("],
+  /* 決算ノート・供給 */
+  ["個の数の力"," items — numbers boost"],
+  ["＆"," & "],["のペア"," pair"],["ペア成立","Pair complete"],
+  ["パフェ姫でお菓子全員","Parfait Princess: all Sweets"],
+  ["が隣のフルーツ"," adds to "],["個に +"," neighboring Fruit +"],
+  ["加算して×1.2"," then ×1.2"],["加算",""],
+  ["が仲間"," sums "],["個の合計 +"," allies' total +"],
+  ["を合算！","!"],
+  ["が一番高い子をコピー"," copies the highest item"],
+  ["が"," copies "],["点をコピー"," pts"],
+  ["を供給した"," supplied"],["はさみで削除アイテム +1","Scissors: +1 remove item"],
+  ["が成長して ×"," grew to ×"],["になった",""],
+  /* イベント */
+  ["節目のお楽しみ。今のボックスを見ながら、3つのうち1つを選んでね（選ぶまで進めないよ）。",
+   "A milestone treat. Check your box and pick 1 of 3 (you can't proceed without choosing)."],
+  ["ターン目イベント","-turn event"],
+  ["合計 ","Total "],["個（出場は16個・1個あたり約"," items (16 play, ~"],
+  ["個（全員出場）"," items (everyone plays)"],
+  ["✂️ 削除アイテム 残り","✂️ Removes left"],["🔄 候補の更新 残り","🔄 Rerolls left"],
+  ["⭐ スコア","⭐ Score"],
+  ["ボックスの中身をくわしく見る","Show box details"],
+  ["ボックスの中身を閉じる ▴","Hide box details ▴"],
+  ["まだ空っぽだよ。","Still empty."],["まだ空っぽ。候補から1つ選んでね。","Still empty. Pick an offer."],
+  ["所持 ×","Owned ×"],["（基本点に倍率）"," (multiplies base)"],
+  ["削除アイテム +2回","Remove items +2"],
+  ["不要な子を2回ぶん片付けられる。強い子の割合を上げよう。",
+   "Clear out 2 unwanted items. Raise your strong-item ratio."],
+  ["候補の更新 +2回","Rerolls +2"],
+  ["候補を2回ぶん引き直せる。ほしいシリーズを狙おう。",
+   "Redraw offers twice. Hunt for the series you want."],
+  ["をもらう"," — get it"],
+  ["一番多い","Your biggest series, "],["の仲間。"," ally. "],
+  ["アイテム2個をもらう","Get 2 items"],
+  ["がボックスへ。"," go into your box."],
+  ["スコア +500点","Score +500 pts"],
+  ["その場で500点加算。判定やランクに直結するよ。",
+   "Instant +500. Directly helps checkpoints and rank."],
+  ["このターンの候補がレア寄り","Rare-boosted offers this turn"],
+  ["候補を引き直して、★2・★3が出やすくなる（★3 約35%）。更新してもこのターンはレア寄りのまま。",
+   "Offers redraw with more ★2/★3 (★3 ~35%). Rerolls stay boosted this turn."],
+  ["を複製する"," — duplicate it"],
+  ["ボックスの","Your "],["がもう1個増える。"," gains another copy."],
+  ["を無料で削除"," — remove free"],
+  ["一番弱い","Your weakest "],
+  ["を、削除アイテムを使わずに片付ける。"," is cleared without using a remove item."],
+  ["が成長 ×1.5"," grows ×1.5"],
+  ["の点数が1.5倍になる（×"," points ×1.5 (×"],
+  ["削除アイテムが +2回になったよ（残り ×","Remove items +2 (left ×"],
+  ["候補の更新が +2回になったよ（残り ×","Rerolls +2 (left ×"],
+  ["がボックスに入ったよ！"," joined your box!"],
+  ["と"," and "],
+  ["スコア +500点！ 合計 ","Score +500! Total "],["点になったよ。"," pts."],
+  ["このターンの候補がレア寄りになったよ。★3が出やすい！",
+   "Offers are rare-boosted this turn. ★3s are likelier!"],
+  ["がもう1個増えたよ！"," gained another copy!"],
+  ["を無料で削除したよ。"," was removed for free."],
+  ["が成長して ×"," grew to ×"],["になったよ！","!"],
+  ["🎪イベント「","🎪 Event “"],["」","”"],
+  ["候補から1つ選んでね（スルーもできるよ）。","Pick an offer (or skip)."],
+  /* ボックス・削除 */
+  ["ターン目 ・ ボックス","-turn · Box "],
+  ["を入れたよ。ルーレットをまわそう。"," added. Time to spin."],
+  ["毎ターン16個だけ出場（1個あたり約","Only 16 play each turn (~"],
+  ["）。残った子はお休み。","% each). The rest sit out."],
+  ["16個までは毎ターン全員が盤面に出るよ。","With up to 16 items, everyone plays every turn."],
+  ["削除アイテム使用中（残り ×","Removing (left ×"],
+  ["）。削除する子をタップしてね。", "). Tap an item to remove it."],
+  ["を1個削除"," — remove one"],
+  ["削除したい子をタップしてね。確認画面で「削除する」を押すと消えるよ。",
+   "Tap an item to remove. Confirm with “Remove” to delete it."],
+  ["を削除する？"," — remove it?"],
+  ["1個だけ削除するよ。元には戻せない。削除アイテムを1回使う（残り ×",
+   "Removes just one. This can't be undone. Uses 1 remove item (left ×"],
+  ["を削除した（削除アイテム残り ×"," removed (removes left ×"],
+  ["を削除したよ。削除アイテムの残りは ×"," removed. Removes left ×"],
+  ["候補を更新した（残り","Rerolled offers (left "],["回）",")"],
+  ["候補を入れ替えたよ。どれにする？","Offers redrawn. Which one?"],
+  /* 確認・開始・再開 */
+  ["30ターンでどこまで伸ばせるかな？ まずは候補から1つ選んでね（スルーもできるよ）。",
+   "How far can you push in 30 turns? Pick an offer first (or skip)."],
+  ["5ターンごとに目標判定。最初の目標は5ターン目までに ",
+   "Hit the target every 5 turns. First goal: by turn 5, "],
+  ["今日は全員同じ候補・イベント・ルーレットだよ。まずは候補から1つ選んでね（スルーもできるよ）。",
+   "Everyone gets the same offers, events and roulette today. Pick an offer first (or skip)."],
+  ["前回のつづきだよ（","Resuming your game (turn "],
+  ["前回のつづきから再開したよ（","Resumed your game (turn "],
+  ["ターン目・"," · "],
+  ["点）。イベントを選んでね。"," pts). Choose an event."],
+  ["点）。ルーレットをまわそう。"," pts). Time to spin."],
+  ["点）。候補から1つ選んでね（スルーもできるよ）。"," pts). Pick an offer (or skip)."],
+  ["今のゲーム（","Your current game (turn "],
+  ["点・ボックス"," pts, box "],
+  ["個）は消えてしまうよ。ほんとうにいい？"," items) will be lost. Are you sure?"],
+  ["最初からやり直す？","Restart from the beginning?"],
+  ["30ターン勝負に切り替える？","Switch to 30-Turn Match?"],
+  ["5ターン判定に切り替える？","Switch to 5-Turn Checkpoints?"],
+  ["📅 デイリーチャレンジに切り替える？","Switch to Daily Challenge?"],
+  ["最高 / ターン","Best / turn"],["ターン目の目標","-turn goal"],
+  /* 終了・ランク */
+  ["伝説の収穫祭","Legendary Harvest"],["マルシェ王","Market King"],
+  ["畑の主","Lord of the Field"],["パティシエ","Pâtissier"],
+  ["マルシェ見習い","Market Apprentice"],["もぎたて新人","Fresh Newcomer"],
+  ["判定クリア！","Checkpoint Clear!"],["ターンで終了"," turns — game over"],
+  ["30ターンおつかれさま！ シリーズを絞るほど、中心キャラや合算が伸びるよ。",
+   "Great 30 turns! Focusing on one series makes centers and sums soar."],
+  ["おつかれさま！ 1日何回でも挑戦できるよ。ランキング登録は今日のベストを出したときがおすすめ。",
+   "Great run! Retry as often as you like today — submitting your best score of the day is recommended."],
+  ["1つのシリーズに早めに絞ると伸びやすいよ。","Focusing on one series early helps you grow faster."],
+  ["最高ターン","Best turn"],["ターン目"," turn"],["モード","Mode"],
+  ["ターン到達","turn reached"],["集めた子","Collected"],
+  ["ベストスコア更新！ ","New best score! "],
+  ["ベストスコア ","Best score "],["点（あと "," pts ("],
+  ["点で更新）"," pts to beat it)"],
+  ["合計 ","Total "],
+  /* ランキング */
+  ["ニックネームは次回から自動で入るよ。","Your nickname will be filled in next time."],
+  ["今日はすでに ","Today you've already submitted "],
+  ["点を登録済みだよ。デイリーはその日のベストだけ登録するのがおすすめ。ベストを更新したらまた登録できるよ。",
+   " pts. For Daily, submitting only your best of the day is recommended. Beat it to submit again."],
+  ["今日の登録ベスト ","Your submitted best today: "],
+  ["点を更新！ このスコアを登録しよう。"," pts — beaten! Submit this score."],
+  ["デイリーは1日何回でも遊べるよ。ランキング登録はその日のベストを出したときがおすすめ。",
+   "Play Daily as often as you like — submitting your best of the day is recommended."],
+  ["ニックネームを入れてね。","Enter a nickname."],
+  ["ニックネームは12文字までだよ。","Nicknames can be up to 12 characters."],
+  ["ランキングに登録できたよ！","You're on the ranking!"],
+  ["登録できなかったよ。通信を確認して、もう一度試してね。",
+   "Couldn't submit. Check your connection and try again."],
+  ["まだ記録がないよ。","No records yet."],
+  ["ゲームを終えて、最初の1位になろう！","Finish a game and take first place!"],
+  ["ランキングを読み込めなかったよ。","Couldn't load the ranking."],
+  ["通信を確認してね。","Check your connection."],
+  ["上位20件を表示中。ゲーム終了後にニックネームを入れて登録できるよ。",
+   "Showing the top 20. Finish a game to submit your score."],
+  ["のデイリー上位20件を表示中。登録はその日のベストがおすすめだよ。",
+   " Daily top 20. Submitting your best of the day is recommended."],
+  ["（あなた）"," (you)"],["位",""],
+  ["使えない文字が入っているよ。","That nickname contains invalid characters."],
+  ["そのニックネームは使えないよ。別の名前にしてね。","That nickname isn't allowed. Try another."],
+  ["スコアを確認できなかったよ。","Couldn't verify the score."],
+  ["ゲームが終わってから登録してね。","Submit after the game ends."],
+  ["スコアが上限を超えているため登録できないよ。","Score exceeds the limit and can't be submitted."],
+  ["このデイリーは日付が変わったため登録できないよ。今日のデイリーで遊んでね。",
+   "This Daily is from another date and can't be submitted. Play today's Daily."],
+  ["今日の登録ベスト以下のため登録できないよ。ベストを更新してね。",
+   "That's not above today's submitted best. Beat it first."],
+  ["連続登録は少し待ってね（あと約","Please wait between submissions (~"],
+  ["秒）。","s)."],
+  ["短時間に登録しすぎだよ。少し時間をおいてね。","Too many submissions. Please wait a while."],
+  ["同じスコアは登録済みだよ。","That score is already submitted."],
+  /* シェア */
+  ["シェア画像を作っているよ…","Creating share image…"],
+  ["シェアありがとう！","Thanks for sharing!"],
+  ["結果画像をダウンロードしたよ。SNSに貼ってシェアしてね。",
+   "Result image downloaded. Post it to share!"],
+  ["結果をコピーしたよ。貼り付けてシェアしてね。","Result copied. Paste it to share."],
+  ["コピーできなかったよ：","Couldn't copy: "],
+  /* チュートリアル */
+  ["🎡 まわるマルシェへようこそ！","🎡 Welcome to Mawaru Marche!"],
+  ["毎ターン、候補","Each turn, "],
+  ["3つから1つ選ぶ","pick 1 of 3 offers"],
+  ["か、いいのがなければ"," — or if none fit, "],
+  ["。選んだ子はボックスに入るよ。★3が出たらレアだよ！",
+   ". Your pick joins the box. A ★3 is rare!"],
+  ["🎰 ルーレットで全員再配置","🎰 Roulette reshuffle"],
+  ["選ぶかスルーしたら","After picking or skipping, "],
+  ["。ボックスから最大16個がランダムに出て、盤面の子の効果で点数が決まるよ。盤面タップで早送りもできる。",
+   ". Up to 16 items come out at random and board effects decide your score. Tap the board to fast-forward."],
+  ["🌈 シリーズをそろえよう","🌈 Line up a series"],
+  ["色とマークがシリーズの目印。","Color and icon mark each series. "],
+  ["1つのシリーズに寄せる","Focusing on one series"],
+  ["ほど中心キャラや合算が強くなる。候補のバッジが「今のボックスとの相性」を教えてくれるよ。",
+   " makes centers and sums stronger. Offer badges show synergy with your box."],
+  ["📦 ボックスと節目イベント","📦 Box & milestone events"],
+  ["📦ボタンでボックスの数字をいつでも確認。弱い子は",
+   "Tap 📦 anytime to check box numbers. Trim weak items with "],
+  ["で整理しよう。10ターン目ごとの",". Enjoy the "],
+  ["イベント3択","3-choice events"],
+  ["もお楽しみに。それじゃ、スタート！"," every 10 turns. Let's start!"],
+  /* その他 */
+  ["このモードのベストスコア","Best score for this mode"],
+  ["のベストスコア"," best score"],
+  ["今日のデイリー","Today's Daily"],
+  ["📊 きろく","📊 Records"],["きろく","Records"],["、",", "],["。",". "],
+  ["入手済み","Collected"],["未入手","Not yet"],
+  ["図鑑コンプ率","Catalog completion"],["種","kinds"],
+  ["実績解除！「","Achievement unlocked! “"]
+];
+var PHRASES_SORTED = PHRASES.slice().sort(function(a,b){ return b[0].length - a[0].length; });
+function translateText(str){
+  if(!str || !/[ぁ-んァ-ヶ一-龠、。・（）「」]/.test(str)) return str;
+  var out = str;
+  for(var i=0;i<PHRASES_SORTED.length;i++){
+    var ja = PHRASES_SORTED[i][0];
+    if(out.indexOf(ja) !== -1) out = out.split(ja).join(PHRASES_SORTED[i][1]);
+  }
+  return out;
+}
+var textOrig = new WeakMap(), attrOrig = new WeakMap(), translating = false;
+function skipNode(node){
+  var el = node.nodeType === 1 ? node : node.parentElement;
+  while(el){
+    if(el.id === "lang-btn" || el.classList && el.classList.contains("rank-name")) return true;
+    if(el.tagName === "SCRIPT" || el.tagName === "STYLE") return true;
+    el = el.parentElement;
+  }
+  return false;
+}
+function processTextNode(node){
+  if(skipNode(node)) return;
+  var rec = textOrig.get(node);
+  if(!rec || (node.nodeValue !== rec.shown && node.nodeValue !== rec.orig)){
+    rec = { orig: node.nodeValue, shown: node.nodeValue };
+    textOrig.set(node, rec);
+  }
+  var target = lang === "en" ? translateText(rec.orig) : rec.orig;
+  if(node.nodeValue !== target){
+    rec.shown = target;
+    node.nodeValue = target;
+  } else {
+    rec.shown = node.nodeValue;
+  }
+}
+function processAttrs(el){
+  if(skipNode(el)) return;
+  ["aria-label","title","placeholder"].forEach(function(attr){
+    if(!el.hasAttribute || !el.hasAttribute(attr)) return;
+    var all = attrOrig.get(el) || {};
+    var cur = el.getAttribute(attr);
+    var rec = all[attr];
+    if(!rec || (cur !== rec.shown && cur !== rec.orig)){
+      rec = { orig: cur, shown: cur };
+      all[attr] = rec; attrOrig.set(el, all);
+    }
+    var target = lang === "en" ? translateText(rec.orig) : rec.orig;
+    if(cur !== target){ rec.shown = target; el.setAttribute(attr, target); }
+    else rec.shown = cur;
+  });
+}
+function translateTree(root){
+  if(!root) return;
+  translating = true;
+  try{
+    if(root.nodeType === 3) processTextNode(root);
+    if(root.nodeType === 1){
+      processAttrs(root);
+      root.querySelectorAll("*").forEach(processAttrs);
+      var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      var nodes = [];
+      while(walker.nextNode()) nodes.push(walker.currentNode);
+      nodes.forEach(processTextNode);
+    }
+  }finally{ translating = false; }
+}
+var langObserver = new MutationObserver(function(mutations){
+  if(translating) return;
+  mutations.forEach(function(m){
+    if(m.type === "characterData") translateTree(m.target);
+    else if(m.type === "attributes") translateTree(m.target);
+    else m.addedNodes.forEach(function(n){ translateTree(n); });
+  });
+});
+function applyLang(newLang, save){
+  lang = newLang === "en" ? "en" : "ja";
+  document.documentElement.lang = lang;
+  document.title = lang === "en" ? "Mawaru Marche" : "まわるマルシェ";
+  document.getElementById("lang-btn").textContent = lang === "en" ? "🌐 日本語" : "🌐 English";
+  renderCatalog();
+  renderDailyBar();
+  if(state){ renderStats(); renderSide(); }
+  if(!document.getElementById("statsmodal").hidden) renderStatsModal();
+  translateTree(document.body);
+  if(save) savePrefs();
+}
+document.getElementById("lang-btn").addEventListener("click", function(){
+  applyLang(lang === "en" ? "ja" : "en", true);
+  buzz(12);
+});
+langObserver.observe(document.body, {
+  childList:true, subtree:true, characterData:true,
+  attributes:true, attributeFilter:["aria-label","title","placeholder"]
+});
+
+
 /* ================= catalog ================= */
-(function renderCatalog(){
+function renderCatalog(){
+  var kinds = collectedKinds();
+  var pct = Math.round(kinds / ITEMS.length * 100);
+  var line = document.getElementById("collection-line");
+  if(line) line.innerHTML = L("図鑑コンプ率","Catalog completion")
+    + " <b>" + kinds + " / " + ITEMS.length + " " + L("種","kinds")
+    + L("（"," (") + pct + L("%）","%)") + "</b>"
+    + (kinds >= ITEMS.length ? " 🏆 " + L("コンプリート！","Complete!") : "");
   var html = "";
   SERIES.forEach(function(s, si){
     html += '<div class="series-block"><div class="series-head">'
-      + '<span class="series-chip" style="background:'+s.color+';font-size:.8rem;padding:4px 14px">'+seriesIcon(si)+s.name+'シリーズ</span>'
+      + '<span class="series-chip" style="background:'+s.color+';font-size:.8rem;padding:4px 14px">'+seriesIcon(si)+s.name+L("シリーズ"," series")+'</span>'
       + '<span>'+s.desc+'</span></div><div class="catalog">';
     ITEMS.filter(function(it){ return it.series===si; }).forEach(function(it){
-      html += '<div class="cat-item" style="border-top-color:'+s.color+'">' + seriesBadge(it.series) + fruitSVG(it)
+      var got = (profile.collected[it.id] || 0) > 0;
+      html += '<div class="cat-item'+(got ? "" : " locked")+'" style="border-top-color:'+s.color+'">'
+        + '<span class="got-badge">'+(got ? L("入手済み","Collected") + (profile.collected[it.id] > 1 ? " ×"+profile.collected[it.id] : "") : L("未入手","Not yet"))+'</span>'
+        + seriesBadge(it.series) + fruitSVG(it)
         + '<div class="nm">'+it.name+'</div>'
         + '<div class="st">'+stars(it.star)+'</div>'
-        + '<div class="base">基本 '+it.base+' 点</div>'
+        + '<div class="base">'+L("基本","Base")+' '+it.base+' '+L("点","pts")+'</div>'
         + '<div class="tag">'+tagText(it)+'</div></div>';
     });
     html += '</div></div>';
   });
   document.getElementById("catalog").innerHTML = html;
-})();
+}
+renderCatalog();
 
 loadPrefs();
-var hadSaveOrBest = !!(lsGet(LS_SAVE) || bestScores.limit > 0 || bestScores.threshold > 0);
+var hadSaveOrBest = !!(lsGet(LS_SAVE) || bestScores.limit > 0 || bestScores.threshold > 0
+  || bestScores.daily > 0 || profile.plays > 0);
 if(!restoreGame()) startGame("limit");
+applyLang(lang, false);
 if(!tutorialSeen()){
   if(hadSaveOrBest || !isPristine()) markTutorialSeen(); /* 既存プレイヤーには出さない */
   else startTutorial();
