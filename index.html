@@ -338,10 +338,31 @@
   .ranking-head h3{margin:0; font-size:1.25rem}
   .ranking-close{border:2px solid var(--line); background:var(--panel); color:var(--ink); font-weight:800;
     border-radius:999px; width:2.4rem; height:2.4rem; flex:none; font-size:1rem; line-height:1}
-  .ranking-tabs{display:flex; background:var(--panel2); border:2px solid var(--line); border-radius:999px; padding:4px; margin:14px 0 12px}
+  .ranking-tabs{display:flex; background:var(--panel2); border:2px solid var(--line); border-radius:999px; padding:4px; margin:14px 0 8px}
   .ranking-tabs button{flex:1; border:0; background:transparent; color:var(--sub); font-weight:800;
     padding:8px 6px; border-radius:999px; font-size:.92rem; white-space:nowrap}
   .ranking-tabs button[aria-pressed="true"]{background:var(--green); color:#fff}
+  /* 分野フィルター（トータル／シリーズ別） */
+  .ranking-series{display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin:0 0 12px}
+  .ranking-series button{display:flex; align-items:center; justify-content:center; gap:6px;
+    border:2px solid var(--line); background:var(--panel2); color:var(--sub); font-weight:800;
+    padding:7px 4px; border-radius:999px; font-size:.88rem; white-space:nowrap; min-height:2.5rem}
+  .ranking-series button[aria-pressed="true"]{background:var(--sc,var(--green)); border-color:var(--sc,var(--green)); color:#fff}
+  .rank-series-icon{display:inline-flex; align-items:center; justify-content:center; flex:none;
+    width:20px; height:20px; border-radius:50%; font-size:.72rem; line-height:1}
+  .rank-series-icon svg{width:14px; height:14px; display:block}
+  .ranking-series button[aria-pressed="true"] .rank-series-icon{background:rgba(255,255,255,.3) !important}
+  .rank-series-chip{display:inline-flex; align-items:center; gap:4px; flex:none; color:#fff;
+    font-size:.68rem; font-weight:800; padding:3px 9px; border-radius:999px; white-space:nowrap}
+  .rank-series-chip svg{width:12px; height:12px; display:block}
+  .rank-series-chip.none{background:var(--sub)}
+  /* 結果画面の分野表示 */
+  .division-line{margin:12px 0 2px; text-align:center}
+  .division-chip{display:inline-flex; align-items:center; gap:8px; color:#fff; font-weight:800;
+    font-size:1rem; padding:8px 18px; border-radius:999px; box-shadow:0 6px 16px rgba(0,0,0,.22)}
+  .division-chip svg{width:19px; height:19px; display:block}
+  .division-chip.none{background:var(--sub)}
+  .division-note{display:block; color:var(--sub); font-weight:700; font-size:.74rem; margin-top:5px; line-height:1.5}
   .ranking-body{overflow-y:auto; min-height:120px}
   .rank-list{list-style:none; margin:0; padding:0; display:grid; gap:6px}
   .rank-row{display:flex; align-items:center; gap:10px; background:var(--panel2);
@@ -367,6 +388,13 @@
     .nick-submit{width:100%}
     .ranking{padding:10px}
     .ranking-card{padding:16px 12px 12px; max-height:calc(100dvh - 20px)}
+    .ranking-series{gap:5px}
+    .ranking-series button{font-size:.8rem; gap:4px; padding:6px 2px}
+    .rank-series-icon{width:18px; height:18px}
+    .rank-series-icon svg{width:12px; height:12px}
+    .rank-row{gap:7px; padding:8px 9px}
+    .rank-series-chip{font-size:.64rem; padding:2px 7px}
+    .division-chip{font-size:.94rem; padding:7px 14px}
   }
 
   /* ---------- box modal (anytime via 📦) / delete dialog / legacy spin ---------- */
@@ -526,6 +554,8 @@
     .event-choices{margin-top:12px; gap:8px}
   }
   .foot{margin-top:30px; color:var(--sub); font-size:.82rem; font-weight:700; line-height:1.7; text-align:center}
+  .foot a{color:var(--green-d); font-weight:800}
+  @media (prefers-color-scheme: dark){ .foot a{color:var(--green)} }
   @media (max-width:560px){
     .wrap{padding:8px 8px 36px}
     .topbar{flex-wrap:nowrap; gap:5px}
@@ -763,6 +793,7 @@
           <h3 id="over-title">終了！</h3>
           <div class="final" id="over-score">0</div>
           <div class="breakdown" id="over-breakdown"></div>
+          <div class="division-line" id="over-division"></div>
           <div class="best-line" id="over-best"></div>
           <form class="nick-form" id="nick-form">
             <label for="nick-input">🏆 みんなのランキングに登録する</label>
@@ -835,7 +866,7 @@
       <div class="rule">
         <h3>中心・合算・コピー</h3>
         <ul>
-          <li><b>すいか大王</b>：隣のフルーツに自分の点数を加算して、さらに×1.2。5ターンごとに自分も×1.2成長</li>
+          <li><b>すいか大王</b>：隣のフルーツに自分の点数を加算して、さらに×1.2。5ターンごとに自分も×1.2成長。複数の中心キャラに隣接しても、加算は一番大きい1人分だけ</li>
           <li><b>きのこの女王</b>：盤面のきのこの合計点×1.5を自分の点数に加算</li>
           <li><b>にじの鏡</b>：盤面で一番高い子の点数をコピーして×1.4</li>
           <li>供給で増えすぎると強い子が出にくくなる。削除アイテムで割合を調整しよう</li>
@@ -848,6 +879,7 @@
           <li><b>5ターン判定</b>：5ターンごとに目標スコアを判定。届かなければ終了、届けば次の目標へ</li>
           <li><b>📅 デイリーチャレンジ</b>：日付がシードになる30ターン勝負。同じ日は全員、候補・イベント・ルーレット結果が同じ並びになる。1日何回でも遊べるけど、ランキング登録はその日のベストを出したときがおすすめ。🏆ランキングの「📅 デイリー」タブで今日の記録だけが見られるよ</li>
           <li><b>📊 記録</b>：実績（全14種）と図鑑の収集率、プレイ回数・最高／平均スコア・よく使うシリーズが残るよ</li>
+          <li><b>🏆 ランキング</b>：モード別の<b>トータル</b>に加えて、終了時にボックスで一番多かったシリーズ（同数は基本点合計が多い方）で決まる<b>分野別</b>（フルーツ／野菜／きのこ／お菓子／どうぐ）でも競えるよ</li>
           <li>候補の更新は<b>10ターンごとに1回分</b>もらえる。削除アイテムは最初に3回分。どちらもイベントで増やせる</li>
           <li>ルーレットと決算は<b>盤面タップで早送り</b>できる。右上の速度ボタンで「ふつう／はやい／即決算」も切り替えられる</li>
         </ul>
@@ -863,7 +895,7 @@
   </details>
 
   <p class="foot"><button class="tool-btn" id="tutorial-btn" type="button">🎓 チュートリアルをもう一度見る</button>
-  <button class="tool-btn" id="stats-btn2" type="button">📊 実績と統計を見る</button><br><br>まわるマルシェ — 候補を選んで、ルーレットで回して、シリーズをそろえて点数を伸ばそう。<br>途中でも閉じて大丈夫。次に開くと、つづきから再開できるよ。</p>
+  <button class="tool-btn" id="stats-btn2" type="button">📊 実績と統計を見る</button><br><br>まわるマルシェ — 候補を選んで、ルーレットで回して、シリーズをそろえて点数を伸ばそう。<br>途中でも閉じて大丈夫。次に開くと、つづきから再開できるよ。<br><a href="privacy.html">プライバシーポリシー</a></p>
 
   <div class="ranking" id="statsmodal" hidden>
     <div class="ranking-card" role="dialog" aria-modal="true" aria-labelledby="stats-title">
@@ -913,8 +945,9 @@
         <button id="rank-tab-threshold" aria-pressed="false">5ターン判定</button>
         <button id="rank-tab-daily" aria-pressed="false">📅 デイリー</button>
       </div>
+      <div class="ranking-series" id="ranking-series" role="group" aria-label="ランキングの分野"></div>
       <div class="ranking-body" id="ranking-body" aria-live="polite"></div>
-      <p class="ranking-foot" id="ranking-foot">上位20件を表示中。ゲーム終了後にニックネームを入れて登録できるよ。</p>
+      <p class="ranking-foot" id="ranking-foot">トータル上位20件を表示中。分野ボタンでシリーズ別にも見られるよ。</p>
     </div>
   </div>
 
@@ -1029,8 +1062,8 @@ ITEMS.forEach(function(it){ BY_ID[it.id] = it; });
 
 function tagText(it){
   switch(it.fx){
-    case "guard":    return "王様の隣だと、王様の点数が加算される";
-    case "center2":  return "中心：隣のフルーツに自分の点数を加算";
+    case "guard":    return "中心キャラの隣だと、その点数が加算される（複数いたら一番大きい分だけ）";
+    case "center2":  return "中心：隣のフルーツに自分の点数を加算（重なったら一番大きい分だけ）";
     case "center3":  return "大王：隣のフルーツに加算して×1.2。5ターンごとに自分も×1.2成長";
     case "swarm":    return "野菜が多いほど全員アップ（1個につき+18%）";
     case "supply":   return "供給：盤面に出ると"+BY_ID[it.supply].name+"をボックスに増やす"+(it.prob<1?"（"+Math.round(it.prob*100)+"%）":"");
@@ -1224,12 +1257,16 @@ function fruitSVG(it){
 
 /* ================= game state ================= */
 var TURN_LIMIT = 30;
-/* 序盤は初心者でも通れて後半ほど厳しい目標（各戦略3,000回のシミュレーションで調整） */
-var THRESHOLDS = {5:150,10:900,15:2600,20:5600,25:9200,30:14000,35:19500,40:25500,45:32000,50:39500};
+/* 序盤は初心者でも通れて後半ほど厳しい目標。
+   2026-12-14 バランス再シミュレーション（現行仕様・各戦略3,000回）で引き上げ：
+   旧目標はカジュアルプレイでも30ターン判定を84%通過、上手いプレイでは99.7%通過と緩すぎた。
+   新目標ではカジュアル25%／上手いプレイ約80%が30ターンを通過し、
+   40ターン通過はカジュアル約5%／上手いプレイ約28%になる。 */
+var THRESHOLDS = {5:200,10:1900,15:4800,20:8800,25:13000,30:18000,35:24000,40:31000,45:39000,50:48000,55:58000,60:69000};
 function thresholdFor(turn){
   if(THRESHOLDS[turn]) return THRESHOLDS[turn];
-  var extra = (turn-50)/5;
-  return 39500 + extra*8500 + extra*(extra-1)/2*1200;
+  var extra = (turn-60)/5;
+  return 69000 + extra*12500 + extra*(extra-1)/2*1500;
 }
 var state = null;
 var gameSeq = 0;
@@ -1504,8 +1541,34 @@ function fmtRankDate(iso){
   return d.getFullYear() + "/" + (d.getMonth()+1) + "/" + d.getDate();
 }
 var rankingMode = "turn30";
+var rankingSeries = ""; /* "" = トータル、それ以外は SERIES の id で絞り込み */
 var rankingHighlightId = null;
 var rankingSeq = 0;
+/* 終了時の分野：ボックスで一番多いシリーズ。同数は基本点合計が多い方、
+   それも同じならシリーズの並び順（フルーツ→野菜→きのこ→お菓子→どうぐ）。
+   ボックスが空っぽなら null（分野なし）。 */
+function finalDivision(){
+  if(!state || !state.box.length) return null;
+  var counts = [0,0,0,0,0], baseSums = [0,0,0,0,0];
+  state.box.forEach(function(b){
+    var it = BY_ID[b.itemId];
+    counts[it.series]++;
+    baseSums[it.series] += it.base;
+  });
+  var best = -1;
+  for(var i=0;i<SERIES.length;i++){
+    if(counts[i] === 0) continue;
+    if(best < 0 || counts[i] > counts[best]
+       || (counts[i] === counts[best] && baseSums[i] > baseSums[best])) best = i;
+  }
+  if(best < 0) return null;
+  return { index:best, id:SERIES[best].id, count:counts[best],
+           baseSum:baseSums[best], total:state.box.length };
+}
+function seriesIndexById(id){
+  for(var i=0;i<SERIES.length;i++) if(SERIES[i].id === id) return i;
+  return -1;
+}
 var submittedId = null;
 var submitting = false;
 
@@ -1622,14 +1685,37 @@ document.getElementById("nick-form").addEventListener("submit", function(ev){
   btn.textContent = "登録中…";
   setNickStatus("");
   var mode = rankModeOf(state.mode);
-  fetch(SUPA_URL + "/rest/v1/scores", {
-    method: "POST",
-    headers: supaHeaders({ "Content-Type": "application/json", "Prefer": "return=representation" }),
-    body: JSON.stringify({ nickname: nickname, score: state.score, mode: mode })
-  }).then(function(res){
-    if(!res.ok) throw new Error("HTTP " + res.status);
-    return res.json();
-  }).then(function(rows){
+  var division = state.resultDivision || finalDivision();
+  var payload = { nickname: nickname, score: state.score, mode: mode,
+                  series: division ? division.id : null };
+  function postScore(body){
+    return fetch(SUPA_URL + "/rest/v1/scores", {
+      method: "POST",
+      headers: supaHeaders({ "Content-Type": "application/json", "Prefer": "return=representation" }),
+      body: JSON.stringify(body)
+    }).then(function(res){
+      if(!res.ok){
+        var err = new Error("HTTP " + res.status);
+        err.httpStatus = res.status;
+        throw err;
+      }
+      return res.json();
+    });
+  }
+  /* series 列がまだ無い（SQL未実行）ときは、分野なしで登録し直して
+     スコア自体は落とさない。その記録はトータルにだけ出る。 */
+  postScore(payload).then(function(rows){
+    return { rows: rows, seriesSaved: true };
+  }).catch(function(err){
+    if(err && err.httpStatus){
+      var fallback = { nickname: nickname, score: state.score, mode: mode };
+      return postScore(fallback).then(function(rows){
+        return { rows: rows, seriesSaved: false };
+      });
+    }
+    throw err;
+  }).then(function(result){
+    var rows = result.rows;
     submitting = false;
     submittedId = (rows && rows[0] && rows[0].id !== undefined) ? rows[0].id : -1;
     try{ localStorage.setItem(LS_NICK, nickname); }catch(e){ /* 保存できなくても登録は完了 */ }
@@ -1637,9 +1723,15 @@ document.getElementById("nick-form").addEventListener("submit", function(ev){
     if(mode === "daily") recordDailySubmitted(state.score);
     input.disabled = true;
     btn.textContent = "登録済み ✓";
-    setNickStatus("ランキングに登録できたよ！");
+    setNickStatus(result.seriesSaved && division
+      ? SERIES[division.index].name + "分野のランキングに登録できたよ！"
+      : result.seriesSaved
+        ? "ランキングに登録できたよ！"
+        : "ランキングに登録できたよ！（分野の保存は準備中だよ）");
     beep(1046,.18,0,"triangle"); beep(1318,.28,.12,"triangle");
-    openRanking(mode, submittedId);
+    /* 自分の分野のランキングを開いて、自分の行が見えるようにする */
+    openRanking(mode, submittedId,
+      result.seriesSaved && division ? division.id : "");
   }).catch(function(){
     submitting = false;
     btn.disabled = false;
@@ -1648,8 +1740,9 @@ document.getElementById("nick-form").addEventListener("submit", function(ev){
   });
 });
 
-function openRanking(mode, highlightId){
+function openRanking(mode, highlightId, seriesFilter){
   rankingMode = mode || (state ? rankModeOf(state.mode) : "turn30");
+  if(seriesFilter !== undefined) rankingSeries = seriesFilter;
   rankingHighlightId = (highlightId === undefined) ? null : highlightId;
   document.getElementById("ranking").hidden = false;
   loadRanking();
@@ -1658,50 +1751,137 @@ function closeRanking(){
   rankingSeq++; /* 読み込み中の結果を捨てる */
   document.getElementById("ranking").hidden = true;
 }
-function loadRanking(){
-  var seq = ++rankingSeq;
-  var mode = rankingMode;
-  document.getElementById("rank-tab-turn30").setAttribute("aria-pressed", mode === "turn30" ? "true" : "false");
-  document.getElementById("rank-tab-threshold").setAttribute("aria-pressed", mode === "threshold" ? "true" : "false");
-  document.getElementById("rank-tab-daily").setAttribute("aria-pressed", mode === "daily" ? "true" : "false");
-  document.getElementById("ranking-foot").textContent = mode === "daily"
-    ? "📅 今日（"+todayKey()+"）のデイリー上位20件を表示中。登録はその日のベストがおすすめだよ。"
-    : "上位20件を表示中。ゲーム終了後にニックネームを入れて登録できるよ。";
-  var body = document.getElementById("ranking-body");
-  body.innerHTML = '<p class="ranking-msg">読み込み中…</p>';
-  var url = SUPA_URL + "/rest/v1/scores?select=id,nickname,score,mode,created_at"
+/* 分野フィルターのボタン（トータル＋5シリーズ）をシリーズ定義から作る */
+function buildRankingSeriesTabs(){
+  var wrap = document.getElementById("ranking-series");
+  var html = '<button type="button" data-series="" style="--sc:#1d9e62" aria-pressed="true"'
+           + ' aria-label="トータルランキング">'
+           + '<span class="rank-series-icon" style="background:#1d9e62">🌈</span>トータル</button>';
+  SERIES.forEach(function(s, i){
+    html += '<button type="button" data-series="' + s.id + '" style="--sc:' + s.color + '"'
+          + ' aria-pressed="false" aria-label="' + s.name + '分野">'
+          + '<span class="rank-series-icon" style="background:' + s.color + '">'
+          + seriesIcon(i) + '</span>' + s.name + '</button>';
+  });
+  wrap.innerHTML = html;
+  wrap.querySelectorAll("button[data-series]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var value = btn.getAttribute("data-series");
+      if(rankingSeries !== value){
+        rankingSeries = value;
+        rankingHighlightId = null;
+        loadRanking();
+      }
+    });
+  });
+}
+buildRankingSeriesTabs();
+function rankingUrl(mode, seriesFilter, includeSeries){
+  var url = SUPA_URL + "/rest/v1/scores?select=id,nickname,score,mode,"
+          + (includeSeries ? "series," : "") + "created_at"
           + "&mode=eq." + mode + "&order=score.desc,created_at.asc&limit=20";
+  /* 分野で絞り込み。series が null の旧記録はトータルにだけ出る */
+  if(includeSeries && seriesFilter) url += "&series=eq." + encodeURIComponent(seriesFilter);
   if(mode === "daily"){
     var range = todayRangeISO();
     url += "&created_at=gte." + encodeURIComponent(range[0])
          + "&created_at=lt." + encodeURIComponent(range[1]);
   }
-  fetch(url, { headers: supaHeaders() }).then(function(res){
+  return url;
+}
+function fetchRankingRows(mode, seriesFilter, includeSeries){
+  return fetch(rankingUrl(mode, seriesFilter, includeSeries),
+    { headers: supaHeaders() }).then(function(res){
     if(!res.ok) throw new Error("HTTP " + res.status);
     return res.json();
-  }).then(function(rows){
+  });
+}
+function rankSeriesChip(r){
+  /* series 列が無い旧クエリの行には付けない。null は旧記録として表示 */
+  if(!("series" in r)) return "";
+  var idx = r.series ? seriesIndexById(r.series) : -1;
+  if(idx < 0)
+    return '<span class="rank-series-chip none">' + L("分野なし", "No division") + '</span>';
+  return '<span class="rank-series-chip" style="background:' + SERIES[idx].color + '">'
+       + seriesIcon(idx) + escHtml(seriesName(idx)) + '</span>';
+}
+function renderRankingRows(rows, seriesFilter){
+  var body = document.getElementById("ranking-body");
+  if(!Array.isArray(rows) || rows.length === 0){
+    var idx = seriesFilter ? seriesIndexById(seriesFilter) : -1;
+    body.innerHTML = '<p class="ranking-msg">'
+      + (idx >= 0
+          ? L(seriesName(idx) + "分野の記録はまだないよ。",
+              "No " + seriesName(idx) + " division records yet.")
+          : L("まだ記録がないよ。", "No records yet."))
+      + '<br>' + L("ゲームを終えて、最初の1位になろう！",
+                   "Finish a game and take first place!") + '</p>';
+    return;
+  }
+  var medals = ["🥇", "🥈", "🥉"];
+  body.innerHTML = '<ol class="rank-list">' + rows.map(function(r, i){
+    var me = rankingHighlightId !== null && r.id === rankingHighlightId;
+    return '<li class="rank-row' + (i < 3 ? " top" + (i+1) : "") + (me ? " me" : "") + '">'
+      + '<span class="rank-pos">' + (i < 3 ? medals[i] : (i+1) + L("位", "")) + '</span>'
+      + '<span class="rank-name">' + escHtml(r.nickname) + (me ? L("（あなた）", " (you)") : "")
+      +   '<small>' + fmtRankDate(r.created_at) + '</small></span>'
+      + rankSeriesChip(r)
+      + '<span class="rank-score">' + fmt(r.score) + ' ' + L("点", "pts") + '</span>'
+      + '</li>';
+  }).join("") + '</ol>';
+  var meRow = body.querySelector(".rank-row.me");
+  if(meRow) meRow.scrollIntoView({ block: "nearest" });
+}
+function loadRanking(){
+  var seq = ++rankingSeq;
+  var mode = rankingMode;
+  var seriesFilter = rankingSeries;
+  document.getElementById("rank-tab-turn30").setAttribute("aria-pressed", mode === "turn30" ? "true" : "false");
+  document.getElementById("rank-tab-threshold").setAttribute("aria-pressed", mode === "threshold" ? "true" : "false");
+  document.getElementById("rank-tab-daily").setAttribute("aria-pressed", mode === "daily" ? "true" : "false");
+  document.querySelectorAll("#ranking-series button[data-series]").forEach(function(btn){
+    btn.setAttribute("aria-pressed",
+      btn.getAttribute("data-series") === seriesFilter ? "true" : "false");
+  });
+  var idx = seriesFilter ? seriesIndexById(seriesFilter) : -1;
+  var divisionLabelJa = idx >= 0 ? SERIES[idx].name + "分野" : "トータル";
+  var divisionLabelEn = idx >= 0 ? seriesName(idx) + " division" : "Total";
+  document.getElementById("ranking-foot").textContent = mode === "daily"
+    ? L("📅 今日（" + todayKey() + "）のデイリー・" + divisionLabelJa
+        + "上位20件を表示中。登録はその日のベストがおすすめだよ。",
+        "📅 Today's (" + todayKey() + ") Daily " + divisionLabelEn
+        + " top 20. Submitting your best of the day is recommended.")
+    : L(divisionLabelJa + "上位20件を表示中。"
+        + (idx >= 0 ? "同じ分野の記録だけだよ。"
+                    : "分野ボタンでシリーズ別にも見られるよ。分野なしは旧記録だよ。"),
+        divisionLabelEn + " top 20. "
+        + (idx >= 0 ? "Showing this division only."
+                    : "Use the division buttons for series rankings. “No division” marks older records."));
+  var body = document.getElementById("ranking-body");
+  body.innerHTML = '<p class="ranking-msg">読み込み中…</p>';
+  fetchRankingRows(mode, seriesFilter, true).then(function(rows){
     if(seq !== rankingSeq) return;
-    if(!Array.isArray(rows) || rows.length === 0){
-      body.innerHTML = '<p class="ranking-msg">まだ記録がないよ。<br>ゲームを終えて、最初の1位になろう！</p>';
-      return;
-    }
-    var medals = ["🥇", "🥈", "🥉"];
-    body.innerHTML = '<ol class="rank-list">' + rows.map(function(r, i){
-      var me = rankingHighlightId !== null && r.id === rankingHighlightId;
-      return '<li class="rank-row' + (i < 3 ? " top" + (i+1) : "") + (me ? " me" : "") + '">'
-        + '<span class="rank-pos">' + (i < 3 ? medals[i] : (i+1) + "位") + '</span>'
-        + '<span class="rank-name">' + escHtml(r.nickname) + (me ? "（あなた）" : "")
-        +   '<small>' + fmtRankDate(r.created_at) + '</small></span>'
-        + '<span class="rank-score">' + fmt(r.score) + ' 点</span>'
-        + '</li>';
-    }).join("") + '</ol>';
-    var meRow = body.querySelector(".rank-row.me");
-    if(meRow) meRow.scrollIntoView({ block: "nearest" });
+    renderRankingRows(rows, seriesFilter);
   }).catch(function(){
     if(seq !== rankingSeq) return;
-    body.innerHTML = '<p class="ranking-msg">ランキングを読み込めなかったよ。<br>通信を確認してね。<br>'
-      + '<button class="btn-ghost" id="ranking-retry">もう一度読み込む</button></p>';
-    document.getElementById("ranking-retry").addEventListener("click", loadRanking);
+    /* series 列がまだ無い（SQL未実行）ときは旧形式で読み直す。
+       トータルはそのまま表示し、分野別は準備中と案内する。 */
+    fetchRankingRows(mode, "", false).then(function(rows){
+      if(seq !== rankingSeq) return;
+      if(seriesFilter){
+        body.innerHTML = '<p class="ranking-msg">'
+          + L("分野別ランキングは準備中だよ。<br>トータルで見てね。",
+              "Division rankings are being prepared.<br>Check the Total ranking for now.")
+          + '</p>';
+        return;
+      }
+      renderRankingRows(rows, "");
+    }).catch(function(){
+      if(seq !== rankingSeq) return;
+      body.innerHTML = '<p class="ranking-msg">ランキングを読み込めなかったよ。<br>通信を確認してね。<br>'
+        + '<button class="btn-ghost" id="ranking-retry">もう一度読み込む</button></p>';
+      document.getElementById("ranking-retry").addEventListener("click", loadRanking);
+    });
   });
 }
 document.getElementById("ranking-btn").addEventListener("click", function(){ openRanking(); });
@@ -1811,23 +1991,37 @@ function scoreBoard(board){
     notes.push("パフェ姫でお菓子全員 ×1.6");
     events.push({cells:cells.filter(function(c){return BY_ID[board[c].itemId].series===3;}), label:"パフェ姫でお菓子全員 ×1.6"});
   }
-  /* 5) 中心キャラ：隣のフルーツに自分の点数を加算（大王はさらに×1.2） */
+  /* 5) 中心キャラ：隣のフルーツに自分の点数を加算（大王はさらに×1.2）。
+     複数の中心に隣接しても、加算は一番大きい1人分だけ（重ねがけ防止）。
+     2026-12-14 バランス再シミュレーション：重ねがけ可だと、スルーで
+     フルーツ純正化したビルドだけ伝説（30,000点）到達率43.5%・中央値26,270点まで
+     突出していた。1人分だけにすると中央値16,051点・伝説5.1%で他シリーズ並みになり、
+     通常の混合プレイへの影響は中央値で数%以内だった。 */
+  var centerBest = {}; /* 対象cell -> {from, add, isKing} */
   cells.forEach(function(cell){
     var it = BY_ID[board[cell].itemId];
     if(it.fx!=="center2" && it.fx!=="center3") return;
-    var add = val[cell], hitCells = [];
     neighbors(cell).forEach(function(n){
       if(board[n] && BY_ID[board[n].itemId].series===0 && n!==cell){
-        val[n] += add;
-        if(it.fx==="center3") val[n] *= 1.2;
-        hitCells.push(n);
+        if(!centerBest[n] || val[cell] > centerBest[n].add)
+          centerBest[n] = { from:cell, add:val[cell], isKing:it.fx==="center3" };
       }
     });
-    if(hitCells.length){
-      notes.push(it.name+"が隣のフルーツ"+hitCells.length+"個に +"+Math.round(add)+" 加算"+(it.fx==="center3"?"して×1.2":""));
-      events.push({cells:[cell].concat(hitCells),
-        label:it.name+"が隣のフルーツ"+hitCells.length+"個に +"+Math.round(add)+" 加算"+(it.fx==="center3"?"して×1.2":"")});
-    }
+  });
+  var centerHits = {}; /* 中心cell -> {add, hits:[対象cell]} */
+  Object.keys(centerBest).forEach(function(n){
+    var b = centerBest[n];
+    val[n] += b.add;
+    if(b.isKing) val[n] *= 1.2;
+    if(!centerHits[b.from]) centerHits[b.from] = { add:b.add, hits:[] };
+    centerHits[b.from].hits.push(Number(n));
+  });
+  Object.keys(centerHits).forEach(function(cell){
+    var it = BY_ID[board[cell].itemId];
+    var hitCells = centerHits[cell].hits, add = centerHits[cell].add;
+    notes.push(it.name+"が隣のフルーツ"+hitCells.length+"個に +"+Math.round(add)+" 加算"+(it.fx==="center3"?"して×1.2":""));
+    events.push({cells:[Number(cell)].concat(hitCells),
+      label:it.name+"が隣のフルーツ"+hitCells.length+"個に +"+Math.round(add)+" 加算"+(it.fx==="center3"?"して×1.2":"")});
   });
   /* 6) かご：種類数ボーナス */
   cells.forEach(function(cell){
@@ -2509,6 +2703,16 @@ function gameOver(cleared, reason){
     + (state.mode === "daily" ? '📅 デイリー<br><small>'+state.dailyDate+'</small>'
        : state.mode === "limit" ? '30ターン勝負' : '5ターン判定<br><small>'+state.turn+'ターン到達</small>') + '</div></div>'
     + '<div class="bd-item"><div class="k">集めた子</div><div class="v">'+state.box.length+' 個</div></div>';
+  var division = finalDivision();
+  state.resultDivision = division;
+  document.getElementById("over-division").innerHTML = division
+    ? '<span class="division-chip" style="background:' + SERIES[division.index].color + '">'
+      + seriesIcon(division.index)
+      + '<span>あなたの分野は' + SERIES[division.index].name
+      + '（' + division.count + ' / ' + division.total + '個）</span></span>'
+      + '<small class="division-note">ボックスで一番多いシリーズ（同数は基本点合計）で分野が決まるよ</small>'
+    : '<span class="division-chip none"><span>あなたの分野はなし（ボックスが空っぽ）</span></span>'
+      + '<small class="division-note">ボックスで一番多いシリーズ（同数は基本点合計）で分野が決まるよ</small>';
   document.getElementById("over-best").textContent = bestUpdated
     ? "ベストスコア更新！ "+fmt(state.score)+" 点"
     : "ベストスコア "+fmt(prevBest)+" 点（あと "+fmt(prevBest - state.score + 1)+" 点で更新）";
@@ -3674,7 +3878,13 @@ var PHRASES = [
   ["実績と統計を見る","View achievements & stats"],
   ["ボックスの中身を見る","View your box"],["ボックス確認を閉じる","Close box view"],
   ["ボックス確認","View Box"],["ボックスの中身","Your Box"],["今のボックス","Current box"],
-  ["ランキングのモード","Ranking mode"],["ランキングを閉じる","Close ranking"],
+  ["ランキングのモード","Ranking mode"],["ランキングの分野","Ranking division"],
+  ["トータルランキング","Total ranking"],["トータル","Total"],
+  ["あなたの分野は","Your division is "],["分野なし","No division"],["分野"," division"],
+  ["ボックスで一番多いシリーズ（同数は基本点合計）で分野が決まるよ",
+   "Your division is your most common series in the box (ties: highest base total)"],
+  ["なし（ボックスが空っぽ）","None (box is empty)"],
+  ["ランキングを閉じる","Close ranking"],
   ["記録を閉じる","Close records"],["モード選択","Mode select"],
   ["ルーレットと決算の速度","Roulette & scoring speed"],
   ["効果音と振動のオン・オフ","Toggle sound & vibration"],["効果音と振動","Sound & vibration"],
@@ -3739,6 +3949,7 @@ var PHRASES = [
    "Pick offers, spin the roulette, line up a series, and rack up points."],
   ["途中でも閉じて大丈夫。次に開くと、つづきから再開できるよ。",
    "You can close mid-game — it resumes where you left off."],
+  ["プライバシーポリシー","Privacy Policy"],
   /* ルール */
   ["1ターンの流れ","Turn flow"],
   ["候補3つから","From 3 offers, "],["1つ選んで","pick 1"],
@@ -3768,8 +3979,8 @@ var PHRASES = [
   ["：決まったペアが盤面にそろうと両方ぐっとアップ",": matching pairs on the board both jump up"],
   ["：どのシリーズとも組める汎用。乗算やコピー担当",": all-rounders that pair with any series — multipliers and copying"],
   ["中心・合算・コピー","Center, sum & copy"],
-  ["：隣のフルーツに自分の点数を加算して、さらに×1.2。5ターンごとに自分も×1.2成長",
-   ": adds its points to neighboring Fruit, then ×1.2. Grows ×1.2 every 5 turns"],
+  ["：隣のフルーツに自分の点数を加算して、さらに×1.2。5ターンごとに自分も×1.2成長。複数の中心キャラに隣接しても、加算は一番大きい1人分だけ",
+   ": adds its points to neighboring Fruit, then ×1.2. Grows ×1.2 every 5 turns. Next to several centers, only the biggest bonus counts"],
   ["：盤面のきのこの合計点×1.5を自分の点数に加算",
    ": adds the board's Mushroom total ×1.5 to its own points"],
   ["：盤面で一番高い子の点数をコピーして×1.4",
@@ -3796,8 +4007,8 @@ var PHRASES = [
   ["合算型：小さい仲間を集めて、女王が合計点×1.5を加算","Sum type: Queen adds allies' total ×1.5"],
   ["ペア型：決まった組み合わせがそろうと両方アップ","Pair type: matching pairs both power up"],
   ["汎用型：どのシリーズとも組める乗算・コピー担当","All-rounder: multipliers & copying for any series"],
-  ["王様の隣だと、王様の点数が加算される","Next to a king, gains the king's points"],
-  ["中心：隣のフルーツに自分の点数を加算","Center: adds its points to neighboring Fruit"],
+  ["中心キャラの隣だと、その点数が加算される（複数いたら一番大きい分だけ）","Next to a center, gains its points (only the biggest one counts)"],
+  ["中心：隣のフルーツに自分の点数を加算（重なったら一番大きい分だけ）","Center: adds its points to neighboring Fruit (only the biggest counts)"],
   ["大王：隣のフルーツに加算して×1.2。5ターンごとに自分も×1.2成長",
    "King: adds to neighboring Fruit then ×1.2. Grows ×1.2 every 5 turns"],
   ["野菜が多いほど全員アップ（1個につき+18%）","More Veggies boost everyone (+18% each)"],
@@ -3979,7 +4190,18 @@ var PHRASES = [
    "Play Daily as often as you like — submitting your best of the day is recommended."],
   ["ニックネームを入れてね。","Enter a nickname."],
   ["ニックネームは12文字までだよ。","Nicknames can be up to 12 characters."],
+  ["分野のランキングに登録できたよ！"," division ranking — you're on it!"],
+  ["ランキングに登録できたよ！（分野の保存は準備中だよ）",
+   "You're on the ranking! (Division saving is being prepared.)"],
   ["ランキングに登録できたよ！","You're on the ranking!"],
+  ["トータル上位20件を表示中。分野ボタンでシリーズ別にも見られるよ。",
+   "Total top 20. Use the division buttons for series rankings."],
+  ["：モード別の",": the "],
+  ["に加えて、終了時にボックスで一番多かったシリーズ（同数は基本点合計が多い方）で決まる",
+   " ranking by mode, plus "],
+  ["分野別","division rankings"],
+  ["（フルーツ／野菜／きのこ／お菓子／どうぐ）でも競えるよ",
+   " decided by your most common series in the box at the end (ties: highest base total): Fruit / Veggies / Mushrooms / Sweets / Tools"],
   ["登録できなかったよ。通信を確認して、もう一度試してね。",
    "Couldn't submit. Check your connection and try again."],
   ["まだ記録がないよ。","No records yet."],
@@ -4125,6 +4347,7 @@ function applyLang(newLang, save){
   renderDailyBar();
   if(state){ renderStats(); renderSide(); }
   if(!document.getElementById("statsmodal").hidden) renderStatsModal();
+  if(!document.getElementById("ranking").hidden) loadRanking();
   translateTree(document.body);
   if(save) savePrefs();
 }
