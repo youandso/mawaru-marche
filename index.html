@@ -307,6 +307,60 @@
     .over-card .row{gap:8px}
     .over-card .btn-primary,.over-card .btn-ghost{padding:10px 18px}
   }
+  /* ---------- online ranking ---------- */
+  .brand-right{display:flex; align-items:center; gap:8px; flex:none}
+  .rank-btn{border:2px solid #d98a00; background:linear-gradient(135deg,#ffd93b,#f2a81d); color:#5a3a00;
+    font-weight:800; border-radius:999px; padding:6px 14px; font-size:.85rem; box-shadow:var(--shadow); white-space:nowrap}
+  .nick-form{margin:14px 0 4px; background:var(--panel2); border:2px solid var(--line); border-radius:16px; padding:12px}
+  .nick-form label{display:block; font-weight:800; font-size:.86rem; margin-bottom:8px}
+  .nick-row{display:flex; gap:8px}
+  .nick-row input{flex:1; min-width:0; font:inherit; font-weight:700; color:var(--ink);
+    background:var(--panel); border:2px solid var(--line); border-radius:999px; padding:10px 16px; min-height:2.6rem}
+  .nick-row input:focus{outline:3px solid var(--gold); outline-offset:1px}
+  .nick-submit{border:0; background:linear-gradient(135deg,#ffd93b,#f2a81d); color:#5a3a00; font-weight:800;
+    border-radius:999px; padding:10px 18px; white-space:nowrap; box-shadow:0 5px 14px rgba(242,168,29,.45)}
+  .nick-status{color:var(--sub); font-weight:700; font-size:.84rem; line-height:1.55; margin:9px 0 0; min-height:1.3em}
+  .nick-status.err{color:#c0392b}
+  @media (prefers-color-scheme: dark){ .nick-status.err{color:#ff9d9d} }
+  .ranking{position:fixed; inset:0; z-index:90; background:rgba(13,36,25,.66);
+    display:flex; align-items:center; justify-content:center; padding:16px}
+  .ranking[hidden]{display:none}
+  .ranking-card{background:var(--panel); border-radius:24px; padding:20px 18px 16px; width:100%; max-width:520px;
+    max-height:calc(100dvh - 32px); display:flex; flex-direction:column; box-shadow:var(--shadow)}
+  .ranking-head{display:flex; align-items:center; justify-content:space-between; gap:10px}
+  .ranking-head h3{margin:0; font-size:1.25rem}
+  .ranking-close{border:2px solid var(--line); background:var(--panel); color:var(--ink); font-weight:800;
+    border-radius:999px; width:2.4rem; height:2.4rem; flex:none; font-size:1rem; line-height:1}
+  .ranking-tabs{display:flex; background:var(--panel2); border:2px solid var(--line); border-radius:999px; padding:4px; margin:14px 0 12px}
+  .ranking-tabs button{flex:1; border:0; background:transparent; color:var(--sub); font-weight:800;
+    padding:8px 6px; border-radius:999px; font-size:.92rem; white-space:nowrap}
+  .ranking-tabs button[aria-pressed="true"]{background:var(--green); color:#fff}
+  .ranking-body{overflow-y:auto; min-height:120px}
+  .rank-list{list-style:none; margin:0; padding:0; display:grid; gap:6px}
+  .rank-row{display:flex; align-items:center; gap:10px; background:var(--panel2);
+    border:2px solid var(--line); border-radius:14px; padding:8px 12px; min-width:0}
+  .rank-row.me{border-color:var(--gold); background:linear-gradient(135deg,#fff3cf,var(--panel2))}
+  @media (prefers-color-scheme: dark){ .rank-row.me{background:linear-gradient(135deg,#4a3a12,var(--panel2))} }
+  .rank-pos{font-weight:800; font-size:1.02rem; width:2.2em; text-align:center; flex:none; font-variant-numeric:tabular-nums}
+  .rank-row.top1 .rank-pos{color:#d98a00; font-size:1.25rem}
+  .rank-row.top2 .rank-pos{color:#8a97a5}
+  .rank-row.top3 .rank-pos{color:#b87333}
+  .rank-name{flex:1; min-width:0; font-weight:800; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .rank-name small{display:block; color:var(--sub); font-weight:700; font-size:.72rem}
+  .rank-score{font-weight:800; color:var(--green-d); font-variant-numeric:tabular-nums; white-space:nowrap}
+  @media (prefers-color-scheme: dark){ .rank-score{color:var(--green)} }
+  .ranking-msg{color:var(--sub); font-weight:700; text-align:center; line-height:1.7; padding:26px 10px; margin:0}
+  .ranking-msg .btn-ghost{margin-top:10px}
+  .ranking-foot{color:var(--sub); font-size:.76rem; font-weight:700; text-align:center; margin:12px 0 0; line-height:1.6}
+  @media (max-width:560px){
+    .brand-right{gap:5px}
+    .rank-btn{font-size:.95rem; padding:4px 11px}
+    .rank-btn-label{display:none}
+    .nick-row{flex-direction:column}
+    .nick-submit{width:100%}
+    .ranking{padding:10px}
+    .ranking-card{padding:16px 12px 12px; max-height:calc(100dvh - 20px)}
+  }
   .foot{margin-top:30px; color:var(--sub); font-size:.82rem; font-weight:700; line-height:1.7; text-align:center}
   @media (max-width:560px){
     .wrap{padding:8px 8px 36px}
@@ -372,7 +426,10 @@
       <h1>まわるマルシェ</h1>
       <span class="brand-sub">ルーレット再配置パズル</span>
     </div>
-    <div class="best-chip" id="best-chip" title="このモードのベストスコア">ベスト <b id="best-value">—</b></div>
+    <div class="brand-right">
+      <button class="rank-btn" id="ranking-btn" aria-label="みんなのオンラインランキングを開く">🏆<span class="rank-btn-label"> ランキング</span></button>
+      <div class="best-chip" id="best-chip" title="このモードのベストスコア">ベスト <b id="best-value">—</b></div>
+    </div>
   </header>
 
   <div class="topbar">
@@ -414,6 +471,15 @@
           <div class="final" id="over-score">0</div>
           <div class="breakdown" id="over-breakdown"></div>
           <div class="best-line" id="over-best"></div>
+          <form class="nick-form" id="nick-form">
+            <label for="nick-input">🏆 みんなのランキングに登録する</label>
+            <div class="nick-row">
+              <input id="nick-input" type="text" maxlength="24" autocomplete="nickname"
+                     placeholder="ニックネーム（12文字まで）" aria-label="ニックネーム（12文字まで）">
+              <button class="nick-submit" id="nick-submit" type="submit">スコアを登録</button>
+            </div>
+            <p class="nick-status" id="nick-status" aria-live="polite"></p>
+          </form>
           <p id="over-text"></p>
           <div class="row">
             <button class="btn-primary" id="again-btn">もう一度あそぶ</button>
@@ -497,6 +563,21 @@
   </details>
 
   <p class="foot">まわるマルシェ — 候補を選んで、ルーレットで回して、シリーズをそろえて点数を伸ばそう。<br>途中でも閉じて大丈夫。次に開くと、つづきから再開できるよ。</p>
+
+  <div class="ranking" id="ranking" hidden>
+    <div class="ranking-card" role="dialog" aria-modal="true" aria-labelledby="ranking-title">
+      <div class="ranking-head">
+        <h3 id="ranking-title">🏆 みんなのランキング</h3>
+        <button class="ranking-close" id="ranking-close" aria-label="ランキングを閉じる">✕</button>
+      </div>
+      <div class="ranking-tabs" role="group" aria-label="ランキングのモード">
+        <button id="rank-tab-turn30" aria-pressed="true">30ターン勝負</button>
+        <button id="rank-tab-threshold" aria-pressed="false">5ターン判定</button>
+      </div>
+      <div class="ranking-body" id="ranking-body" aria-live="polite"></div>
+      <p class="ranking-foot">上位20件を表示中。ゲーム終了後にニックネームを入れて登録できるよ。</p>
+    </div>
+  </div>
 
   <div class="confirm" id="confirm" hidden>
     <div class="confirm-card" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-text">
@@ -788,6 +869,7 @@ var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matche
 var LS_SAVE = "mawaru-marche-save-v1";
 var LS_BEST = "mawaru-marche-best-v1";
 var LS_PREFS = "mawaru-marche-prefs-v1";
+var LS_NICK = "mawaru-marche-nickname-v1";
 var bestScores = loadBest(); /* {limit: 点数, threshold: 点数} */
 
 function newInstance(itemId){
@@ -986,6 +1068,153 @@ document.getElementById("share-btn").addEventListener("click", function(){
     });
   } else copyShareText(text);
 });
+/* ================= オンラインランキング (Supabase) ================= */
+var SUPA_URL = "https://quxbkjjljkdxdtseivbz.supabase.co";
+var SUPA_KEY = "sb_publishable_0TPnTfNT8t_M4fg6hqkgQg_teb8Wn-z";
+function supaHeaders(extra){
+  var h = { "apikey": SUPA_KEY, "Authorization": "Bearer " + SUPA_KEY };
+  if(extra) Object.keys(extra).forEach(function(k){ h[k] = extra[k]; });
+  return h;
+}
+function rankModeOf(mode){ return mode === "limit" ? "turn30" : "threshold"; }
+function escHtml(s){
+  return String(s).replace(/[&<>"']/g, function(c){
+    return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c];
+  });
+}
+function fmtRankDate(iso){
+  var d = new Date(iso);
+  if(isNaN(d.getTime())) return "";
+  return d.getFullYear() + "/" + (d.getMonth()+1) + "/" + d.getDate();
+}
+var rankingMode = "turn30";
+var rankingHighlightId = null;
+var rankingSeq = 0;
+var submittedId = null;
+var submitting = false;
+
+function setNickStatus(text, isErr){
+  var el = document.getElementById("nick-status");
+  el.textContent = text || "";
+  el.classList.toggle("err", !!isErr);
+}
+function resetNickForm(){
+  submittedId = null;
+  submitting = false;
+  var input = document.getElementById("nick-input");
+  var saved = "";
+  try{ saved = localStorage.getItem(LS_NICK) || ""; }catch(e){ /* 読めなくても続く */ }
+  input.value = saved;
+  input.disabled = false;
+  var btn = document.getElementById("nick-submit");
+  btn.disabled = false;
+  btn.textContent = "スコアを登録";
+  setNickStatus(saved ? "" : "ニックネームは次回から自動で入るよ。");
+}
+document.getElementById("nick-form").addEventListener("submit", function(ev){
+  ev.preventDefault();
+  if(!state || state.phase !== "over" || submitting || submittedId !== null) return;
+  var input = document.getElementById("nick-input");
+  var nickname = input.value.trim();
+  if(Array.from(nickname).length < 1){
+    setNickStatus("ニックネームを入れてね。", true);
+    input.focus();
+    return;
+  }
+  if(Array.from(nickname).length > 12){
+    setNickStatus("ニックネームは12文字までだよ。", true);
+    input.focus();
+    return;
+  }
+  submitting = true;
+  var btn = document.getElementById("nick-submit");
+  btn.disabled = true;
+  btn.textContent = "登録中…";
+  setNickStatus("");
+  var mode = rankModeOf(state.mode);
+  fetch(SUPA_URL + "/rest/v1/scores", {
+    method: "POST",
+    headers: supaHeaders({ "Content-Type": "application/json", "Prefer": "return=representation" }),
+    body: JSON.stringify({ nickname: nickname, score: state.score, mode: mode })
+  }).then(function(res){
+    if(!res.ok) throw new Error("HTTP " + res.status);
+    return res.json();
+  }).then(function(rows){
+    submitting = false;
+    submittedId = (rows && rows[0] && rows[0].id !== undefined) ? rows[0].id : -1;
+    try{ localStorage.setItem(LS_NICK, nickname); }catch(e){ /* 保存できなくても登録は完了 */ }
+    input.disabled = true;
+    btn.textContent = "登録済み ✓";
+    setNickStatus("ランキングに登録できたよ！");
+    beep(1046,.18,0,"triangle"); beep(1318,.28,.12,"triangle");
+    openRanking(mode, submittedId);
+  }).catch(function(){
+    submitting = false;
+    btn.disabled = false;
+    btn.textContent = "もう一度登録する";
+    setNickStatus("登録できなかったよ。通信を確認して、もう一度試してね。", true);
+  });
+});
+
+function openRanking(mode, highlightId){
+  rankingMode = mode || (state ? rankModeOf(state.mode) : "turn30");
+  rankingHighlightId = (highlightId === undefined) ? null : highlightId;
+  document.getElementById("ranking").hidden = false;
+  loadRanking();
+}
+function closeRanking(){
+  rankingSeq++; /* 読み込み中の結果を捨てる */
+  document.getElementById("ranking").hidden = true;
+}
+function loadRanking(){
+  var seq = ++rankingSeq;
+  var mode = rankingMode;
+  document.getElementById("rank-tab-turn30").setAttribute("aria-pressed", mode === "turn30" ? "true" : "false");
+  document.getElementById("rank-tab-threshold").setAttribute("aria-pressed", mode === "threshold" ? "true" : "false");
+  var body = document.getElementById("ranking-body");
+  body.innerHTML = '<p class="ranking-msg">読み込み中…</p>';
+  var url = SUPA_URL + "/rest/v1/scores?select=id,nickname,score,mode,created_at"
+          + "&mode=eq." + mode + "&order=score.desc,created_at.asc&limit=20";
+  fetch(url, { headers: supaHeaders() }).then(function(res){
+    if(!res.ok) throw new Error("HTTP " + res.status);
+    return res.json();
+  }).then(function(rows){
+    if(seq !== rankingSeq) return;
+    if(!Array.isArray(rows) || rows.length === 0){
+      body.innerHTML = '<p class="ranking-msg">まだ記録がないよ。<br>ゲームを終えて、最初の1位になろう！</p>';
+      return;
+    }
+    var medals = ["🥇", "🥈", "🥉"];
+    body.innerHTML = '<ol class="rank-list">' + rows.map(function(r, i){
+      var me = rankingHighlightId !== null && r.id === rankingHighlightId;
+      return '<li class="rank-row' + (i < 3 ? " top" + (i+1) : "") + (me ? " me" : "") + '">'
+        + '<span class="rank-pos">' + (i < 3 ? medals[i] : (i+1) + "位") + '</span>'
+        + '<span class="rank-name">' + escHtml(r.nickname) + (me ? "（あなた）" : "")
+        +   '<small>' + fmtRankDate(r.created_at) + '</small></span>'
+        + '<span class="rank-score">' + fmt(r.score) + ' 点</span>'
+        + '</li>';
+    }).join("") + '</ol>';
+    var meRow = body.querySelector(".rank-row.me");
+    if(meRow) meRow.scrollIntoView({ block: "nearest" });
+  }).catch(function(){
+    if(seq !== rankingSeq) return;
+    body.innerHTML = '<p class="ranking-msg">ランキングを読み込めなかったよ。<br>通信を確認してね。<br>'
+      + '<button class="btn-ghost" id="ranking-retry">もう一度読み込む</button></p>';
+    document.getElementById("ranking-retry").addEventListener("click", loadRanking);
+  });
+}
+document.getElementById("ranking-btn").addEventListener("click", function(){ openRanking(); });
+document.getElementById("ranking-close").addEventListener("click", closeRanking);
+document.getElementById("ranking").addEventListener("click", function(ev){
+  if(ev.target === this) closeRanking();
+});
+document.getElementById("rank-tab-turn30").addEventListener("click", function(){
+  if(rankingMode !== "turn30"){ rankingMode = "turn30"; rankingHighlightId = null; loadRanking(); }
+});
+document.getElementById("rank-tab-threshold").addEventListener("click", function(){
+  if(rankingMode !== "threshold"){ rankingMode = "threshold"; rankingHighlightId = null; loadRanking(); }
+});
+
 /* 誤タップ防止：進行中ゲームがあるときだけ確認する */
 var pendingConfirm = null;
 function requestConfirm(title, okLabel, action){
@@ -1010,7 +1239,9 @@ document.getElementById("confirm").addEventListener("click", function(ev){
   if(ev.target === this) closeConfirm(false);
 });
 document.addEventListener("keydown", function(ev){
-  if(ev.key === "Escape" && !document.getElementById("confirm").hidden) closeConfirm(false);
+  if(ev.key !== "Escape") return;
+  if(!document.getElementById("ranking").hidden) closeRanking();
+  else if(!document.getElementById("confirm").hidden) closeConfirm(false);
 });
 window.addEventListener("pagehide", saveGame);
 document.addEventListener("visibilitychange", function(){
@@ -1382,6 +1613,7 @@ function gameOver(cleared, reason){
     ? "ベストスコア更新！ "+fmt(state.score)+" 点"
     : "ベストスコア "+fmt(prevBest)+" 点（あと "+fmt(prevBest - state.score + 1)+" 点で更新）";
   setShareStatus("");
+  resetNickForm();
   updateBestChip();
   document.getElementById("over").classList.add("show");
   beep(784,.2,0,"triangle"); beep(988,.2,.15,"triangle"); beep(1318,.4,.3,"triangle");
