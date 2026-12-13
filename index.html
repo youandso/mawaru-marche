@@ -476,6 +476,52 @@
     .event-title{font-size:.94rem}
     .event-desc{font-size:.76rem}
   }
+  /* イベント選択中のボックス確認 */
+  .event-box{margin-top:14px; background:var(--panel2); border:2px solid var(--line);
+    border-radius:18px; padding:10px 12px}
+  .event-box-head{display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin:0 2px 8px}
+  .event-box-head .ttl{font-weight:800; font-size:.98rem; white-space:nowrap; flex:none}
+  .event-box-head .total{color:var(--sub); font-weight:800; font-size:.82rem; text-align:right; font-variant-numeric:tabular-nums}
+  .event-box .box-summary{margin:0 0 8px}
+  .event-box-meta{display:flex; flex-wrap:wrap; gap:6px; margin:0 0 2px}
+  .event-box-meta .meta-chip{font-size:.78rem; font-weight:800; padding:4px 11px; border-radius:999px;
+    background:var(--panel); border:2px solid var(--line); color:var(--ink); font-variant-numeric:tabular-nums}
+  .event-box-meta .meta-chip b{color:var(--green-d)}
+  @media (prefers-color-scheme: dark){ .event-box-meta .meta-chip b{color:var(--green)} }
+  .event-box-toggle{width:100%; margin-top:8px; border:2px dashed var(--line); background:transparent;
+    color:var(--sub); font-weight:800; border-radius:999px; padding:9px 14px; font-size:.9rem; min-height:2.6rem}
+  .event-box-toggle:not(:disabled):hover{border-color:var(--gold); color:var(--ink)}
+  .event-box-toggle:not(:disabled):active{transform:scale(.99)}
+  .event-box-toggle:focus-visible{outline:3px solid var(--gold); outline-offset:2px}
+  .event-box-list{margin-top:10px; max-height:min(300px,32dvh); overflow-y:auto;
+    padding-right:2px; -webkit-overflow-scrolling:touch; overscroll-behavior:contain}
+  .event-box-list[hidden]{display:none}
+  .event-box-list .box-row{cursor:default; background:var(--panel)}
+  .event-box-list .box-row .face{width:42px; height:42px}
+  @media (min-width:640px){
+    .event-box-list .box-rows{grid-template-columns:1fr 1fr}
+    .event-box-list .box-row{gap:9px; padding:7px 10px}
+    .event-box-list .box-row .nm{font-size:.9rem}
+    .event-box-list .box-row .nums{font-size:.8rem}
+    .event-box-list .box-row .tag{font-size:.7rem}
+  }
+  @media (max-width:560px){
+    .event-box{margin-top:10px; padding:9px 10px; border-radius:16px}
+    .event-box-head{margin-bottom:7px}
+    .event-box-head .ttl{font-size:.92rem}
+    .event-box-head .total{font-size:.76rem}
+    .event-box .box-summary{gap:5px; margin-bottom:7px}
+    .event-box .box-summary .sum{font-size:.72rem; padding:3px 9px}
+    .event-box-meta .meta-chip{font-size:.74rem; padding:3px 9px}
+    .event-box-toggle{margin-top:7px; padding:8px 12px; font-size:.86rem}
+    .event-box-list{max-height:min(205px,24dvh)}
+    .event-box-list .box-row{gap:9px; padding:7px 10px}
+    .event-box-list .box-row .face{width:40px; height:40px}
+    .event-box-list .box-row .nm{font-size:.9rem}
+    .event-box-list .box-row .nums{font-size:.8rem}
+    .event-box-list .box-row .tag{font-size:.7rem}
+    .event-choices{margin-top:12px; gap:8px}
+  }
   .foot{margin-top:30px; color:var(--sub); font-size:.82rem; font-weight:700; line-height:1.7; text-align:center}
   @media (max-width:560px){
     .wrap{padding:8px 8px 36px}
@@ -560,7 +606,7 @@
       <button class="tool-btn" id="restart-btn" aria-label="最初からやり直す">↺ 最初</button>
     </div>
   </div>
-  <p class="lead"><b>3つから1つ選ぶ</b>か、いいのがなければ<b>スルー</b>。どちらでも<b>すぐルーレット</b>で全員再配置。盤面に出た最大16個だけが点数をくれるよ。ボックスは📦ボタンでいつでも数字付きで確認できる。<b>10ターン目ごと</b>に3択イベントもあるよ。シリーズは<b>色とマーク</b>で一目で分かる：<b>フルーツ</b>は王様、<b>野菜</b>は増える、<b>きのこ</b>は合算、<b>お菓子</b>はペア、<b>どうぐ</b>は汎用だよ。</p>
+  <p class="lead"><b>3つから1つ選ぶ</b>か、いいのがなければ<b>スルー</b>。どちらでも<b>すぐルーレット</b>で全員再配置。盤面に出た最大16個だけが点数をくれるよ。ボックスは📦ボタンでいつでも数字付きで確認できる。3択イベントは<b>30ターン勝負では10・20ターン目</b>、<b>5ターン判定では10ターン目ごと</b>に出るよ。シリーズは<b>色とマーク</b>で一目で分かる：<b>フルーツ</b>は王様、<b>野菜</b>は増える、<b>きのこ</b>は合算、<b>お菓子</b>はペア、<b>どうぐ</b>は汎用だよ。</p>
 
   <div class="stats">
     <div class="stat"><div class="k">ターン</div><div class="v" id="stat-turn">1</div></div>
@@ -611,7 +657,7 @@
     <div class="side">
       <section class="panel offers-panel" id="offers-panel" aria-label="候補">
         <h2 id="offers-title">どれをボックスに入れる？</h2>
-        <p class="hint">出現率は通常時一定（レア寄りイベント時を除く）。候補1枠あたり ★1 約70% / ★2 約22% / ★3 約8% で、シリーズは5つ均等だよ。色とマークがシリーズの目印。1つのシリーズに寄せるほど、中心キャラや合算が強くなるよ。いいのがなければスルーして取らないこともできる（回数制限なし）。10・20・30…ターン目の開始時には、削除・更新が増えたりアイテムがもらえたりするイベントの3択が出るよ。</p>
+        <p class="hint">出現率は通常時一定（レア寄りイベント時を除く）。候補1枠あたり ★1 約70% / ★2 約22% / ★3 約8% で、シリーズは5つ均等だよ。色とマークがシリーズの目印。1つのシリーズに寄せるほど、中心キャラや合算が強くなるよ。いいのがなければスルーして取らないこともできる（回数制限なし）。30ターン勝負では10・20ターン目、5ターン判定では10ターン目ごとの開始時に、削除・更新が増えたりアイテムがもらえたりするイベントの3択が出るよ（30ターン勝負の30ターン目には出ない）。</p>
         <div class="offers" id="offers"></div>
         <button class="skip-btn" id="skip-btn" aria-label="候補をスルーして、アイテムを取らずにルーレットへ進む">⏭ スルー（選ばない）</button>
         <div class="offer-actions">
@@ -643,7 +689,7 @@
           <li>盤面に出た子の効果が発動して<b>スコア決算</b>。ボックスに残った子はお休み</li>
           <li>ボックスは📦ボタンでいつでも点数・効果の数字つきで見られる。削除アイテムは候補を選ぶ前に使おう</li>
           <li>候補の出現率（1枠あたり）：<b>★1 約70% / ★2 約22% / ★3 約8%</b>。シリーズは5つとも均等で、通常時は変わらない（レア寄りイベントのターンを除く）</li>
-          <li><b>10・20・30…ターン目の開始時</b>にイベント発生。ランダムな3択から1つ選ぶ（スキップ不可）：削除・更新の回数が増える、★3や仲間の★2がもらえる、スコア加算、候補がレア寄りになる、複製・無料削除・成長など</li>
+          <li><b>30ターン勝負では10・20ターン目、5ターン判定では10ターン目ごと</b>の開始時にイベント発生（30ターン勝負の30ターン目には出ない）。ランダムな3択から1つ選ぶ（スキップ不可）：削除・更新の回数が増える、★3や仲間の★2がもらえる、スコア加算、候補がレア寄りになる、複製・無料削除・成長など。選ぶ画面では今のボックス（シリーズ別の個数・削除／更新の残り回数・中身の数字）を見ながら選べる</li>
         </ul>
       </div>
       <div class="rule">
@@ -742,7 +788,18 @@
       <div class="event-head">
         <span class="event-kicker" id="event-kicker">🎪 イベント</span>
         <h3 id="event-title">どれを選ぶ？</h3>
-        <p>10ターンごとのお楽しみ。3つのうち1つを選んでね（選ぶまで進めないよ）。</p>
+        <p>節目のお楽しみ。今のボックスを見ながら、3つのうち1つを選んでね（選ぶまで進めないよ）。</p>
+      </div>
+      <div class="event-box" id="event-box">
+        <div class="event-box-head">
+          <span class="ttl">📦 今のボックス</span>
+          <span class="total" id="event-box-total"></span>
+        </div>
+        <div class="box-summary" id="event-box-summary"></div>
+        <div class="event-box-meta" id="event-box-meta"></div>
+        <button class="event-box-toggle" id="event-box-toggle" type="button"
+                aria-expanded="false" aria-controls="event-box-list">ボックスの中身をくわしく見る ▾</button>
+        <div class="event-box-list" id="event-box-list" hidden></div>
       </div>
       <div class="event-choices" id="event-choices"></div>
     </div>
@@ -1143,6 +1200,7 @@ function restoreGame(){
     if(BY_ID[id] && typeof d.mvpPoints[id] === "number") mvpPoints[id] = d.mvpPoints[id];
   });
   var pendingEvent = validPendingEvent(d.pendingEvent);
+  if(pendingEvent && !isEventTurn(d.mode, Math.floor(d.turn))) pendingEvent = null;
   state = {
     mode: d.mode, turn: Math.floor(d.turn), score: Math.floor(d.score),
     box: box, offers: d.offers.slice(),
@@ -1173,7 +1231,7 @@ function restoreGame(){
     : "前回のつづきから再開したよ（"+state.turn+"ターン目・"+fmt(state.score)+"点）。候補から1つ選んでね（スルーもできるよ）。");
   render();
   if(state.phase === "event") showEventModal();
-  else maybeStartEvent(); /* 旧セーブが10の倍数ターンならイベントを出す */
+  else maybeStartEvent(); /* 旧セーブが節目ターンならイベントを出す */
   return true;
 }
 function updateBestChip(){
@@ -1591,8 +1649,9 @@ function beep(freq, dur, delay, type){
   }catch(e){ /* 音が出なくてもゲームは続く */ }
 }
 
-/* ================= 10ターンごとのイベント =================
-   10・20・30…ターン目の開始時に、ランダムな3択から1つ選ぶ（スキップ不可）。
+/* ================= 節目ターンのイベント =================
+   30ターン勝負は10・20ターン目のみ（30ターン目には出さない）、
+   5ターン判定は10ターン目ごとの開始時に、ランダムな3択から1つ選ぶ（スキップ不可）。
    同じイベントは3択の中で重複しない。もらえるアイテム等は選ぶ前に見える。 */
 var EVENT_IDS = ["remove2","reroll2","star3","seriesStar2","random2",
                  "score500","rare","duplicate","freeDelete","growth"];
@@ -1713,9 +1772,15 @@ function validPendingEvent(pe){
              mult:(typeof c.mult === "number" && c.mult > 0) ? c.mult : 1 };
   }) };
 }
+function isEventTurn(mode, turn){
+  if(turn % 10 !== 0) return false;
+  /* 30ターン勝負では最終30ターン目にイベントを出さない（10・20ターン目のみ） */
+  if(mode === "limit" && turn >= TURN_LIMIT) return false;
+  return true;
+}
 function maybeStartEvent(){
   if(!state || state.phase !== "choose" || state.pendingEvent) return;
-  if(state.turn % 10 !== 0 || state.lastEventTurn >= state.turn) return;
+  if(!isEventTurn(state.mode, state.turn) || state.lastEventTurn >= state.turn) return;
   state.pendingEvent = { turn: state.turn, choices: drawEventChoices() };
   state.lastEventTurn = state.turn;
   state.phase = "event";
@@ -1725,10 +1790,64 @@ function maybeStartEvent(){
   saveGame();
   beep(784,.16,0,"triangle"); beep(1046,.2,.12,"triangle"); beep(1318,.28,.24,"triangle");
 }
+/* イベント選択中にボックスを見ながら選べるよう、要約＋展開式一覧を描く。
+   一覧はボックスモーダルと同じ数字付き表示（基本点・所持数・成長・効果）を流用する。 */
+function renderEventBox(){
+  var counts = [0,0,0,0,0];
+  state.box.forEach(function(b){ counts[BY_ID[b.itemId].series]++; });
+  document.getElementById("event-box-total").textContent =
+    "合計 "+state.box.length+" 個"
+    + (state.box.length > 16
+        ? "（出場は16個・1個あたり約"+Math.round(1600/state.box.length)+"%）"
+        : state.box.length > 0 ? "（全員出場）" : "");
+  document.getElementById("event-box-summary").innerHTML = SERIES.map(function(s,i){
+    return '<span class="sum" style="background:'+s.color+'">'+seriesIcon(i)+s.name+' '+counts[i]+'個</span>';
+  }).join("");
+  document.getElementById("event-box-meta").innerHTML =
+    '<span class="meta-chip">✂️ 削除アイテム 残り <b>×'+state.removes+'</b></span>'
+    + '<span class="meta-chip">🔄 候補の更新 残り <b>×'+state.rerolls+'</b></span>'
+    + '<span class="meta-chip">⭐ スコア <b>'+fmt(state.score)+' 点</b></span>';
+  var list = document.getElementById("event-box-list");
+  if(state.box.length === 0){
+    list.innerHTML = '<p class="box-empty">まだ空っぽだよ。</p>';
+  } else {
+    list.innerHTML = '<div class="box-rows">' + boxGroups().map(function(g){
+      var it = BY_ID[g.itemId];
+      var nums = "基本 "+it.base+" 点 ・ 所持 ×"+g.count
+        + (g.mult > 1 ? " ・ 成長×"+g.mult.toFixed(2)+"（基本点に倍率）" : "");
+      return '<div class="box-row" style="border-color:'+SERIES[it.series].color+'">'
+        + fruitSVG(it)
+        + '<span class="meta">'
+        +   '<span class="series-chip" style="background:'+SERIES[it.series].color+'">'+seriesIcon(it.series)+SERIES[it.series].name+'</span>'
+        +   '<div class="nm">'+it.name+' <span class="st">'+stars(it.star)+'</span></div>'
+        +   '<div class="nums">'+nums+'</div>'
+        +   '<div class="tag">'+tagText(it)+'</div>'
+        + '</span>'
+        + '<span class="cnt-badge">×'+g.count+'</span>'
+        + '</div>';
+    }).join("") + '</div>';
+  }
+  list.scrollTop = 0;
+  /* 広い画面では最初から開いておく。スマホは要約だけ見せて、選択ボタンを押しやすくする */
+  var toggle = document.getElementById("event-box-toggle");
+  var open = state.box.length > 0
+    && window.matchMedia("(min-width: 640px)").matches;
+  var apply = function(){
+    list.hidden = !open;
+    toggle.setAttribute("aria-expanded", open ? "true" : "false");
+    toggle.textContent = open
+      ? "ボックスの中身を閉じる ▴"
+      : "ボックスの中身をくわしく見る（"+state.box.length+"個）▾";
+  };
+  toggle.disabled = state.box.length === 0;
+  toggle.onclick = function(){ open = !open; apply(); };
+  apply();
+}
 function showEventModal(){
   if(!state || !state.pendingEvent) return;
   document.getElementById("event-kicker").textContent =
     "🎪 "+state.pendingEvent.turn+"ターン目イベント";
+  renderEventBox();
   var box = document.getElementById("event-choices");
   box.innerHTML = state.pendingEvent.choices.map(function(c, i){
     var info = eventInfo(c);
@@ -1958,7 +2077,7 @@ async function spinRoulette(actionText){
   state.phase = "choose";
   render();
   saveGame();
-  maybeStartEvent(); /* 10・20・30…ターン目開始時のイベント */
+  maybeStartEvent(); /* 節目ターン開始時のイベント */
 }
 
 function resolveEffects(){
