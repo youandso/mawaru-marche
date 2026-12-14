@@ -1845,7 +1845,7 @@ function loadRanking(){
   $("rankSub").textContent=cat.id==="all"
     ?"みんなの育てたねりけし トップ20"
     :cat.label+"（"+cat.range+"）のトップ20";
-  var url=SB_URL+"/rest/v1/nerikeshi_scores?select=id,nickname,nerikeshi_name,score,mode,form,size_g,created_at&mode=eq."+rankMode;
+  var url=SB_URL+"/rest/v1/nerikeshi_scores?select=id,nickname,nerikeshi_name,score,mode,form,size_g,created_at&mode=eq."+(rankMode==="normal"?"turn30":rankMode);
   if(cat.min!=null)url+="&size_g=gte."+cat.min;
   if(cat.max!=null)url+="&size_g=lt."+cat.max;
   url+="&order=score.desc&limit=20";
@@ -1898,7 +1898,7 @@ $("rankSubmitBtn").addEventListener("click",function(){
   try{localStorage.setItem(NICK_KEY,nick);}catch(e){}
   var btn=$("rankSubmitBtn");btn.disabled=true;$("rankSubmitMsg").textContent="送信中…";
   var payload={nickname:nick,nerikeshi_name:displayName(),score:lastFinish.score,
-    mode:lastFinish.mode,form:lastFinish.form,size_g:lastFinish.size,
+    mode:(lastFinish.mode==="normal"?"turn30":lastFinish.mode),form:lastFinish.form,size_g:lastFinish.size,
     stretch:lastFinish.stretch,clean:lastFinish.clean};
   var mySizeCat=rankCatOfSize(lastFinish.size);
   var myMode=lastFinish.mode;
