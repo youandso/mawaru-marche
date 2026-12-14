@@ -1,0 +1,2031 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>ねりけし育成 試作版</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  button { min-height: 2.5rem; font-family: inherit; cursor: pointer; }
+  body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+  :root{
+    --bg:#d8ecea; --bg2:#c4e2e4; --card:#ffffff; --ink:#2c3a3a; --sub:#6b7f7d;
+    --accent:#ff7a66; --accent2:#ffb03a; --good:#2e9e6b; --bad:#d9534f;
+    --line:#d7e6e2; --chip:#eef6f3; --mat:#fdf6e3; --matline:#f0e2bd;
+    --shadow:0 4px 14px rgba(44,80,80,.14);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#15211f; --bg2:#1a2a27; --card:#22322e; --ink:#e9f3ef; --sub:#9db8b1;
+      --line:#33463f; --chip:#2a3d37; --mat:#2c3524; --matline:#44512f;
+      --shadow:0 4px 14px rgba(0,0,0,.4);
+    }
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:"M PLUS Rounded 1c",sans-serif; color:var(--ink);
+    background:
+      radial-gradient(circle at 15% 0%, rgba(255,255,255,.35), transparent 40%),
+      repeating-linear-gradient(0deg, transparent, transparent 27px, rgba(90,140,140,.10) 28px),
+      linear-gradient(180deg,var(--bg),var(--bg2));
+    min-height:100dvh;
+  }
+  #app{max-width:540px;margin:0 auto;padding:8px 10px 10px;display:flex;flex-direction:column;gap:7px;min-height:100dvh;}
+  /* header */
+  header{display:flex;align-items:center;gap:6px;}
+  .modes{display:flex;background:var(--card);border:2px solid var(--line);border-radius:999px;padding:3px;flex:1;box-shadow:var(--shadow);}
+  .modes button{flex:1;border:0;background:transparent;border-radius:999px;font-weight:800;font-size:13px;color:var(--sub);padding:6px 2px;min-height:36px;}
+  .modes button.on{background:var(--accent);color:#fff;}
+  #soundBtn{width:42px;height:42px;border-radius:50%;border:2px solid var(--line);background:var(--card);font-size:18px;box-shadow:var(--shadow);flex:none;}
+  /* status */
+  #status{display:flex;align-items:stretch;gap:6px;}
+  .statbox{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:4px 10px;box-shadow:var(--shadow);display:flex;flex-direction:column;justify-content:center;}
+  #turnBox{min-width:86px;text-align:center;}
+  #turnBox .big{font-family:"Zen Maru Gothic";font-weight:900;font-size:19px;line-height:1.1;}
+  #turnBox .small,#scoreBox .small{font-size:10px;color:var(--sub);font-weight:700;}
+  #scoreBox{flex:1;text-align:center;}
+  #scoreVal{font-family:"Zen Maru Gothic";font-weight:900;font-size:26px;line-height:1.05;color:var(--accent);}
+  #bestBox{min-width:86px;text-align:center;}
+  #bestBox .big{font-weight:800;font-size:15px;line-height:1.2;}
+  #bestBox .small{font-size:10px;color:var(--sub);font-weight:700;}
+  #targetBar{display:none;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:5px 10px;font-size:12px;font-weight:700;box-shadow:var(--shadow);}
+  #targetBar.show{display:block;}
+  #targetBar .bar{height:8px;background:var(--chip);border-radius:99px;margin-top:4px;overflow:hidden;}
+  #targetFill{height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));border-radius:99px;transition:width .5s;}
+  /* stage */
+  #stage{
+    position:relative;flex:1;min-height:168px;border-radius:20px;overflow:hidden;
+    background:
+      radial-gradient(circle, var(--matline) 1.6px, transparent 1.7px) 0 0/22px 22px,
+      var(--mat);
+    border:2px solid var(--matline);box-shadow:var(--shadow);
+    display:flex;align-items:center;justify-content:center;
+  }
+  #rainbowRing{
+    position:absolute;width:230px;height:230px;border-radius:50%;opacity:0;transition:opacity .6s;pointer-events:none;
+    background:conic-gradient(#f04e5f,#f58a3c,#f7c948,#43b581,#4fc3e8,#4a7de2,#9b6dd6,#f78fb8,#f04e5f);
+    -webkit-mask:radial-gradient(circle,transparent 62%,#000 63%,#000 72%,transparent 73%);
+            mask:radial-gradient(circle,transparent 62%,#000 63%,#000 72%,transparent 73%);
+    animation:spin 14s linear infinite;
+  }
+  #rainbowRing.on{opacity:.85;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  @media (prefers-reduced-motion: reduce){ #rainbowRing{animation:none;} }
+  #blobWrap{position:relative;transition:width .6s cubic-bezier(.34,1.4,.64,1),height .6s cubic-bezier(.34,1.4,.64,1),margin-top .6s ease;z-index:2;}
+  /* 消しカス時代：まわりに散らばった小さなかけら（育つと消える）。
+     小さいうちは中心を少し下げて、左上の名前プレート・右上のバッジの下に隠れないようにする（renderBlobで位置を調整） */
+  #crumbField{position:absolute;left:50%;top:calc(50% + 18px);width:0;height:0;pointer-events:none;transition:opacity .6s,top .6s ease;z-index:1;}
+  #crumbField i{position:absolute;border-radius:45% 55% 60% 40%;background:#cfc8bd;border:1px solid rgba(120,105,85,.35);display:block;}
+  #crumbField i:nth-child(2n){background:#f3d9e2;}
+  #crumbField i:nth-child(3n){background:#d3e6f5;}
+  #blobSvg{width:100%;height:100%;display:block;overflow:visible;}
+  #blobWrap.squash{animation:squash .55s ease;}
+  #blobWrap.stretchy{animation:stretchy .6s ease;}
+  #blobWrap.pop{animation:pop .5s ease;}
+  @keyframes squash{0%{transform:scale(1,1)}30%{transform:scale(1.18,.78)}60%{transform:scale(.92,1.1)}100%{transform:scale(1,1)}}
+  @keyframes stretchy{0%{transform:scale(1,1)}35%{transform:scale(1.45,.72)}70%{transform:scale(.9,1.12)}100%{transform:scale(1,1)}}
+  @keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.14)}100%{transform:scale(1)}}
+  #namePlate{
+    position:absolute;left:8px;top:8px;z-index:4;max-width:54%;white-space:nowrap;overflow:hidden;
+    background:var(--card);border:2px solid var(--line);
+    border-radius:12px;padding:3px 8px;font-weight:800;font-size:12px;box-shadow:var(--shadow);line-height:1.22;
+  }
+  #namePlate .g{color:var(--accent);font-family:"Zen Maru Gothic";font-size:15px;}
+  #sizeCmp{font-size:11.5px;}
+  #sizeNext{font-size:9.5px;color:var(--sub);font-weight:700;}
+  .guideRing{
+    position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;
+    border:1.5px dashed rgba(140,110,60,.38);pointer-events:none;
+  }
+  /* ラベルは輪の斜め下〜横に置く（真上だと名前プレート／バッジに被って上端で切れるため） */
+  .guideRing span{
+    position:absolute;transform:translate(-50%,-50%);white-space:nowrap;
+    font-size:9px;font-weight:800;color:rgba(120,95,50,.75);background:var(--mat);padding:0 4px;border-radius:99px;
+  }
+  @media (prefers-color-scheme: dark){
+    .guideRing{border-color:rgba(220,190,120,.32);}
+    .guideRing span{color:rgba(230,205,150,.8);}
+  }
+  #ruler{
+    position:absolute;left:0;right:0;bottom:0;height:17px;pointer-events:none;
+    background:
+      repeating-linear-gradient(90deg, rgba(120,95,50,.45) 0 1.5px, transparent 1.5px 12px) 0 100%/100% 6px no-repeat,
+      repeating-linear-gradient(90deg, rgba(120,95,50,.6) 0 1.5px, transparent 1.5px 60px) 0 100%/100% 11px no-repeat,
+      linear-gradient(180deg,transparent,rgba(255,255,255,.28));
+    border-top:1px solid rgba(140,110,60,.25);
+  }
+  #ruler span{position:absolute;bottom:1px;font-size:8.5px;font-weight:800;color:rgba(120,95,50,.8);transform:translateX(2px);}
+  @media (prefers-color-scheme: dark){ #ruler span{color:rgba(230,205,150,.85);} }
+  #bonusBadge{
+    position:absolute;right:8px;top:8px;z-index:4;max-width:44%;text-align:center;
+    background:linear-gradient(90deg,#f04e5f,#f7c948,#43b581,#4a7de2,#9b6dd6);
+    color:#fff;border-radius:999px;padding:4px 9px;font-weight:800;font-size:11.5px;box-shadow:var(--shadow);
+    display:none;text-shadow:0 1px 2px rgba(0,0,0,.35);
+  }
+  #bonusBadge.show{display:block;}
+  #bonusBadge.pure{background:var(--accent2);color:#5a3a00;text-shadow:none;}
+  #bonusBadge.none{background:var(--chip);color:var(--sub);text-shadow:none;border:1.5px solid var(--line);}
+  #buffBadge{
+    position:absolute;right:10px;bottom:24px;background:var(--accent);color:#fff;border-radius:999px;
+    padding:5px 11px;font-weight:800;font-size:12px;display:none;box-shadow:var(--shadow);
+  }
+  #buffBadge.show{display:block;}
+  .floatTxt{
+    position:absolute;font-family:"Zen Maru Gothic";font-weight:900;font-size:19px;pointer-events:none;
+    animation:floatUp 1.15s ease-out forwards;text-shadow:0 2px 0 rgba(255,255,255,.8);z-index:5;white-space:nowrap;
+  }
+  @keyframes floatUp{0%{opacity:0;transform:translate(-50%,6px) scale(.8)}18%{opacity:1;transform:translate(-50%,0) scale(1.08)}100%{opacity:0;transform:translate(-50%,-52px) scale(1)}}
+  /* stats */
+  #stats{display:grid;grid-template-columns:1fr 1fr;gap:5px 12px;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:7px 12px;box-shadow:var(--shadow);}
+  .barRow{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:800;}
+  .barRow .lbl{flex:none;white-space:nowrap;}
+  .barRow .track{flex:1;height:9px;background:var(--chip);border-radius:99px;overflow:hidden;}
+  .barRow .fill{height:100%;border-radius:99px;transition:width .5s;}
+  .barRow .val{flex:none;text-align:right;color:var(--sub);font-size:11px;white-space:nowrap;}
+  #compRow{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:11px;font-weight:700;color:var(--sub);}
+  .compChip{display:inline-flex;align-items:center;gap:4px;background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:2px 8px 2px 4px;color:var(--ink);}
+  .compChip i{width:13px;height:13px;border-radius:50%;display:inline-block;border:1.5px solid rgba(0,0,0,.15);}
+  /* log */
+  #log{
+    min-height:38px;background:var(--card);border:2px dashed var(--line);border-radius:12px;
+    padding:6px 11px;font-size:13px;font-weight:700;display:flex;align-items:center;box-shadow:var(--shadow);
+  }
+  /* candidates */
+  #candHead{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:13px;padding:0 2px;}
+  #candHead .hint{color:var(--sub);font-size:11px;font-weight:700;}
+  #cands{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;}
+  .cand{
+    background:var(--card);border:2.5px solid var(--line);border-radius:16px;padding:9px 7px 8px;
+    text-align:center;box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;gap:3px;
+    transition:transform .12s,border-color .12s;color:var(--ink);min-height:112px;
+  }
+  .cand:active{transform:scale(.96);border-color:var(--accent);}
+  .cand .icon{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:23px;background:var(--chip);flex:none;}
+  .cand .icon.colorDot{border:2.5px solid rgba(0,0,0,.12);font-size:19px;}
+  .cand .title{font-family:"Zen Maru Gothic";font-weight:900;font-size:13.5px;line-height:1.25;}
+  .cand .desc{font-size:10.5px;color:var(--sub);font-weight:700;line-height:1.45;flex:1;}
+  .cand .delta{font-size:11px;font-weight:800;border-radius:999px;padding:2px 9px;background:var(--chip);color:var(--sub);}
+  .cand .delta.up{background:#e2f4ea;color:var(--good);}
+  .cand .delta.down{background:#fbe7e5;color:var(--bad);}
+  .cand .delta.build{background:var(--chip);color:var(--ink);font-size:10px;}
+  @media (prefers-color-scheme: dark){
+    .cand .delta.up{background:#1d3a2c;} .cand .delta.down{background:#3d2624;}
+  }
+  .cand.event{border-color:var(--accent2);background:linear-gradient(180deg,var(--card),var(--chip));}
+  .cand.risk{border-color:var(--bad);border-style:dashed;background:linear-gradient(180deg,var(--card),#fbe7e5);}
+  .cand.bad{border-color:#b8a88f;background:linear-gradient(180deg,var(--card),var(--chip));}
+  .cand.bad .icon{filter:saturate(.55);}
+  @media (prefers-color-scheme: dark){ .cand.risk{background:linear-gradient(180deg,var(--card),#3d2624);} }
+  .cand .story{font-size:10.5px;line-height:1.45;color:var(--ink);font-weight:700;flex:1;}
+  /* tools */
+  #tools{display:flex;gap:7px;}
+  #tools button{
+    flex:1;white-space:nowrap;border:2px solid var(--line);background:var(--card);border-radius:12px;font-weight:800;
+    font-size:12.5px;color:var(--ink);box-shadow:var(--shadow);padding:8px 2px;
+  }
+  #tools button:disabled{opacity:.4;cursor:default;}
+  #tools button:active:not(:disabled){transform:scale(.97);}
+  #tools .cnt{color:var(--accent);}
+  /* overlays */
+  .overlay{
+    position:fixed;inset:0;background:rgba(30,45,45,.55);display:none;align-items:center;justify-content:center;
+    padding:16px;z-index:50;overflow-y:auto;
+  }
+  .overlay.show{display:flex;}
+  .sheet{
+    background:var(--card);border-radius:24px;max-width:460px;width:100%;padding:22px 20px;
+    box-shadow:0 18px 50px rgba(0,0,0,.3);text-align:center;margin:auto;
+  }
+  .sheet h1{font-family:"Zen Maru Gothic";font-weight:900;font-size:30px;margin:2px 0 4px;}
+  .sheet h2{font-family:"Zen Maru Gothic";font-weight:900;font-size:24px;margin:2px 0 6px;}
+  .sheet .sub{color:var(--sub);font-weight:700;font-size:13px;line-height:1.6;}
+  .modeCards{display:flex;flex-direction:column;gap:7px;margin:12px 0;}
+  .modeCard{
+    display:flex;gap:10px;align-items:center;text-align:left;border:2.5px solid var(--line);background:var(--card);
+    border-radius:14px;padding:10px 13px;color:var(--ink);width:100%;
+  }
+  .modeCard.on{border-color:var(--accent);background:var(--chip);}
+  .modeCard .mi{font-size:26px;flex:none;}
+  .modeCard .mt{font-family:"Zen Maru Gothic";font-weight:900;font-size:15px;}
+  .modeCard .md{font-size:11.5px;color:var(--sub);font-weight:700;line-height:1.45;}
+  .bigBtn{
+    width:100%;border:0;border-radius:999px;padding:14px;font-family:"Zen Maru Gothic";font-weight:900;
+    font-size:18px;background:linear-gradient(90deg,var(--accent),var(--accent2));color:#fff;
+    box-shadow:0 6px 18px rgba(255,122,102,.45);margin-top:6px;
+  }
+  .bigBtn:active{transform:scale(.98);}
+  .ghostBtn{
+    width:100%;border:2px solid var(--line);border-radius:999px;padding:11px;font-weight:800;font-size:14px;
+    background:var(--card);color:var(--ink);margin-top:8px;
+  }
+  #endRank{font-size:34px;}
+  #endScore{font-family:"Zen Maru Gothic";font-weight:900;font-size:44px;color:var(--accent);line-height:1.1;}
+  .breakGrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:14px 0;text-align:left;}
+  .breakGrid div{background:var(--chip);border-radius:12px;padding:8px 12px;font-size:12px;font-weight:700;color:var(--sub);}
+  .breakGrid b{display:block;font-size:16px;color:var(--ink);font-family:"Zen Maru Gothic";}
+  #toast{
+    position:fixed;left:50%;top:16%;transform:translate(-50%,-10px);background:var(--ink);color:var(--card);
+    font-family:"Zen Maru Gothic";font-weight:900;font-size:17px;border-radius:999px;padding:11px 22px;
+    opacity:0;pointer-events:none;transition:all .3s;z-index:60;box-shadow:0 10px 30px rgba(0,0,0,.3);white-space:nowrap;
+  }
+  #toast.show{opacity:1;transform:translate(-50%,0);}
+  /* form bar + dex */
+  #formBar{display:flex;align-items:center;gap:8px;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:5px 6px 5px 12px;box-shadow:var(--shadow);font-weight:800;font-size:13px;}
+  #formBar .fname{font-family:"Zen Maru Gothic";font-weight:900;font-size:15.5px;white-space:nowrap;}
+  #formBar .fbonus{color:var(--accent);font-size:11px;white-space:nowrap;}
+  #dexBtn{margin-left:auto;border:2px solid var(--line);background:var(--chip);border-radius:999px;padding:5px 12px;font-weight:800;font-size:12px;color:var(--ink);min-height:34px;white-space:nowrap;}
+  #dexBtn:active{transform:scale(.96);}
+  .dexGrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin:14px 0;}
+  .dexCell{background:var(--chip);border:2px solid var(--line);border-radius:14px;padding:9px 5px 7px;}
+  .dexCell .de{font-size:30px;line-height:1.15;}
+  .dexCell .dn{font-family:"Zen Maru Gothic";font-weight:900;font-size:13px;}
+  .dexCell .dh{font-size:9.5px;color:var(--sub);font-weight:700;line-height:1.45;}
+  .dexCell.locked{opacity:.45;}
+  .dexCell.locked .de{filter:grayscale(1);}
+  .dexCell.current{border-color:var(--accent);background:var(--card);}
+  #endForm{font-family:"Zen Maru Gothic";font-weight:900;font-size:21px;margin-top:2px;}
+  #endForms{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;align-items:center;margin-top:9px;font-size:12px;font-weight:800;color:var(--sub);}
+  .formChip{display:inline-flex;align-items:center;gap:3px;background:var(--chip);border:1.5px solid var(--line);border-radius:999px;padding:2px 9px;color:var(--ink);}
+  .cand .delta{line-height:1.35;text-align:center;}
+  #musicBtn,#menuBtn{width:42px;height:42px;border-radius:50%;border:2px solid var(--line);background:var(--card);font-size:17px;box-shadow:var(--shadow);flex:none;opacity:.55}
+  #musicBtn.on{opacity:1;border-color:var(--accent2)}
+  .nameRow{display:flex;gap:7px;margin:12px 0 2px}
+  .nameRow input{flex:1;min-width:0;border:2.5px solid var(--line);border-radius:999px;padding:11px 16px;font:inherit;font-weight:800;font-size:16px;background:var(--chip);color:var(--ink);text-align:center}
+  .nameRow button{border:2.5px solid var(--line);border-radius:999px;padding:0 16px;background:var(--card);font-weight:800;color:var(--ink)}
+  #subTools{display:flex;gap:7px}
+  #subTools button{flex:1;white-space:nowrap;border:2px solid var(--line);background:var(--card);border-radius:12px;font-weight:800;font-size:12.5px;color:var(--ink);box-shadow:var(--shadow);padding:8px 2px}
+  .rankTabs{display:flex;gap:6px;margin:12px 0}
+  .rankTabs button{flex:1;border:2px solid var(--line);background:var(--chip);border-radius:999px;font-weight:800;color:var(--sub);padding:8px 2px;font-size:12.5px}
+  .rankTabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .rankList{text-align:left;display:flex;flex-direction:column;gap:5px;max-height:46dvh;overflow-y:auto}
+  .rankRow{display:flex;align-items:center;gap:8px;background:var(--chip);border-radius:12px;padding:7px 11px;font-size:13px;font-weight:700}
+  .rankRow .no{font-family:"Zen Maru Gothic";font-weight:900;width:30px;flex:none}
+  .rankRow .who{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .rankRow .who small{display:block;color:var(--sub);font-size:10.5px}
+  .rankRow .pt{font-family:"Zen Maru Gothic";font-weight:900;color:var(--accent);white-space:nowrap}
+  .rankCats{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+  .rankCats:empty{display:none}
+  .rankCats button{flex:1 1 30%;border:2px solid var(--line);background:var(--card);border-radius:999px;font-weight:800;color:var(--sub);padding:7px 2px;font-size:12.5px;white-space:nowrap}
+  .rankCats button.on{background:var(--accent2);color:#5a3a00;border-color:var(--accent2)}
+  .rankChips{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+  .rankChips .sizeChip{margin-left:0}
+  .sizeChip.on{border-color:var(--accent);color:var(--accent);background:var(--card)}
+  .sizeChip{display:inline-block;background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:0 7px;font-size:10px;font-weight:800;color:var(--ink);margin-left:4px;vertical-align:1px}
+  .rankRow.mine{border:2.5px solid var(--accent);background:var(--card);box-shadow:var(--shadow)}
+  .rankRow .mineTag{background:var(--accent);color:#fff;border-radius:999px;padding:1px 8px;font-size:10px;font-weight:900;margin-left:5px;vertical-align:1px}
+  .achGrid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:12px 0;text-align:left}
+  .achCell{background:var(--chip);border:2px solid var(--line);border-radius:14px;padding:9px 11px}
+  .achCell.locked{opacity:.45}
+  .achCell .at{font-weight:900;font-size:13px}
+  .achCell .ad{font-size:10.5px;color:var(--sub);font-weight:700;line-height:1.45}
+  .tutDots{font-size:18px;letter-spacing:6px;color:var(--accent)}
+  #tutBody{font-size:15px;font-weight:700;line-height:1.8;min-height:150px;display:flex;flex-direction:column;justify-content:center}
+  #tutBody .big{font-size:52px;line-height:1.2}
+  @media (max-width:380px){
+    .cand .title{font-size:12.5px;} #scoreVal{font-size:22px;}
+    #turnBox,#bestBox{min-width:72px;}
+    #namePlate{font-size:11px;padding:3px 7px;max-width:52%;}
+    #namePlate .g{font-size:14px;} #sizeCmp{font-size:10.5px;}
+    #bonusBadge{font-size:10.5px;padding:4px 7px;max-width:42%;}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="modes" role="tablist" aria-label="モード">
+      <button data-mode="normal" class="on">30ターン</button>
+      <button data-mode="threshold">5ターン閾値</button>
+      <button data-mode="daily">デイリー</button>
+    </div>
+    <button id="musicBtn" aria-label="BGMのオンオフ">🎵</button><button id="soundBtn" aria-label="音のオンオフ">🔊</button>
+  </header>
+
+  <div id="status">
+    <div class="statbox" id="turnBox"><span class="small" id="turnLabel">ターン</span><span class="big" id="turnVal">1 / 30</span></div>
+    <div class="statbox" id="scoreBox"><span class="small">スコア（大きさ×きれいさ×のび）</span><span id="scoreVal">0</span></div>
+    <div class="statbox" id="bestBox"><span class="small">ベスト</span><span class="big" id="bestVal">—</span></div>
+  </div>
+  <div id="targetBar"><span id="targetTxt"></span><div class="bar"><div id="targetFill" style="width:0%"></div></div></div>
+
+  <div id="stage">
+    <div class="guideRing" style="width:182px;height:182px"><span style="left:14%;top:84%">🍈 メロン</span></div>
+    <div class="guideRing" style="width:148px;height:148px"><span style="left:80%;top:88%">🍎 りんご</span></div>
+    <div class="guideRing" style="width:123px;height:123px"><span style="left:100%;top:38%">🍊 みかん</span></div>
+    <div id="rainbowRing"></div>
+    <div id="crumbField" aria-hidden="true">
+      <i style="left:-44px;top:-20px;width:9px;height:7px"></i><i style="left:32px;top:-26px;width:7px;height:6px"></i>
+      <i style="left:-58px;top:6px;width:6px;height:5px"></i><i style="left:46px;top:12px;width:10px;height:7px"></i>
+      <i style="left:-28px;top:26px;width:7px;height:5px"></i><i style="left:18px;top:30px;width:6px;height:5px"></i>
+      <i style="left:-64px;top:-6px;width:5px;height:4px"></i><i style="left:60px;top:-8px;width:5px;height:4px"></i>
+      <i style="left:0px;top:-34px;width:6px;height:5px"></i><i style="left:-10px;top:34px;width:8px;height:6px"></i>
+    </div>
+    <div id="blobWrap"><svg id="blobSvg" viewBox="0 0 200 200" aria-label="ねりけし"></svg></div>
+    <div id="namePlate"><span id="petName"></span><br><span id="colorName">しろ</span>のねりけし<br><span class="g" id="sizeVal">1g</span> <span id="sizeCmp">🧹 消しカスくらい</span><br><span id="sizeNext"></span></div>
+    <div id="ruler" aria-hidden="true"><span style="left:2px">0</span><span style="left:60px">5</span><span style="left:120px">10</span><span style="left:180px">15cm</span></div>
+    <div id="bonusBadge"></div>
+    <div id="buffBadge">🔥 次の効果 ×2</div>
+  </div>
+
+  <div id="formBar"><span class="fname" id="formName">🍡 ねりけし</span><span class="fbonus" id="formBonus"></span><button id="dexBtn">📖 図鑑 <span id="dexCnt">0/12</span></button></div>
+
+  <div id="stats">
+    <div class="barRow"><span class="lbl">✨きれい</span><div class="track"><div class="fill" id="barClean" style="background:#ffb03a"></div></div><span class="val" id="valClean"></span></div>
+    <div class="barRow"><span class="lbl">🍡のび</span><div class="track"><div class="fill" id="barStretch" style="background:#43b581"></div></div><span class="val" id="valStretch"></span></div>
+    <div class="barRow"><span class="lbl">🧱かたさ</span><div class="track"><div class="fill" id="barHard" style="background:#4a7de2"></div></div><span class="val" id="valHard"></span></div>
+    <div class="barRow"><span class="lbl">🌫️濁り</span><div class="track"><div class="fill" id="barTurb" style="background:#9a8f85"></div></div><span class="val" id="valTurb"></span></div>
+  </div>
+  <div id="compRow"></div>
+  <div id="log">ねりけしを大きく・きれいに・のびーるように育てよう！</div>
+
+  <div id="candHead"><span id="candTitle">どうする？ 3つから1つ選んでね</span><span class="hint" id="candHint"></span></div>
+  <div id="cands"></div>
+
+  <div id="tools">
+    <button id="rerollBtn">🔄 候補更新 <span class="cnt" id="rerollCnt"></span></button>
+    <button id="cutBtn">✂️ 濁りカット <span class="cnt" id="cutCnt"></span></button>
+  </div>
+  <div id="subTools">
+    <button id="rankBtn">🏆 ランキング</button>
+    <button id="achBtn">🏅 実績・記録</button>
+    <button id="tutBtn">❓ あそびかた</button>
+  </div>
+</div>
+
+<div class="overlay show" id="startOverlay">
+  <div class="sheet">
+    <div style="font-size:44px;line-height:1">🍡</div>
+    <h1>ねりけし育成</h1>
+    <div style="font-size:19px;letter-spacing:2px;line-height:1.4">🐭🐮🐯🐰🐉🐍🐴🐑🐵🐔🐶🐗</div>
+    <div class="sub">消しカス1gから、大きく・きれいに・のびーるように育てよう。</div>
+    <div class="nameRow"><input id="nameInput" maxlength="12" placeholder="ねりけしの名前（12文字まで）" aria-label="ねりけしの名前"><button id="randomNameBtn" type="button">🎲 おまかせ</button></div>
+    <div class="modeCards" id="modeCards">
+      <button class="modeCard on" data-mode="normal"><span class="mi">🎯</span><span><span class="mt">30ターン勝負</span><br><span class="md">30ターンでどこまで大きく育てられるか</span></span></button>
+      <button class="modeCard" data-mode="threshold"><span class="mi">📈</span><span><span class="mt">5ターン閾値</span><br><span class="md">5ターンごとに目標スコア判定。届かないと終了！どこまで生き残れる？</span></span></button>
+      <button class="modeCard" data-mode="daily"><span class="mi">📅</span><span><span class="mt">デイリーチャレンジ</span><br><span class="md" id="dailyDesc">今日はみんな同じ候補・同じイベントで30ターン</span></span></button>
+    </div>
+    <button class="bigBtn" id="startBtn">育てはじめる！</button>
+    <button class="ghostBtn" id="startTutBtn">❓ あそびかた</button>
+  </div>
+</div>
+
+<div class="overlay" id="endOverlay">
+  <div class="sheet">
+    <div class="sub" id="endMode"></div>
+    <h2 id="endRank">もちもちねりけし</h2>
+    <div id="endForm"></div>
+    <div id="endScore">0</div>
+    <div class="sub" id="endMsg"></div>
+    <div class="breakGrid" id="breakGrid"></div>
+    <div id="endComp" style="display:flex;flex-wrap:wrap;gap:4px;justify-content:center"></div>
+    <div id="endForms"></div>
+    <div class="nameRow"><input id="nickInput" maxlength="12" placeholder="ランキング用の名前" aria-label="ランキング用の名前"><button id="rankSubmitBtn" type="button">🏆 登録</button></div>
+    <div class="sub" id="rankSubmitMsg"></div>
+    <button class="bigBtn" id="shareImgBtn">📸 結果画像をシェア</button>
+    <button class="bigBtn" id="againBtn">もう一度育てる</button>
+    <button class="ghostBtn" id="copyBtn">📋 結果をコピー</button>
+    <button class="ghostBtn" id="toStartBtn">モードを変える</button>
+  </div>
+</div>
+
+<div class="overlay" id="confirmOverlay">
+  <div class="sheet">
+    <h2>リスタートする？</h2>
+    <div class="sub" id="confirmMsg">いま育てているねりけしは最初からになります。</div>
+    <button class="bigBtn" id="confirmOkBtn">リスタートする</button>
+    <button class="ghostBtn" id="confirmCancelBtn">やめる（つづける）</button>
+  </div>
+</div>
+
+<div class="overlay" id="dexOverlay">
+  <div class="sheet">
+    <h2>📖 干支ねりけし図鑑</h2>
+    <div class="sub" id="dexSub"></div>
+    <div class="dexGrid" id="dexGrid"></div>
+    <button class="bigBtn" id="dexCloseBtn">とじる</button>
+  </div>
+</div>
+
+<div class="overlay" id="rankOverlay"><div class="sheet">
+  <h2>🏆 オンラインランキング</h2><div class="sub" id="rankSub">みんなの育てたねりけし トップ20</div>
+  <div class="rankTabs" id="rankTabs">
+    <button data-rmode="normal" class="on">30ターン</button>
+    <button data-rmode="threshold">5ターン閾値</button>
+    <button data-rmode="daily">デイリー</button>
+  </div>
+  <div class="rankCats" id="rankCats" aria-label="大きさ級"></div>
+  <div class="rankList" id="rankList"><div class="sub">読み込み中…</div></div>
+  <button class="bigBtn" id="rankCloseBtn">とじる</button>
+</div></div>
+
+<div class="overlay" id="achOverlay"><div class="sheet">
+  <h2>🏅 実績・記録</h2><div class="sub" id="achSub"></div>
+  <div class="achGrid" id="achGrid"></div>
+  <button class="bigBtn" id="achCloseBtn">とじる</button>
+</div></div>
+
+<div class="overlay" id="tutOverlay"><div class="sheet">
+  <h2>❓ あそびかた</h2>
+  <div id="tutBody"></div>
+  <div class="tutDots" id="tutDots"></div>
+  <button class="bigBtn" id="tutNextBtn">つぎへ</button>
+  <button class="ghostBtn" id="tutSkipBtn">スキップ</button>
+</div></div>
+
+<div id="toast"></div>
+
+<script>
+"use strict";
+/* ============ 基本データ ============ */
+var COLORS=[
+ {id:"red",   name:"あか",     hex:"#f04e5f", hue:350},
+ {id:"orange",name:"オレンジ", hex:"#f58a3c", hue:28},
+ {id:"yellow",name:"きいろ",   hex:"#f7c948", hue:45},
+ {id:"green", name:"みどり",   hex:"#43b581", hue:152},
+ {id:"sky",   name:"みずいろ", hex:"#4fc3e8", hue:197},
+ {id:"blue",  name:"あお",     hex:"#4a7de2", hue:221},
+ {id:"purple",name:"むらさき", hex:"#9b6dd6", hue:265},
+ {id:"pink",  name:"ピンク",   hex:"#f78fb8", hue:335},
+ {id:"white", name:"しろ",     hex:"#f6f1e7", hue:null},
+ {id:"black", name:"くろ",     hex:"#3c3f4a", hue:null}
+];
+var COLOR_BY_ID={}; COLORS.forEach(function(c){COLOR_BY_ID[c.id]=c;});
+var NAMED=[
+ ["さくら色","#f7c8d8"],["もも色","#f6a8a0"],["レモン色","#f9e27a"],["ミント色","#a8e6c9"],
+ ["そら色","#a5d8f5"],["ラベンダー色","#c9b8ec"],["ぶどう色","#8e6cc8"],["ちゃいろ","#a9744f"],
+ ["はいいろ","#9aa0a6"],["クリーム色","#f9ecc8"],["わかくさ色","#b5d99a"],["うみ色","#3f8fae"]
+];
+var RANKS=[[17000,"👑 伝説のねりけし"],[14000,"🏆 ねりけしマスター"],[11500,"🛠️ ねりけし職人"],
+ [9000,"🍡 もちもちねりけし"],[6500,"🫧 ぷにぷにねりけし"],[4000,"🐣 ちびねり"],[0,"🥚 ねりけしのたまご"]];
+/* 干支12形態：条件で決まり、形態ごとに小さなスコア倍率が付く */
+var FORMS=[
+ {id:"nezumi",   name:"ねずみ",  emoji:"🐭",mult:1.03,bonus:"すばやい",   hint:"くろ50%以上＋120g以上／濁り90以上"},
+ {id:"ushi",     name:"うし",    emoji:"🐮",mult:1.05,bonus:"どっしり",   hint:"280g以上＋きれいさ85・のび70以下"},
+ {id:"tora",     name:"とら",    emoji:"🐯",mult:1.04,bonus:"しまもよう", hint:"オレンジ35%以上・黄系70%以上＋180g・きれいさ85"},
+ {id:"usagi",    name:"うさぎ",  emoji:"🐰",mult:1.04,bonus:"ぴょんぴょん",hint:"ピンク55%以上＋のび90・きれいさ90／しろ70%＋のび95・きれいさ95"},
+ {id:"tatsu",    name:"たつ",    emoji:"🐉",mult:1.08,bonus:"りゅうの力", hint:"虹色＋270g以上＋きれいさ96・のび96・濁り20以下（激レア）"},
+ {id:"hebi",     name:"へび",    emoji:"🐍",mult:1.05,bonus:"くねくね",   hint:"のび99以上＋225g以上＋かたさ35以下"},
+ {id:"uma",      name:"うま",    emoji:"🐴",mult:1.05,bonus:"疾走",       hint:"のび97以上＋260g以上＋かたさ65以上"},
+ {id:"hitsuji",  name:"ひつじ",  emoji:"🐑",mult:1.03,bonus:"もふもふ",   hint:"しろ75%以上＋きれいさ96・160g以上・のび75以下"},
+ {id:"saru",     name:"さる",    emoji:"🐵",mult:1.04,bonus:"いたずら",   hint:"10%以上の色が6色＋245g以上＋きれいさ90"},
+ {id:"tori",     name:"とり",    emoji:"🐔",mult:1.04,bonus:"とさか",     hint:"あか60%以上＋180g・きれいさ85"},
+ {id:"inu",      name:"いぬ",    emoji:"🐶",mult:1.03,bonus:"なかよし",   hint:"みどり・あお系65%以上＋180g・きれいさ85"},
+ {id:"inoshishi",name:"いのしし",emoji:"🐗",mult:1.06,bonus:"突進",       hint:"285g以上＋かたさ80以上"}
+];
+var FORM_BY_ID={normal:{id:"normal",name:"ねりけし",emoji:"🍡",mult:1,bonus:"ふつうの姿"}};
+FORMS.forEach(function(f){FORM_BY_ID[f.id]=f;});
+function formLabel(fd){return fd.emoji+" "+(fd.id==="normal"?"ねりけし":fd.name+"ねりけし");}
+/* あめ玉サイズから育てる分、序盤の目標は少し低めに */
+/* 5ターン閾値：序盤は届きやすく、終盤ほど厳しいカーブ（シミュレーションのスコア分布から設定） */
+var THRESHOLDS=[750,2000,3800,6200,9200,12800];
+function thresholdFor(turn){ var i=turn/5-1; return i<THRESHOLDS.length?THRESHOLDS[i]:12800+(i-5)*3400; }
+/* 大きさの段階：身近な物との比較（g基準） */
+var SIZE_STAGES=[
+ {g:0,  emoji:"🧹",label:"消しカスくらい"},
+ {g:5,  emoji:"🍬",label:"あめ玉くらい"},
+ {g:10, emoji:"🪙",label:"500円玉くらい"},
+ {g:25, emoji:"✏️",label:"消しゴムくらい"},
+ {g:45, emoji:"🥚",label:"たまごくらい"},
+ {g:75, emoji:"🍊",label:"みかんくらい"},
+ {g:130,emoji:"🍎",label:"りんごくらい"},
+ {g:185,emoji:"🥎",label:"テニスボールくらい"},
+ {g:240,emoji:"🍈",label:"メロンくらい"},
+ {g:330,emoji:"🍉",label:"すいかくらい"}
+];
+function sizeStageIdx(size){var idx=0;SIZE_STAGES.forEach(function(st,i){if(size>=st.g)idx=i;});return idx;}
+function sizeStage(size){return SIZE_STAGES[sizeStageIdx(size)];}
+
+/* ============ RNG ============ */
+function hashStr(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+function mulberry32(seed){var a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function todayJST(){
+  var parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Tokyo",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+  return parts; // YYYY-MM-DD
+}
+
+/* ============ 状態 ============ */
+var mode="normal", rng=Math.random, S=null, turn=1, playing=false;
+var rerolls=2, cuts=1, best={normal:0,threshold:0,daily:0}, soundOn=true, lastResultText="";
+var prevForm=null, dexSet={}, runForms=[];
+var DEX_KEY="nerikeshi-dex-v1", NAME_KEY="nerikeshi-name-v1", ACH_KEY="nerikeshi-ach-v1",
+    TUT_KEY="nerikeshi-tut-v1", BGM_KEY="nerikeshi-bgm-v1", NICK_KEY="nerikeshi-nick-v1";
+try{JSON.parse(localStorage.getItem(DEX_KEY)||"[]").forEach(function(id){if(FORM_BY_ID[id])dexSet[id]=true;});}catch(e){}
+var petName="";try{petName=localStorage.getItem(NAME_KEY)||"";}catch(e){}
+var achSet={};try{achSet=JSON.parse(localStorage.getItem(ACH_KEY)||"{}");}catch(e){}
+var runRiskWins=0, rankSubmitted=false, lastFinish=null;
+var NAME_POOL=["もちまる","ぷにすけ","ねりこ","まるもち","ぽよん","こねまる","しろたま","もちこ","ぷにこ","ねりまる","まるこ","ぽにょ","こねこ","もちすけ","ゆきまる","あめちゃん","ぷるん","ねりたろう","まるすけ","こむぎ"];
+function saveDex(){try{localStorage.setItem(DEX_KEY,JSON.stringify(Object.keys(dexSet)));}catch(e){}}
+function setPetName(n){petName=(n||"").trim().slice(0,12);try{localStorage.setItem(NAME_KEY,petName);}catch(e){}}
+function displayName(){return petName||"なまえのないねりけし";}
+var maxStageIdx=0; /* 大きさ段階が上がったらトースト（下がって上がり直しても再通知しない） */
+function checkSizeStage(delayMs){
+  var idx=sizeStageIdx(S.size);
+  if(idx<=maxStageIdx)return null;
+  maxStageIdx=idx;
+  var st=SIZE_STAGES[idx];
+  var txt=st.emoji+" "+st.label+"の大きさになった！";
+  if(delayMs)setTimeout(function(){toast(txt);sndEvent();},delayMs);
+  else{toast(txt);sndEvent();}
+  var wrap=$("blobWrap");wrap.classList.remove("pop");void wrap.offsetWidth;wrap.classList.add("pop");
+  return st;
+}
+function recordForm(id){if(id==="normal")return;var isNew=!dexSet[id];dexSet[id]=true;if(isNew)saveDex();if(runForms.indexOf(id)<0)runForms.push(id);}
+var ACHIEVEMENTS=[
+ {id:"melon",icon:"🍈",title:"メロン級到達",desc:"大きさ240g以上に育てる"},
+ {id:"suika",icon:"🍉",title:"すいか級到達",desc:"大きさ330g以上に育てる"},
+ {id:"tatsu",icon:"🐉",title:"たつ変身",desc:"激レアのたつねりけしに出会う"},
+ {id:"zodiac",icon:"🐯",title:"はじめての変身",desc:"干支ねりけしに変身する"},
+ {id:"dex6",icon:"📖",title:"図鑑コレクター",desc:"干支を6種類集める"},
+ {id:"dex12",icon:"👑",title:"図鑑コンプリート",desc:"干支12種類すべて集める"},
+ {id:"rainbow",icon:"🌈",title:"虹色ねりけし",desc:"虹色ボーナスを発動する"},
+ {id:"pure",icon:"✨",title:"単色の美学",desc:"単色ボーナスを発動する"},
+ {id:"riskwin",icon:"🎲",title:"大勝負に勝った",desc:"ハイリスク候補に成功する"},
+ {id:"risk3",icon:"🔥",title:"攻めの育成家",desc:"1ゲームでハイリスクに3回成功"},
+ {id:"safe",icon:"🛡️",title:"没収ゼロ完走",desc:"ゲームオーバーせず30ターン完走"},
+ {id:"score10k",icon:"🏆",title:"1万点突破",desc:"スコア10,000点以上で終了"}
+];
+var achToastQueue=[],achToastBusy=false;
+function unlockAch(id){
+  if(achSet[id])return;achSet[id]=Date.now();
+  try{localStorage.setItem(ACH_KEY,JSON.stringify(achSet));}catch(e){}
+  var a=ACHIEVEMENTS.filter(function(x){return x.id===id;})[0];
+  if(a){achToastQueue.push("🏅 実績解除「"+a.title+"」");pumpAchToast();}
+}
+function pumpAchToast(){
+  if(achToastBusy||!achToastQueue.length)return;achToastBusy=true;
+  setTimeout(function(){toast(achToastQueue.shift());sndEvent();
+    setTimeout(function(){achToastBusy=false;pumpAchToast();},2100);},900);
+}
+function checkAchievements(){
+  if(!S)return;
+  if(S.size>=240)unlockAch("melon");
+  if(S.size>=330)unlockAch("suika");
+  var f=formOf(S);
+  if(f!=="normal")unlockAch("zodiac");
+  if(f==="tatsu")unlockAch("tatsu");
+  var dn=Object.keys(dexSet).length;
+  if(dn>=6)unlockAch("dex6");
+  if(dn>=12)unlockAch("dex12");
+  var b=colorBonus(S);
+  if(b.rainbow>=5&&b.factor>0.5)unlockAch("rainbow");
+  if(b.info.maxShare>=0.70&&b.factor>0.5)unlockAch("pure");
+  if(runRiskWins>=1)unlockAch("riskwin");
+  if(runRiskWins>=3)unlockAch("risk3");
+}
+function checkFormChange(announce){
+  var f=formOf(S);recordForm(f);
+  if(prevForm&&f!==prevForm&&f!=="normal"){
+    prevForm=f;
+    if(announce){
+      toast(FORM_BY_ID[f].emoji+" "+FORM_BY_ID[f].name+"になった！");
+      sndEvent();
+      var wrap=$("blobWrap");wrap.classList.remove("squash","stretchy","pop");void wrap.offsetWidth;wrap.classList.add("pop");
+    }
+    return f;
+  }
+  prevForm=f;return null;
+}
+var BEST_KEY="nerikeshi-best-v1";
+try{
+  var savedBest=JSON.parse(localStorage.getItem(BEST_KEY)||"{}");
+  ["normal","threshold","daily"].forEach(function(k){
+    if(typeof savedBest[k]==="number"&&savedBest[k]>0)best[k]=savedBest[k];
+  });
+}catch(e){}
+function saveBest(){try{localStorage.setItem(BEST_KEY,JSON.stringify(best));}catch(e){}}
+
+function newState(){
+  /* 消しカス（1g）の小さなかけらからスタート */
+  return {size:1,clean:72,stretch:42,hard:48,turb:8,comp:{white:1},buff:1,kneadBoost:0,marble:0};
+}
+function clone(s){var n={};for(var k in s)n[k]=s[k];n.comp={};for(var c in s.comp)n.comp[c]=s.comp[c];return n;}
+function clamp(v){return Math.max(0,Math.min(100,v));}
+function dominant(s){var bestId="white",bv=-1;for(var id in s.comp){if(s.comp[id]>bv){bv=s.comp[id];bestId=id;}}return bestId;}
+function shares(s){var t=0,id;for(id in s.comp)t+=s.comp[id];var out={};for(id in s.comp)out[id]=t>0?s.comp[id]/t:0;return out;}
+/* 濁りが高いと色ボーナスが弱まる：濁り50以下は満額、50→90で線形に消える。
+   こねる・ちぎる・ほこりを取る等のケアで濁りを下げると戻る */
+function turbBonusFactor(s){return Math.max(0,Math.min(1,(90-s.turb)/40));}
+/* 色ビルド：単色特化／虹色／補色ペア（＋虹色への入口のカラフル）。
+   条件を満たしたビルドの中で一番倍率が高いものが採用される */
+var COMP_PAIRS=[["red","green"],["blue","orange"],["yellow","purple"]];
+function buildInfo(s){
+  var sh=shares(s),dom=dominant(s),maxShare=sh[dom]||0,rainbow=0;
+  Object.keys(sh).forEach(function(id){if(sh[id]>=0.10)rainbow++;});
+  var pair=null;
+  COMP_PAIRS.forEach(function(p){
+    var a=sh[p[0]]||0,b=sh[p[1]]||0,combined=a+b;
+    var ratio=Math.max(a,b)>0?Math.min(a,b)/Math.max(a,b):0;
+    if(!pair||combined>pair.combined)pair={ids:p,a:a,b:b,combined:combined,ratio:ratio};
+  });
+  var builds=[];
+  if(rainbow>=6)builds.push({kind:"rainbow",name:"🌈 虹色ビルド",mult:1.36});
+  else if(rainbow>=5)builds.push({kind:"rainbow",name:"🌈 虹色ビルド",mult:1.28});
+  else if(rainbow===4)builds.push({kind:"colorful",name:"🎨 カラフルビルド",mult:1.12});
+  if(maxShare>=0.95)builds.push({kind:"pure",name:"🎯 単色ビルド",mult:1.28});
+  else if(maxShare>=0.85)builds.push({kind:"pure",name:"🎯 単色ビルド",mult:1.23});
+  else if(maxShare>=0.70)builds.push({kind:"pure",name:"🎯 単色ビルド",mult:1.18});
+  if(pair&&pair.combined>=0.75&&pair.ratio>=0.70)builds.push({kind:"complementary",name:"⚖️ 補色ビルド",mult:1.24});
+  else if(pair&&pair.combined>=0.60&&Math.min(pair.a,pair.b)>=0.22&&pair.ratio>=0.50)
+    builds.push({kind:"complementary",name:"⚖️ 補色ビルド",mult:1.18});
+  builds.sort(function(x,y){return y.mult-x.mult;});
+  return{sh:sh,dom:dom,maxShare:maxShare,rainbow:rainbow,pair:pair,best:builds[0]||null};
+}
+function colorBonus(s){
+  var info=buildInfo(s),base=info.best;
+  if(!base)return{mult:1,label:"",kind:"none",name:"",rainbow:info.rainbow,factor:1,info:info};
+  var factor=turbBonusFactor(s);
+  var mult=1+(base.mult-1)*factor;
+  var label=factor<=0.02?base.name+" 消滅（濁りすぎ）"
+    :base.name+" ×"+mult.toFixed(2)+(factor<0.99?"（濁りで弱まってる）":"");
+  return{mult:mult,label:label,kind:base.kind,name:base.name,rainbow:info.rainbow,factor:factor,info:info};
+}
+/* 形態判定：通常はふつうのねりけし。干支は条件をしっかり満たしたときだけ（シミュレーションで1プレイ0〜2回程度、たつは約1〜2%） */
+function formOf(s){
+  var sh=shares(s),bonus=colorBonus(s);
+  var manyColors=Object.keys(sh).filter(function(id){return sh[id]>=0.10;}).length;
+  if(bonus.rainbow>=5&&s.size>=270&&s.clean>=96&&s.stretch>=96&&s.turb<=20)return "tatsu";
+  if(s.stretch>=99&&s.size>=225&&s.hard<=35)return "hebi";
+  if(s.size>=285&&s.hard>=80)return "inoshishi";
+  if(s.stretch>=97&&s.size>=260&&s.hard>=65)return "uma";
+  if(s.size>=280&&s.clean>=85&&s.stretch<=70)return "ushi";
+  if(((sh.black||0)>=0.50&&s.size>=120)||(s.turb>=90&&s.clean<=25))return "nezumi";
+  if(manyColors>=6&&s.size>=245&&s.clean>=90)return "saru";
+  if((sh.red||0)>=0.60&&s.size>=180&&s.clean>=85)return "tori";
+  if((sh.orange||0)>=0.35&&((sh.orange||0)+(sh.yellow||0))>=0.70&&s.size>=180&&s.clean>=85)return "tora";
+  if(((sh.pink||0)>=0.55&&s.stretch>=90&&s.clean>=90)||((sh.white||0)>=0.70&&s.stretch>=95&&s.clean>=95))return "usagi";
+  if((sh.white||0)>=0.75&&s.clean>=96&&s.size>=160&&s.stretch<=75)return "hitsuji";
+  if(((sh.green||0)+(sh.blue||0)+(sh.sky||0))>=0.65&&s.size>=180&&s.clean>=85)return "inu";
+  return "normal";
+}
+function score(s){
+  return Math.round(s.size*(0.5+s.clean/100)*(0.5+s.stretch/100)*20*colorBonus(s).mult*FORM_BY_ID[formOf(s)].mult);
+}
+function hexRgb(hex){return[parseInt(hex.slice(1,3),16),parseInt(hex.slice(3,5),16),parseInt(hex.slice(5,7),16)];}
+function displayRgb(s){
+  var sh=shares(s),r=0,g=0,b=0;
+  for(var id in sh){var c=hexRgb(COLOR_BY_ID[id].hex);r+=c[0]*sh[id];g+=c[1]*sh[id];b+=c[2]*sh[id];}
+  var gray=(r+g+b)/3, sat=1.35-s.turb/160; // 濁ると鮮やかさが落ちる
+  r=gray+(r-gray)*sat;g=gray+(g-gray)*sat;b=gray+(b-gray)*sat;
+  return [r,g,b].map(function(v){return Math.max(0,Math.min(255,Math.round(v)));});
+}
+function colorName(s){
+  var sh=shares(s),dom=dominant(s),bonus=colorBonus(s);
+  if(bonus.rainbow>=5&&s.turb<62)return"虹色";
+  if(s.turb>=74)return"ねずみ色";
+  if(sh[dom]>=0.55)return COLOR_BY_ID[dom].name;
+  var rgb=displayRgb(s),bestName="まぜ色",bd=1e12;
+  NAMED.concat(COLORS.map(function(c){return[c.name,c.hex];})).forEach(function(n){
+    var c=hexRgb(n[1]),d=(c[0]-rgb[0])*(c[0]-rgb[0])+(c[1]-rgb[1])*(c[1]-rgb[1])+(c[2]-rgb[2])*(c[2]-rgb[2]);
+    if(d<bd){bd=d;bestName=n[0];}
+  });
+  return bestName;
+}
+
+/* ============ 効果の適用 ============ */
+function scaleComp(s,newSize){
+  var t=0,id;for(id in s.comp)t+=s.comp[id];
+  if(t<=0){s.comp={white:newSize};s.size=newSize;return;}
+  for(id in s.comp)s.comp[id]*=newSize/t;
+  s.size=newSize;
+}
+/* 育つほど材料がどっさりくっつく：序盤は小さく、終盤の1手は大きく伸びる
+   （消しカス1g→序盤+8g前後、250g級では+25g前後。最終サイズ帯はシミュレーションで確認） */
+function absorbMult(size){return Math.min(1.85,0.54+size/240);}
+/* ビルド相性：支配色（単色狙い）・補色ペアの相方・まだ少ない色（虹色狙い）はよくくっつく */
+function synergyMult(s,colorId){
+  var sh=shares(s),dom=dominant(s);
+  if(colorId===dom&&(sh[dom]||0)>=0.40)return 1.3;
+  var pair=buildInfo(s).pair;
+  if(pair&&pair.ids.indexOf(colorId)>=0){
+    var other=pair.ids[0]===colorId?pair.b:pair.a;
+    if(other>=0.15)return 1.25;
+  }
+  if((sh[colorId]||0)<0.10)return 1.28;
+  return 1;
+}
+function addColor(s,colorId,amt,turbScale){
+  amt*=absorbMult(s.size)*synergyMult(s,colorId);
+  var dom=dominant(s),dt;
+  if(colorId===dom){dt=2;s.clean=clamp(s.clean+2);}
+  else if(colorId==="white")dt=2;
+  else if(dom==="white"&&shares(s).white>0.7)dt=3;
+  else if(colorId==="black")dt=10;
+  else{
+    var h1=COLOR_BY_ID[colorId].hue,h2=COLOR_BY_ID[dom].hue;
+    if(h1===null||h2===null)dt=8;
+    else{var d=Math.abs(h1-h2);d=Math.min(d,360-d);dt=d<55?4:(d<115?8:14);}
+  }
+  dt*= (turbScale||1);
+  s.comp[colorId]=(s.comp[colorId]||0)+amt;
+  s.size+=amt;
+  s.turb=clamp(s.turb+dt);
+  s.clean=clamp(s.clean-dt*0.7);
+  s.stretch=clamp(s.stretch-3);
+  if(colorId==="black")s.hard=clamp(s.hard+5);
+  if(colorId==="white")s.hard=clamp(s.hard-4);
+  s.marble=1;
+  return dt;
+}
+/* かたさのデメリット：かたさ55を超えるとのびにくくなり（100で上昇量×0.4）、
+   千切れ率とハイリスク失敗率が上がる。手でもみほぐす・休ませる等のケアで下げられる */
+function stretchGainMult(s){
+  return 1-Math.max(0,s.hard-55)/45*0.6;
+}
+function addStretch(s,amt){s.stretch=clamp(s.stretch+amt*stretchGainMult(s));}
+function tearRisk(s){
+  var r=0.10+Math.max(0,s.hard-50)*0.008+Math.max(0,25-s.hard)*0.004;
+  return Math.max(0.05,Math.min(0.55,r));
+}
+/* ハイリスク候補の成功率は、かたさ55を超えた分だけ下がる（80で-10pt、100で-18pt）。
+   報酬倍率は元の成功率基準のままなので、かたいまま攻めると割に合わない */
+function effectiveRiskRate(s,c){
+  return Math.max(0.30,Math.min(0.95,
+    c.rate-Math.max(0,s.hard-55)*0.004));
+}
+
+/* ハイリスク候補：成功で大躍進、失敗でゲームオーバー or 大幅減。
+   成功率は候補ごとに振れ、低いほど報酬倍率が上がる（成功率75%で×1.0） */
+var RISK_DEFS={
+  confiscate:{icon:"👩‍🏫",title:"授業中に見せびらかす",rate:0.68,gameOver:true,
+    lose:"先生に没収されて終了",
+    overReason:"👩‍🏫 先生に見つかって没収されちゃった…"},
+  lost:{icon:"🪟",title:"ベランダでキャッチボール",rate:0.66,gameOver:true,
+    lose:"落として行方不明で終了",
+    overReason:"🪟 落として行方不明になっちゃった…"},
+  wash:{icon:"🧺",title:"ポケットに入れたまま洗濯",rate:0.64,gameOver:true,
+    lose:"洗濯で流されて終了",
+    overReason:"🧺 洗濯機の中で流されちゃった…"},
+  vacuum:{icon:"🌀",title:"掃除機の近くで遊ぶ",rate:0.67,gameOver:true,
+    lose:"吸い込まれて終了",
+    overReason:"🌀 掃除機に吸い込まれちゃった…"},
+  tearBig:{icon:"🍡",title:"机の端から限界までのばす",rate:0.64,gameOver:false,
+    lose:"千切れて大きさ半分"},
+  mixAll:{icon:"🧪",title:"全部混ぜる実験",rate:0.72,gameOver:false,
+    lose:"濁って大きさ-20%"},
+  friendBet:{icon:"🎲",title:"友達とねりけし勝負",rate:0.62,gameOver:false,
+    lose:"半分近く取られる"}
+};
+function riskMult(rate){return Math.round(Math.pow(0.72/rate,1.6)*10)/10;}
+function riskWinText(c){
+  var m=c.rewardMult||1;
+  switch(c.subtype){
+    case "confiscate":return "材料+"+Math.round(58*m)+"g・きれいさ+"+Math.round(18*m);
+    case "lost":return "のび+"+Math.round(45*m*(typeof S!=="undefined"&&S?stretchGainMult(S):1))+"・大きさ+"+Math.round(32*m)+"g";
+    case "tearBig":return "のび+"+Math.round(45*m*(typeof S!=="undefined"&&S?stretchGainMult(S):1))+"・きれいさ+"+Math.round(14*m);
+    case "mixAll":return "3色+"+Math.round(48*m)+"g・濁り大幅ダウン";
+    case "wash":return "材料+"+Math.round(34*m)+"g・きれいさ+"+Math.round(28*m)+"・濁り大幅ダウン";
+    case "vacuum":return "材料+"+Math.round(28*m)+"g・のび+"+Math.round(34*m*(typeof S!=="undefined"&&S?stretchGainMult(S):1))+"・きれいさ+"+Math.round(20*m);
+    default:return "材料+"+Math.round(70*m)+"g";
+  }
+}
+/* applyCandidate: expected=true は予測用（リスクは期待値） */
+function applyCandidate(orig,c,expected){
+  var s=clone(orig),m=s.buff,msg="",anim="squash",gameOver=false,overReason="";
+  if(c.kind!=="rest"&&c.kind!=="schoolRest")s.buff=1;
+  switch(c.kind){
+    case "add": case "friendAdd":
+      addColor(s,c.color,c.amt*m,c.small?0.5:1);
+      msg=(c.kind==="friendAdd"?"友達が分けてくれた！ ":"")+COLOR_BY_ID[c.color].name+"ねりけしを混ぜた。大きくなった！";
+      anim="pop";break;
+    case "knead":{
+      var wm=s.kneadBoost>0?1.5:1;
+      s.clean=clamp(s.clean+c.a*m*wm);s.stretch=clamp(s.stretch+c.b*m*wm);
+      s.turb=clamp(s.turb-12*m);scaleComp(s,Math.max(1,s.size-2));s.hard=clamp(s.hard+5);
+      s.marble=Math.max(0,s.marble-0.4);
+      msg=s.kneadBoost>0?"手つきがよくてよく混ざる！ もちもちになった。":"こねこね…色が均一になって、もちもちしてきた。";
+      break;}
+    case "stretch":{
+      var risk=tearRisk(s);
+      if(expected){
+        addStretch(s,c.a*m*(1-risk*0.5));
+        scaleComp(s,s.size*(1-risk*0.09));s.clean=clamp(s.clean-risk*6);
+      }else if(c.roll<risk){
+        addStretch(s,c.a*m*0.5);
+        scaleComp(s,s.size*0.91);s.clean=clamp(s.clean-6);
+        msg="びよーん…あっ、ちぎれた！ 少し小さくなっちゃった。";anim="stretchy";
+      }else{
+        addStretch(s,c.a*m);
+        msg="びよーーん！ よくのびるようになった。";anim="stretchy";
+      }
+      s.hard=clamp(s.hard+3);
+      break;}
+    case "round":
+      s.clean=clamp(s.clean+c.a*m);s.turb=clamp(s.turb-8*m);
+      scaleComp(s,Math.max(1,s.size-1));s.hard=clamp(s.hard-6);
+      msg="まるくまるく…つるんときれいな形になった。";break;
+    case "rest":
+      s.buff=2;s.hard=clamp(s.hard-16);s.stretch=clamp(s.stretch+5);
+      msg="筆箱の中でひと休み。落ち着いた。次の効果が2倍になる！";anim="pop";break;
+    case "schoolRest":
+      s.buff=2;s.clean=clamp(s.clean+6);s.hard=clamp(s.hard+6);
+      msg="先生に見つかりそう！ 筆箱に隠してひと休み。次の効果2倍！";anim="pop";break;
+    case "tearoff":{
+      var cutAmt=s.size*0.12;scaleComp(s,s.size-cutAmt);
+      // 少数色から優先して捨てる
+      var ids=Object.keys(s.comp).sort(function(a,b){return s.comp[a]-s.comp[b];}),remain=cutAmt*0.9;
+      ids.forEach(function(id){if(remain<=0)return;var take=Math.min(s.comp[id]*0.85,remain);s.comp[id]-=take;remain-=take;});
+      scaleComp(s,Math.max(1,s.size)); // 合計をsizeに合わせ直す
+      s.turb=clamp(s.turb-32*m);s.clean=clamp(s.clean+12*m);s.marble=Math.max(0,s.marble-0.3);
+      msg="濁った部分をちぎって捨てた。色がすっきり！";break;}
+    case "loosen":
+      s.hard=clamp(s.hard-24*m);s.stretch=clamp(s.stretch+10*m);
+      msg="手のひらでもみほぐした。やわらかくのびやすくなった。";break;
+    case "dust":
+      s.clean=clamp(s.clean+c.a*m);s.turb=clamp(s.turb-14*m);
+      scaleComp(s,Math.max(1,s.size-1));
+      msg="ほこりをペタペタ取った。きれいになった！";break;
+    case "bitten": // 千切られた
+      scaleComp(s,s.size*0.91);addStretch(s,20*m);s.clean=clamp(s.clean+4);
+      msg="友達に千切られた！ 小さくなったけど、のびは上がった。";anim="stretchy";break;
+    case "kesukasu":{ // 消しカスを混ぜた
+      var amt=9*m;
+      c.colors.forEach(function(col,i){s.comp[col]=(s.comp[col]||0)+amt*(i===0?0.5:0.25);});
+      s.size+=amt;s.turb=clamp(s.turb+10);s.clean=clamp(s.clean-7);addStretch(s,6*m);s.marble=1;
+      msg="消しカスを混ぜてみた。大きくなったけど、ちょっと汚れた。";anim="pop";break;}
+    case "pencilCase": // 筆箱の中で固まった
+      s.hard=clamp(s.hard+22);s.clean=clamp(s.clean+12*m);s.stretch=clamp(s.stretch-6);
+      msg="筆箱の中で固まってた。形はきれいだけど、かたい…";break;
+    case "deskBack": // 机の裏にくっつけた
+      s.hard=clamp(s.hard-16);addStretch(s,10*m);s.clean=clamp(s.clean-8);s.turb=clamp(s.turb+5);
+      msg="机の裏にくっつけておいた。やわらかくなったけど、ちょっと汚れた。";break;
+    case "exchange":{ // 休み時間に交換した
+      var dom=dominant(s),move=s.comp[dom]*0.25;
+      s.comp[dom]-=move;s.comp[c.color]=(s.comp[c.color]||0)+move+4*m;s.size+=4*m;
+      s.clean=clamp(s.clean+8*m);s.marble=1;
+      msg="休み時間に友達と交換した！ "+COLOR_BY_ID[c.color].name+"が増えた。";anim="pop";break;}
+    /* ---- バッド候補（学校あるある。少しだけ得な面もあるので、状態次第で一番マシなのを選ぶ） ---- */
+    case "dustPile": // ほこりまみれ
+      s.clean=clamp(s.clean-14);s.turb=clamp(s.turb+12);s.hard=clamp(s.hard+4);
+      scaleComp(s,s.size+3);msg="ほこりまみれになっちゃった。少し大きくなったけど、汚れてる…";break;
+    case "inkStain":{ // インクがついた
+      var inkAmt=s.size*0.04+2;
+      s.comp.black=(s.comp.black||0)+inkAmt;s.size+=inkAmt;
+      s.turb=clamp(s.turb+16);s.clean=clamp(s.clean-12);s.marble=1;
+      msg="インクがついちゃった！ 黒ずんで濁った…";break;}
+    case "wet": // 水にぬれた
+      scaleComp(s,s.size*0.97);s.stretch=clamp(s.stretch-14);s.hard=clamp(s.hard-10);
+      s.turb=clamp(s.turb+6);s.clean=clamp(s.clean+4);
+      msg="水にぬれちゃった。やわらかくなったけど、のびなくなった…";break;
+    case "pencilPowder": // 鉛筆の粉
+      scaleComp(s,s.size+4);s.turb=clamp(s.turb+14);s.clean=clamp(s.clean-10);s.hard=clamp(s.hard+12);
+      msg="鉛筆の粉が混ざっちゃった。かたくなって濁った…";break;
+    case "hair": // 髪の毛がからまった
+      s.clean=clamp(s.clean-10);s.turb=clamp(s.turb+8);addStretch(s,8*m);
+      msg="髪の毛がからまった…取るのが大変。少しのびたけど汚れた。";anim="stretchy";break;
+    case "floorDrop": // 床に落とした
+      scaleComp(s,s.size*0.94);s.clean=clamp(s.clean-16);s.turb=clamp(s.turb+10);addStretch(s,6*m);
+      msg="床に落としちゃった！ 小さくなって、ほこりもついた…";break;
+    case "sunMelt": // 日なたでとけかけ
+      scaleComp(s,s.size*0.95);addStretch(s,16*m);s.hard=clamp(s.hard-18);s.clean=clamp(s.clean-6);
+      msg="日なたでとけかけてる…やわらかくのびるけど、小さくなった。";anim="stretchy";break;
+    case "friendSqueeze": // 友達にぎゅっとされた
+      scaleComp(s,s.size*0.98);s.stretch=clamp(s.stretch-10);s.hard=clamp(s.hard+10);
+      s.clean=clamp(s.clean-8);s.turb=clamp(s.turb+5);
+      msg="友達にぎゅっと握られた。かたくなって、形もくずれた…";break;
+    /* ---- バッドイベント ---- */
+    case "evInk":{
+      var inkAmt2=s.size*0.05+3;
+      s.comp.black=(s.comp.black||0)+inkAmt2;s.size+=inkAmt2;
+      s.turb=clamp(s.turb+20);s.clean=clamp(s.clean-16);s.marble=1;
+      msg="インクをこぼしちゃった！ 黒ずんでしまった…";break;}
+    case "evDustStorm":
+      s.clean=clamp(s.clean-18);s.turb=clamp(s.turb+14);scaleComp(s,s.size+4);
+      msg="掃除当番でほこりまみれ。少し大きくなったけど汚れた…";break;
+    /* ---- イベント ---- */
+    case "evContest":
+      if(s.clean>=70){addColor(s,"white",20*m,0.3);s.clean=clamp(s.clean+6);
+        msg="ねりけし大会で優勝！ ごほうびの白ねりけしをもらった！";}
+      else{addColor(s,c.color,8*m,0.5);s.clean=clamp(s.clean+10);s.stretch=clamp(s.stretch+8);
+        msg="大会に参加！ 参加賞の材料をもらって、もっと育てたくなった。";}
+      anim="pop";break;
+    case "evBigGift":
+      addColor(s,c.color,24*m,0.7);
+      msg="友達が大きい"+COLOR_BY_ID[c.color].name+"ねりけしをくれた！ どーんと大きくなった。";anim="pop";break;
+    case "evNewColor":
+      addColor(s,c.color,12*m,0.3);s.turb=clamp(s.turb-8);s.clean=clamp(s.clean+6);
+      msg="新しい色「"+COLOR_BY_ID[c.color].name+"」をゲット！ 色が鮮やかになった。";anim="pop";break;
+    case "evKneadBoost":
+      s.kneadBoost=5;s.hard=clamp(s.hard-12);
+      msg="今日はこね上手！ 5ターンの間、こねる効果が1.5倍！";break;
+    case "evCleaning":
+      s.clean=clamp(s.clean-12);addColor(s,c.color,20*m,0.8);s.turb=clamp(s.turb+6);
+      msg="掃除の時間に材料を拾った。大きくなったけど、ほこりもついた…";anim="pop";break;
+    case "evExchange":{
+      var dom2=dominant(s),mv=s.comp[dom2]*0.4;
+      s.comp[dom2]-=mv;s.comp[c.color]=(s.comp[c.color]||0)+mv+6*m;s.size+=6*m;
+      s.clean=clamp(s.clean+10);s.marble=1;
+      msg="友達と大交換！ 色ががらっと変わった。";anim="pop";break;}
+    case "evDrop":
+      scaleComp(s,s.size*0.92);s.clean=clamp(s.clean-14);addStretch(s,26*m);s.turb=clamp(s.turb+8);
+      msg="机の下に落とした…引っ張って取ったら、のびはすごくなった。";anim="stretchy";break;
+    case "evTeacher":
+      s.clean=clamp(s.clean+22*m);s.turb=clamp(s.turb-10);s.hard=clamp(s.hard+8);
+      msg="先生に見せたら「きれいに育てたね」とほめられた！";break;
+    case "evSun":
+      s.hard=clamp(s.hard-28);s.stretch=clamp(s.stretch+14*m);s.clean=clamp(s.clean-6);
+      msg="窓際でひなたぼっこ。とろっとやわらかくなった。";break;
+    case "evSleep":
+      s.buff=2;s.hard=clamp(s.hard+14);s.clean=clamp(s.clean+8);
+      msg="筆箱で一晩ぐっすり。次の効果が2倍になる！";anim="pop";break;
+    case "evShop":
+      addColor(s,dominant(s),16*m,0.4);s.clean=clamp(s.clean+4);
+      msg="文房具屋さんで同じ色を買い足した。色がそろってきた！";anim="pop";break;
+    case "evKneadAll":
+      s.clean=clamp(s.clean+16*m);s.stretch=clamp(s.stretch+16*m);
+      scaleComp(s,Math.max(1,s.size-4));s.turb=clamp(s.turb-14);s.marble=Math.max(0,s.marble-0.5);
+      msg="みんなで交代にこねた。もちもち感がすごい！";break;
+    case "evShare":
+      scaleComp(s,s.size*0.88);addStretch(s,22*m);s.clean=clamp(s.clean+10);s.turb=clamp(s.turb-15);
+      msg="友達と分け合った。小さくなったけど、色もきれいになった。";anim="stretchy";break;
+    case "evKesukasu":{
+      var amt2=14*m;
+      c.colors.forEach(function(col,i){s.comp[col]=(s.comp[col]||0)+amt2*(i===0?0.5:0.25);});
+      s.size+=amt2;s.turb=clamp(s.turb+16);s.clean=clamp(s.clean-8);addStretch(s,8*m);s.marble=1;
+      msg="消しカスを全部集めて混ぜた！ 大きいけど、色は…";anim="pop";break;}
+    case "risk":{
+      var rd=RISK_DEFS[c.subtype];
+      var success=expected||c.roll<effectiveRiskRate(orig,c); /* 予測では成功時の姿を見せる。成功率はかたさ補正後 */
+      var rm=(c.rewardMult||1)*m; /* 報酬倍率（成功率が低いほど大きい）× 休みバフ */
+      if(success){
+        if(c.subtype==="confiscate"){
+          addColor(s,c.color,58*rm,0.4);s.clean=clamp(s.clean+18*rm);
+          msg="先生が「すごいね！」とほめて、材料までくれた！ 大成功！";anim="pop";
+        }else if(c.subtype==="lost"){
+          addStretch(s,45*rm);addColor(s,c.color,32*rm,0.6);
+          msg="ナイスキャッチ！ のびがすごくなって、友達の材料ももらえた！";anim="stretchy";
+        }else if(c.subtype==="tearBig"){
+          addStretch(s,45*rm);s.clean=clamp(s.clean+14*rm);
+          msg="限界までびよーーん！ 千切れずに、のびが跳ね上がった！";anim="stretchy";
+        }else if(c.subtype==="mixAll"){
+          c.colors.forEach(function(col){addColor(s,col,16*rm,0.2);});
+          s.turb=clamp(s.turb-25);s.clean=clamp(s.clean+20*rm);
+          msg="実験大成功！ 色が鮮やかになって、大きく育った！";anim="pop";
+        }else if(c.subtype==="wash"){
+          addColor(s,c.color,34*rm,0.3);s.clean=clamp(s.clean+28*rm);s.turb=clamp(s.turb-30);
+          msg="洗濯から生還！ ぴかぴかになって、材料もくっついてきた！";anim="pop";
+        }else if(c.subtype==="vacuum"){
+          addColor(s,c.color,28*rm,0.4);addStretch(s,34*rm);s.clean=clamp(s.clean+20*rm);s.turb=clamp(s.turb-18);
+          msg="掃除機に吸われず生還！ ほこりが取れて、のびもすごくなった！";anim="stretchy";
+        }else{ /* friendBet */
+          addColor(s,c.color,70*rm,0.5);s.clean=clamp(s.clean+6);
+          msg="勝負に勝った！ 友達の材料をどっさりもらえた！";anim="pop";
+        }
+      }else if(rd.gameOver){
+        gameOver=true;overReason=rd.overReason;
+        msg=rd.overReason+" 育てた記録はここまで…";
+      }else if(c.subtype==="tearBig"){
+        scaleComp(s,s.size*0.5);s.stretch=clamp(s.stretch-20);s.clean=clamp(s.clean-10);
+        msg="びよーん…ぶちっ！ 千切れて半分になっちゃった…";anim="stretchy";
+      }else if(c.subtype==="mixAll"){
+        scaleComp(s,s.size*0.8);s.turb=clamp(s.turb+35);s.clean=clamp(s.clean-25);s.marble=1;
+        msg="実験失敗…どろどろに濁っちゃった。";anim="squash";
+      }else{ /* friendBet */
+        scaleComp(s,s.size*0.62);s.clean=clamp(s.clean-10);
+        msg="勝負に負けた…友達に大きく取られちゃった。";anim="squash";
+      }
+      break;}
+  }
+  if(s.kneadBoost>0&&c.kind!=="evKneadBoost")s.kneadBoost--;
+  // compの合計とsizeを一致させる
+  var tot=0;for(var id2 in s.comp){if(s.comp[id2]<0.05)delete s.comp[id2];else tot+=s.comp[id2];}
+  if(tot>0&&Math.abs(tot-s.size)>0.01)scaleComp(s,s.size);
+  return {state:s,msg:msg,anim:anim,gameOver:gameOver,overReason:overReason};
+}
+
+/* ============ 候補生成（状態に依存しない＝デイリーで全員同じ） ============ */
+function pickColor(r){return COLORS[Math.floor(r()*COLORS.length)].id;}
+function pickRareColor(r){var rare=["pink","purple","sky","green","orange"];return rare[Math.floor(r()*rare.length)];}
+var BAD_KINDS=["dustPile","inkStain","wet","pencilPowder","hair","floorDrop","sunMelt","friendSqueeze"];
+var MEDIOCRE_KINDS=BAD_KINDS.concat(["bitten","kesukasu","pencilCase","deskBack","tearoff"]);
+function weightedKind(r){
+  /* ハイリスクは終盤ほど出やすい：育てた終盤に攻めるか守るか。
+     バッド候補も常時混ざるので、毎ターン「一番マシな選択」を考える */
+  var riskW=turn<4?0:(turn<10?12:(turn<20?20:(turn<25?24:28)));
+  var table=[["add",27],["knead",13],["stretch",11],["round",8],["rest",5],["tearoff",5],["loosen",5],["dust",5],["school",6],["bad",11],["risk",riskW]];
+  var total=0;table.forEach(function(t){total+=t[1];});
+  var x=r()*total;
+  for(var i=0;i<table.length;i++){x-=table[i][1];if(x<0)return table[i][0];}
+  return "add";
+}
+function makeCandidate(r,kind){
+  var c={kind:kind,roll:r()};
+  if(kind==="add"||kind==="friendAdd"){
+    c.color=pickColor(r);
+    var tier=r();
+    /* 小さいスタートの分、材料は少し多め（最終サイズ帯は従来どおり） */
+    if(tier<0.6)c.amt=11+Math.floor(r()*7);        // 11-17
+    else if(tier<0.85)c.amt=18+Math.floor(r()*8); // 18-25 大きい
+    else{c.amt=8+Math.floor(r()*3);c.small=true;} // 8-10 小さい・濁りにくい
+  }else if(kind==="knead"){c.a=10+Math.floor(r()*7);c.b=6+Math.floor(r()*5);}
+  else if(kind==="stretch"){c.a=14+Math.floor(r()*9);}
+  else if(kind==="round"){c.a=14+Math.floor(r()*7);}
+  else if(kind==="dust"){c.a=14+Math.floor(r()*7);}
+  else if(kind==="exchange"){c.color=pickColor(r);}
+  else if(kind==="kesukasu"){c.colors=[pickColor(r),pickColor(r),pickColor(r)];}
+  else if(kind==="risk"){
+    var subs=["confiscate","confiscate","lost","lost","wash","vacuum","tearBig","mixAll","friendBet"];
+    c.subtype=subs[Math.floor(r()*subs.length)];
+    /* 成功率は大きく振れる。低いほど報酬倍率アップ */
+    c.rate=Math.round(Math.max(0.42,Math.min(0.88,RISK_DEFS[c.subtype].rate+(r()*0.36-0.18)))*100)/100;
+    c.rewardMult=riskMult(c.rate);
+    c.color=pickColor(r);
+    c.colors=[pickColor(r),pickColor(r),pickColor(r)];
+  }
+  return c;
+}
+function genCandidates(r){
+  var kinds=[],seen={};
+  /* 時々「全部微妙」なターン：バッド／微妙候補だけの3択（終盤ほど多い）。
+     候補更新（2回）の使いどころで、無ければ一番マシなのを選ぶしかない */
+  var mediocreP=turn<5?0.04:(turn<15?0.10:(turn<25?0.14:0.18));
+  if(r()<mediocreP){
+    var pool=MEDIOCRE_KINDS.slice();
+    for(var j=0;j<3;j++){
+      var idx=Math.floor(r()*pool.length);
+      kinds.push(pool.splice(idx,1)[0]);
+    }
+    return kinds.map(function(k){return makeCandidate(r,k);});
+  }
+  for(var i=0;i<3;i++){
+    var k=weightedKind(r);
+    if(k==="school"){
+      var subs=["friendAdd","bitten","kesukasu","pencilCase","deskBack","schoolRest","exchange"];
+      k=subs[Math.floor(r()*subs.length)];
+    }
+    if(k==="bad")k=BAD_KINDS[Math.floor(r()*BAD_KINDS.length)];
+    if(k!=="add"&&k!=="friendAdd"&&seen[k])k="add"; /* リスクは1ターンに1つまで（残りは安全策） */
+    if(k==="risk"&&turn<4)k="add"; /* 序盤は没収なしで育てさせる */
+    seen[k]=true;kinds.push(k);
+  }
+  var gains=["add","friendAdd","kesukasu","exchange"];
+  if(!kinds.some(function(k){return gains.indexOf(k)>=0;}))kinds[2]="add";
+  return kinds.map(function(k){return makeCandidate(r,k);});
+}
+var EVENT_DEFS=[
+ {kind:"evContest",icon:"🏆",title:"ねりけし大会",story:"休み時間に大会開催！ きれいさ70以上なら優勝できるかも。",desc:"優勝で白+20g／参加賞でも材料ゲット"},
+ {kind:"evBigGift",icon:"🎁",title:"友達から大きい材料",story:"「これあげる！」友達が大きいねりけしをくれた。",desc:"材料 +24g"},
+ {kind:"evNewColor",icon:"✨",title:"新しい色をゲット",story:"文房具屋さんで見たことない色を発見！",desc:"新色 +12g・濁りダウン"},
+ {kind:"evKneadBoost",icon:"👐",title:"こね上手な日",story:"今日は手つきがばっちり。こねるとよく混ざりそう。",desc:"5ターン こね効果1.5倍"},
+ {kind:"evCleaning",icon:"🧹",title:"掃除の時間",story:"掃除中に材料を拾った。でもほこりもついてる…",desc:"+20g／きれいさダウン"},
+ {kind:"evExchange",icon:"🔄",title:"休み時間に大交換",story:"友達とねりけしを交換しようって話になった。",desc:"色が大きく変わる・+6g"},
+ {kind:"evDrop",icon:"😱",title:"机の下に落とした",story:"あっ！ 机の下に落としちゃった。引っ張って取らなきゃ。",desc:"少し小さく・のび大幅アップ"},
+ {kind:"evTeacher",icon:"👩‍🏫",title:"先生に見せた",story:"先生にねりけしを見せてみる。ほめてくれるかな？",desc:"きれいさ大幅アップ"},
+ {kind:"evSun",icon:"☀️",title:"ひなたぼっこ",story:"窓際の日なたに置いておいたら、とろっとしてきた。",desc:"かたさ大幅ダウン・のびアップ"},
+ {kind:"evSleep",icon:"💤",title:"筆箱で一晩",story:"筆箱の中でぐっすり眠らせてあげよう。",desc:"次の効果2倍・きれいさアップ"},
+ {kind:"evShop",icon:"🛍️",title:"文房具屋さん",story:"お小遣いで同じ色のねりけしを買い足せる！",desc:"一番多い色 +16g"},
+ {kind:"evKneadAll",icon:"🙌",title:"みんなでこねた",story:"友達みんなで交代にこねてくれるって！",desc:"きれいさ・のびアップ"},
+ {kind:"evShare",icon:"✂️",title:"友達と分け合った",story:"「ちょっとちょうだい」分け合うことにした。",desc:"小さくなる・のびときれいさアップ"},
+ {kind:"evKesukasu",icon:"🗑️",title:"消しカス大集合",story:"机の消しカスを全部集めたら、結構な量になった。",desc:"+14g／濁りアップ"},
+ {kind:"evInk",icon:"🖋️",title:"インクをこぼした",story:"あっ！ インクがねりけしにかかっちゃった。",desc:"黒ずんで濁る"},
+ {kind:"evDustStorm",icon:"🧹",title:"掃除当番でほこりまみれ",story:"掃除の時間、ほこりがたくさんついちゃった。",desc:"少し大きく・きれいさ大幅ダウン"},
+ {kind:"risk",subtype:"confiscate",rate:0.68,icon:"👩‍🏫",title:"先生が教室に来た！",story:"ねりけしを自慢するチャンス。でも見つかったら没収かも…",desc:"成功で大躍進／失敗で没収"},
+ {kind:"risk",subtype:"lost",rate:0.66,icon:"🪟",title:"ベランダで大勝負",story:"友達とキャッチボール勝負。落としたら行方不明だよ。",desc:"成功で大躍進／失敗で行方不明"},
+ {kind:"risk",subtype:"wash",rate:0.64,icon:"🧺",title:"洗濯に出しちゃった",story:"ポケットに入れたまま洗濯カゴへ…取り戻せるかな？",desc:"成功でぴかぴか／失敗で流されて終了"}
+];
+function genEvents(r){
+  var pool=EVENT_DEFS.slice(),out=[];
+  for(var i=0;i<3;i++){
+    var idx=Math.floor(r()*pool.length),def=pool.splice(idx,1)[0];
+    var c={kind:def.kind,icon:def.icon,title:def.title,story:def.story,desc:def.desc,roll:r(),event:true};
+    if(def.kind==="risk"){c.subtype=def.subtype;
+      c.rate=Math.round(Math.max(0.42,Math.min(0.88,def.rate+(r()*0.3-0.15)))*100)/100;
+      c.rewardMult=riskMult(c.rate);
+      c.color=pickColor(r);c.colors=[pickColor(r),pickColor(r),pickColor(r)];}
+    if(["evContest","evBigGift","evCleaning","evExchange"].indexOf(def.kind)>=0)c.color=pickColor(r);
+    if(def.kind==="evNewColor")c.color=pickRareColor(r);
+    if(def.kind==="evKesukasu")c.colors=[pickColor(r),pickColor(r),pickColor(r)];
+    out.push(c);
+  }
+  return out;
+}
+
+/* ============ 候補カード表示 ============ */
+function candInfo(c){
+  var col=c.color?COLOR_BY_ID[c.color]:null;
+  switch(c.kind){
+    case "add":return{icon:"●",dot:col.hex,title:col.name+"を足す"+(c.amt>=16?"（大）":c.small?"（小）":""),
+      desc:"大きさ +"+Math.round(c.amt*S.buff*absorbMult(S.size)*synergyMult(S,c.color))+"g"+(c.small?"<br>濁りにくい":"<br>色が混ざる")+(S.size>=150?"<br>大きく育ってどっさりくっつく":"")};
+    case "friendAdd":return{icon:"●",dot:col.hex,title:"友達からもらった",
+      desc:col.name+" +"+Math.round(c.amt*S.buff*absorbMult(S.size)*synergyMult(S,c.color))+"g<br>うれしい！"};
+    case "knead":return{icon:"👐",title:"こねる",desc:"きれいさ +"+c.a+"・のび +"+c.b+"<br>濁り大幅ダウン・もちもちに"};
+    case "stretch":{var sg=stretchGainMult(S);return{icon:"🍡",title:"のばす",desc:"のび +"+Math.round(c.a*S.buff*sg)+(Math.abs(sg-1)>0.03?"（かたさ補正）":"")+"<br>ちぎれるリスク "+Math.round(tearRisk(S)*100)+"%"};}
+    case "round":return{icon:"⚪",title:"まるめる",desc:"きれいさ +"+c.a+"<br>形がつるんと整う"};
+    case "rest":return{icon:"💤",title:"休ませる",desc:"次の効果が2倍<br>かたさダウン"};
+    case "schoolRest":return{icon:"😳",title:"先生に見つかった",desc:"筆箱に隠して休ませる<br>次の効果2倍"};
+    case "tearoff":return{icon:"✂️",title:"ちぎる",desc:"濁った部分を捨てる<br>大きさ-12%・濁り大幅ダウン"};
+    case "loosen":return{icon:"👐",title:"手でもみほぐす",desc:"かたさ -24・のび +10<br>やわらかくなる"};
+    case "dust":return{icon:"🧹",title:"ほこりを取る",desc:"きれいさ +"+c.a+"<br>ほこりがついてた！"};
+    case "bitten":return{icon:"😬",title:"千切られた",desc:"大きさ-9%<br>のび +20"};
+    case "kesukasu":return{icon:"🗑️",title:"消しカスを混ぜた",desc:"大きさ +9g<br>ちょっと汚れる"};
+    case "pencilCase":return{icon:"✏️",title:"筆箱の中で固まった",desc:"きれいさ +12<br>かたさ大幅アップ"};
+    case "deskBack":return{icon:"🪑",title:"机の裏にくっつけた",desc:"かたさダウン・のび +10<br>ちょっと汚れる"};
+    case "exchange":return{icon:"🔄",title:"休み時間に交換",desc:col.name+"と交換<br>きれいさ +8"};
+    case "dustPile":return{icon:"🌫️",title:"ほこりまみれ",desc:"大きさ +3g<br>きれいさ -14・濁り +12"};
+    case "inkStain":return{icon:"🖋️",title:"インクがついた",desc:"くろが増える<br>きれいさ -12・濁り +16"};
+    case "wet":return{icon:"💧",title:"水にぬれた",desc:"かたさ -10<br>のび -14・少し小さく"};
+    case "pencilPowder":return{icon:"✏️",title:"鉛筆の粉が混ざった",desc:"大きさ +4g<br>かたさ +12・濁り +14"};
+    case "hair":return{icon:"💇",title:"髪の毛がからまった",desc:"のび +8<br>きれいさ -10・濁り +8"};
+    case "floorDrop":return{icon:"😱",title:"床に落とした",desc:"大きさ -6%・のび +6<br>きれいさ -16・濁り +10"};
+    case "sunMelt":return{icon:"☀️",title:"日なたでとけかけ",desc:"のび +16・かたさ -18<br>大きさ -5%"};
+    case "friendSqueeze":return{icon:"✊",title:"友達にぎゅっとされた",desc:"かたさ +10・のび -10<br>きれいさ -8"};
+    case "risk":{var rd=RISK_DEFS[c.subtype];
+      var effR=effectiveRiskRate(S,c);var danger=effR<0.65?"🔥大勝負！":(effR>=0.85?"わりと安全":"");
+      return{icon:rd.icon,title:(c.event?c.title:rd.title)+(danger?" "+danger:""),
+        desc:"成功："+riskWinText(c)+"<br>失敗："+rd.lose};}
+    default:return{icon:c.icon||"🎉",title:c.title||"",desc:c.desc||""};
+  }
+}
+
+/* ============ 音 ============ */
+var audioCtx=null;
+function beep(freqFrom,freqTo,dur,type,vol,delay){
+  if(!soundOn)return;
+  try{
+    if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==="suspended")audioCtx.resume();
+    var t=audioCtx.currentTime+(delay||0);
+    var o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.type=type||"sine";o.frequency.setValueAtTime(freqFrom,t);
+    o.frequency.exponentialRampToValueAtTime(Math.max(30,freqTo),t+dur);
+    g.gain.setValueAtTime(vol||0.12,t);g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+    o.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+dur+0.02);
+  }catch(e){}
+}
+function sndSquish(){beep(320,90,0.18,"sine",0.16);}
+function sndPop(){beep(500,900,0.12,"triangle",0.14);}
+function sndStretch(){beep(200,700,0.3,"sine",0.1);}
+function sndEvent(){[660,880,1100].forEach(function(f,i){beep(f,f,0.16,"triangle",0.12,i*0.09);});}
+function sndEnd(){[523,659,784,1046].forEach(function(f,i){beep(f,f,0.25,"triangle",0.13,i*0.13);});}
+
+/* ============ 描画 ============ */
+var $=function(id){return document.getElementById(id);};
+function fmt(n){return n.toLocaleString("ja-JP");}
+function blobPath(){
+  // 少し歪んだ丸（ねりけしっぽい形）
+  var pts=[],cx=100,cy=102;
+  var radii=[76,80,74,79,82,75,78,81,73,77];
+  for(var i=0;i<10;i++){
+    var a=i/10*Math.PI*2-Math.PI/2;
+    pts.push([cx+Math.cos(a)*radii[i],cy+Math.sin(a)*radii[i]*0.94]);
+  }
+  var d="M"+((pts[0][0]+pts[9][0])/2)+","+((pts[0][1]+pts[9][1])/2);
+  for(var j=0;j<10;j++){
+    var p=pts[j],q=pts[(j+1)%10];
+    d+=" Q"+p[0].toFixed(1)+","+p[1].toFixed(1)+" "+((p[0]+q[0])/2).toFixed(1)+","+((p[1]+q[1])/2).toFixed(1);
+  }
+  return d+" Z";
+}
+function renderBlob(){
+  var rgb=displayRgb(S),fill="rgb("+rgb[0]+","+rgb[1]+","+rgb[2]+")";
+  var sh=shares(S),form=formOf(S);
+  function shade(f){return "rgb("+rgb.map(function(v){return Math.max(0,Math.min(255,Math.round(v*f)));}).join(",")+")";}
+  function mixW(f){return "rgb("+rgb.map(function(v){return Math.round(v+(255-v)*f);}).join(",")+")";}
+  var dark=shade(0.72),light=mixW(0.55);
+  /* なめらかなグラデーション：2番目に多い色があれば、境目なく溶け込む */
+  var ids=Object.keys(sh).sort(function(a,b){return sh[b]-sh[a];});
+  var gradEnd=shade(0.88);
+  if(ids.length>1&&sh[ids[1]]>=0.08){
+    var c2=hexRgb(COLOR_BY_ID[ids[1]].hex);
+    gradEnd="rgb("+rgb.map(function(v,i){return Math.round(v*0.55+c2[i]*0.45);}).join(",")+")";
+  }
+  function E(cx,cy,rx,ry,fillC,op,rot){return '<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+rx+'" ry="'+ry+'" fill="'+fillC+'"'+(op!=null?' opacity="'+op+'"':"")+(rot?' transform="rotate('+rot+' '+cx+' '+cy+')"':"")+'/>';}
+  function C(cx,cy,r,fillC,op){return E(cx,cy,r,r,fillC,op);}
+  function P(d,fillC,stroke,sw,op){return '<path d="'+d+'" fill="'+(fillC||"none")+'"'+(stroke?' stroke="'+stroke+'" stroke-width="'+(sw||3)+'" stroke-linecap="round" stroke-linejoin="round"':"")+(op!=null?' opacity="'+op+'"':"")+'/>';}
+  function whiskers(y){return P("M80,"+y+" L46,"+(y-7),"none","#8a7f78",2.5)+P("M80,"+(y+7)+" L48,"+(y+10),"none","#8a7f78",2.5)+
+    P("M120,"+y+" L154,"+(y-7),"none","#8a7f78",2.5)+P("M120,"+(y+7)+" L152,"+(y+10),"none","#8a7f78",2.5);}
+  function scales(rows){var out="";rows.forEach(function(y,i){for(var x=54+(i%2)*14;x<=138;x+=28)
+    out+=P("M"+x+","+y+" Q"+(x+14)+","+(y-11)+" "+(x+28)+","+y,"none","rgba(0,0,0,0.14)",3);});return out;}
+  var behind="",pattern="",front="",facePlate="",mouthOverride=null,eyeY=102,eyeDX=29,cheekDX=44;
+  /* シルエット自体を動物らしく（練り消しなので形は自由） */
+  var bodyD=blobPath();
+  var BODY={
+    nezumi:"M100,184 C88,169 34,153 26,104 C19,61 52,27 100,27 C148,27 181,61 174,104 C166,153 112,169 100,184 Z",
+    ushi:"M40,56 C40,37 64,27 100,27 C136,27 160,37 160,56 L167,116 C170,155 141,179 100,179 C59,179 30,155 33,116 Z",
+    tora:"M100,25 C134,25 157,43 165,70 L183,83 L168,97 L185,113 L166,123 C161,156 135,179 100,179 C65,179 39,156 34,123 L15,113 L32,97 L17,83 L35,70 C43,43 66,25 100,25 Z",
+    usagi:"M100,46 C137,46 158,81 156,121 C154,158 132,181 100,181 C68,181 46,158 44,121 C42,81 63,46 100,46 Z",
+    tatsu:"M54,68 C54,39 79,25 109,29 C142,33 163,57 159,90 L174,117 C178,139 159,154 132,152 L97,147 C65,143 45,118 47,87 Z",
+    hebi:"M100,16 C131,16 150,37 148,63 C146,89 127,104 100,104 C73,104 54,89 52,63 C50,37 69,16 100,16 Z",
+    uma:"M64,36 C64,23 136,23 136,36 L145,108 C148,149 132,184 100,184 C68,184 52,149 55,108 Z",
+    saru:"M100,27 C143,27 168,58 166,102 C164,145 137,177 100,177 C63,177 36,145 34,102 C32,58 57,27 100,27 Z",
+    tori:"M100,32 C139,32 164,68 162,111 C160,152 134,181 100,181 C66,181 40,152 38,111 C36,68 61,32 100,32 Z",
+    inu:"M100,27 C140,27 163,56 161,99 C159,143 134,178 100,178 C66,178 41,143 39,99 C37,56 60,27 100,27 Z",
+    inoshishi:"M46,62 C58,34 82,25 100,25 C118,25 142,34 154,62 L168,112 C172,148 140,176 100,176 C60,176 28,148 32,112 Z"
+  };
+  if(BODY[form])bodyD=BODY[form];
+  if(form==="hitsuji"){
+    var hp=[];for(var hi=0;hi<16;hi++){var ha=hi/16*Math.PI*2;hp.push([100+Math.cos(ha)*76,104+Math.sin(ha)*71]);}
+    bodyD="M"+hp[0][0].toFixed(1)+","+hp[0][1].toFixed(1);
+    for(var hj=0;hj<16;hj++){var hm=(hj+0.5)/16*Math.PI*2;
+      bodyD+=" Q"+(100+Math.cos(hm)*89).toFixed(1)+","+(104+Math.sin(hm)*84).toFixed(1)+" "+hp[(hj+1)%16][0].toFixed(1)+","+hp[(hj+1)%16][1].toFixed(1);}
+    bodyD+=" Z";
+  }
+  switch(form){
+    case "nezumi":
+      behind=P("M158,158 Q202,152 196,106 Q192,78 172,84","none","#f2a7bb",8)+
+        C(47,40,27,dark)+C(47,40,15,"#f7c8d8")+C(153,40,27,dark)+C(153,40,15,"#f7c8d8")+
+        E(64,182,17,8,dark)+E(136,182,17,8,dark);
+      front=E(100,140,21,24,light,0.95)+C(100,158,7,"#f06a8a")+whiskers(146);
+      mouthOverride=P("M90,166 Q100,172 110,166","none","#4a3f3a",3.5)+
+        '<rect x="94" y="169" width="12" height="11" rx="3" fill="#ffffff" stroke="rgba(0,0,0,0.18)"/>'+
+        P("M100,169 L100,180","none","rgba(0,0,0,0.18)",2);
+      break;
+    case "ushi":
+      behind=P("M46,58 Q10,48 20,12 Q40,32 60,40 Z","#f3e5c3","rgba(0,0,0,0.15)",2)+
+        P("M154,58 Q190,48 180,12 Q160,32 140,40 Z","#f3e5c3","rgba(0,0,0,0.15)",2)+
+        E(28,88,20,11,dark,null,-28)+E(172,88,20,11,dark,null,28)+
+        E(62,184,15,8,dark)+E(138,184,15,8,dark);
+      pattern=E(54,74,25,17,"#3c3f4a",0.24,-20)+E(150,104,20,26,"#3c3f4a",0.20,12);
+      front=C(82,42,13,light,0.9)+C(100,36,15,light,0.9)+C(118,42,13,light,0.9)+
+        E(100,140,38,26,"#f6c9c4")+C(86,138,5,"#8a4a44")+C(114,138,5,"#8a4a44")+
+        '<circle cx="100" cy="163" r="10" fill="none" stroke="#e8b93c" stroke-width="4.5"/>';
+      mouthOverride="";
+      break;
+    case "tora":
+      behind=P("M160,152 Q202,140 194,96","none",dark,13)+
+        P("M186,112 L200,106 M190,130 L203,126","none","#4a3428",5,0.55)+
+        C(50,38,22,dark)+C(50,38,12,"#f7c8d8")+C(150,38,22,dark)+C(150,38,12,"#f7c8d8")+
+        E(62,183,16,8,dark)+E(138,183,16,8,dark);
+      pattern=P("M100,30 L100,58","none","#4a3428",6,0.5)+P("M74,37 Q81,52 79,67","none","#4a3428",6,0.5)+
+        P("M126,37 Q119,52 121,67","none","#4a3428",6,0.5)+
+        P("M30,92 Q50,97 62,108","none","#4a3428",6,0.45)+P("M170,92 Q150,97 138,108","none","#4a3428",6,0.45)+
+        P("M38,140 Q55,137 66,147","none","#4a3428",6,0.45)+P("M162,140 Q145,137 134,147","none","#4a3428",6,0.45);
+      front=E(100,137,28,18,"#fff7ea",0.95)+P("M91,124 L109,124 L100,135 Z","#c94f5e")+whiskers(134);
+      mouthOverride=P("M88,142 Q100,150 112,142","none","#4a3f3a",3.5);
+      break;
+    case "usagi":
+      behind=E(64,16,16,39,dark,null,-11)+E(64,18,7.5,29,"#f7c8d8",null,-11)+
+        E(136,16,16,39,dark,null,11)+E(136,18,7.5,29,"#f7c8d8",null,11)+
+        C(164,152,17,"#fff6e6")+E(66,184,20,9,dark)+E(134,184,20,9,dark);
+      front=E(100,138,23,16,light,0.95)+P("M93,126 L107,126 L100,135 Z","#f06a8a")+whiskers(134)+
+        P("M60,182 L60,188 M72,182 L72,188 M128,182 L128,188 M140,182 L140,188","none","rgba(0,0,0,0.2)",2.5);
+      mouthOverride=P("M90,141 Q100,148 110,141","none","#4a3f3a",3.5)+
+        '<rect x="94" y="145" width="12" height="12" rx="3" fill="#ffffff" stroke="rgba(0,0,0,0.18)"/>'+
+        P("M100,145 L100,157","none","rgba(0,0,0,0.18)",2);
+      break;
+    case "tatsu":
+      behind=P("M66,124 C22,138 26,184 76,187 C120,189 146,166 126,144","none","rgba(0,0,0,0.16)",41)+
+        P("M66,124 C22,138 26,184 76,187 C120,189 146,166 126,144","none",fill,37)+
+        P("M44,150 Q58,162 76,163 M92,184 Q104,172 108,158","none","rgba(255,255,255,0.55)",5)+
+        P("M30,168 L8,158 L16,184 L2,190 L30,196 Z","#2e9e8f")+
+        C(44,62,20,"#2e9e8f")+C(66,37,22,"#2e9e8f")+C(99,28,24,"#2e9e8f")+C(132,37,22,"#2e9e8f")+C(155,62,20,"#2e9e8f")+
+        P("M63,43 Q50,16 34,9 M53,28 Q43,26 36,32","none","#f0c75e",6)+
+        P("M137,43 Q150,16 166,9 M147,28 Q157,26 164,32","none","#f0c75e",6)+
+        P("M38,108 Q2,94 12,58 Q36,74 47,92 Z","#7fd1c0","rgba(0,0,0,0.12)",2,0.92)+
+        P("M163,104 Q198,88 188,54 Q165,71 155,89 Z","#7fd1c0","rgba(0,0,0,0.12)",2,0.92);
+      pattern=scales([70]);
+      front=E(100,133,34,19,light,0.95)+C(90,127,4,"#4a3f3a")+C(110,127,4,"#4a3f3a")+
+        P("M74,128 Q44,116 30,130","none","#f3e5c3",3.5)+P("M126,128 Q156,116 170,130","none","#f3e5c3",3.5)+
+        P("M80,145 L89,145 L84,158 Z","#ffffff")+P("M111,145 L120,145 L115,158 Z","#ffffff")+
+        E(52,168,13,9,dark,null,-20)+E(148,168,13,9,dark,null,20);
+      mouthOverride=P("M80,140 Q100,150 120,140","none","#4a3f3a",3.5);
+      break;
+    case "hebi":
+      eyeY=60;eyeDX=25;cheekDX=37;
+      behind=E(100,174,80,24,dark)+E(100,152,66,22,fill)+E(100,132,52,19,dark)+
+        P("M172,168 Q200,164 196,138 Q193,120 178,126","none",dark,11)+
+        P("M52,146 Q100,160 148,146 M62,168 Q100,180 138,168","none","rgba(255,255,255,0.35)",4);
+      pattern=P("M70,34 Q82,25 94,34 M106,34 Q118,25 130,34","none","rgba(0,0,0,0.14)",3);
+      front=C(91,82,3.2,"#4a3f3a")+C(109,82,3.2,"#4a3f3a")+
+        P("M100,94 L100,112 M100,112 L90,124 M100,112 L110,124","none","#e14b5a",4);
+      mouthOverride=P("M86,90 Q100,97 114,90","none","#4a3f3a",3.5);
+      break;
+    case "uma":
+      eyeY=86;eyeDX=24;cheekDX=36;
+      behind=C(128,24,20,"#7a4a2b")+C(150,42,21,"#7a4a2b")+C(163,68,20,"#7a4a2b")+
+        C(168,97,18,"#7a4a2b")+C(166,126,16,"#7a4a2b")+C(158,152,14,"#7a4a2b")+
+        P("M68,42 L56,8 L88,32 Z",dark)+P("M132,42 L144,8 L112,32 Z",dark)+
+        P("M70,34 L63,17 L80,29 Z","#f7c8d8")+P("M130,34 L137,17 L120,29 Z","#f7c8d8")+
+        P("M150,160 Q184,176 174,202","none","#7a4a2b",13);
+      pattern=P("M100,44 L100,118","none","rgba(255,255,255,0.5)",13);
+      front=C(76,38,16,"#7a4a2b")+C(100,32,18,"#7a4a2b")+C(124,38,16,"#7a4a2b")+
+        E(100,150,27,24,light,0.95)+C(89,148,4.5,"#4a3f3a")+C(111,148,4.5,"#4a3f3a");
+      mouthOverride=P("M89,165 Q100,171 111,165","none","#4a3f3a",3.5);
+      break;
+    case "hitsuji":
+      behind=E(24,102,18,11,"#8a6f5c",null,-32)+E(176,102,18,11,"#8a6f5c",null,32)+
+        E(70,188,13,8,"#8a6f5c")+E(130,188,13,8,"#8a6f5c");
+      facePlate=E(100,112,46,44,"#a9836a",0.97);
+      front=C(58,56,19,"#fff6e6",0.98)+C(82,43,21,"#fff6e6",0.98)+C(108,43,21,"#fff6e6",0.98)+C(134,56,19,"#fff6e6",0.98)+
+        C(68,72,16,"#fff6e6",0.95)+C(132,72,16,"#fff6e6",0.95);
+      break;
+    case "saru":
+      behind=P("M158,156 Q202,148 196,112 Q192,90 174,97","none",dark,9)+
+        C(26,100,25,dark)+C(26,100,14,"#f2c9a4")+C(174,100,25,dark)+C(174,100,14,"#f2c9a4")+
+        E(62,183,16,8,dark)+E(138,183,16,8,dark);
+      facePlate=P("M100,52 C122,40 152,58 150,92 C148,118 132,128 126,144 C120,162 80,162 74,144 C68,128 52,118 50,92 C48,58 78,40 100,52 Z","#f7dcbc",null,0,0.97);
+      front=C(100,30,14,dark)+E(100,140,29,18,"#f2c9a4")+C(92,136,3.2,"#8a5a3b")+C(108,136,3.2,"#8a5a3b");
+      mouthOverride=P("M86,148 Q100,156 114,148","none","#4a3f3a",3.5);
+      break;
+    case "tori":
+      behind=E(34,52,13,36,dark,null,-32)+E(58,38,13,38,dark,null,-14)+
+        E(142,38,13,38,dark,null,14)+E(166,52,13,36,dark,null,32)+
+        P("M84,182 L84,196 M76,196 L92,196 M116,182 L116,196 M108,196 L124,196","none","#f59a23",5);
+      pattern=P("M56,152 Q68,162 80,152 M120,152 Q132,162 144,152","none","rgba(0,0,0,0.13)",3);
+      front=E(30,124,17,34,dark,null,-20)+E(170,124,17,34,dark,null,20)+
+        P("M24,106 Q36,124 30,146 M176,106 Q164,124 170,146","none","rgba(255,255,255,0.4)",3.5)+
+        C(81,34,14,"#e14b5a")+C(100,24,16,"#e14b5a")+C(119,34,14,"#e14b5a")+
+        P("M82,116 L118,116 L100,144 Z","#f59a23","rgba(0,0,0,0.15)",2)+
+        P("M84,128 L116,128","none","rgba(0,0,0,0.18)",2.5)+E(100,154,10,13,"#e14b5a");
+      mouthOverride="";
+      break;
+    case "inoshishi":
+      behind=P("M50,58 L60,18 L74,44 L87,10 L99,38 L111,10 L124,44 L137,18 L149,58 Q100,30 50,58 Z","#5c4033")+
+        P("M56,52 L42,20 L76,40 Z",dark)+P("M144,52 L158,20 L124,40 Z",dark)+
+        P("M162,154 Q192,148 188,122","none",dark,7)+E(62,183,16,8,dark)+E(138,183,16,8,dark);
+      pattern=P("M42,98 L62,107 M42,128 L62,133 M158,98 L138,107 M158,128 L138,133","none","rgba(0,0,0,0.18)",4);
+      front=C(100,136,22,"#c98a7a")+E(100,136,14,11,"#e0a894")+C(93,136,3.8,"#6b3a30")+C(107,136,3.8,"#6b3a30")+
+        P("M68,150 Q56,126 70,110 Q80,130 82,148 Z","#fff7ea","rgba(0,0,0,0.15)",2)+
+        P("M132,150 Q144,126 130,110 Q120,130 118,148 Z","#fff7ea","rgba(0,0,0,0.15)",2);
+      mouthOverride="";
+      break;
+    case "inu":
+      behind=E(40,96,17,44,"#8a5a3b",null,10)+E(160,96,17,44,"#8a5a3b",null,-10)+
+        P("M158,150 Q196,138 190,104","none",dark,12)+
+        E(62,183,17,8,dark)+E(138,183,17,8,dark);
+      pattern=E(132,88,27,24,"#8a5a3b",0.38);
+      front=E(100,137,29,19,"#fff7ea",0.95)+E(100,125,11,7.5,"#3c3f4a")+E(100,154,8.5,11,"#f78fb8")+
+        P("M62,182 L62,188 M74,182 L74,188 M126,182 L126,188 M138,182 L138,188","none","rgba(0,0,0,0.2)",2.5);
+      mouthOverride=P("M85,140 Q100,149 115,140","none","#4a3f3a",3.5);
+      break;
+    default: /* ふつうのねりけし */
+      front=E(52,150,13,9,dark,0.55,-24)+E(148,150,13,9,dark,0.55,24);
+      break;
+  }
+  var lx=100-eyeDX,rx=100+eyeDX,mouth,eyes,my=eyeY+22;
+  if(S.turb>=70){ /* ぐったり */
+    mouth='<path d="M88 '+(my+6)+' Q100 '+(my-2)+' 112 '+(my+6)+'" stroke="#4a3f3a" stroke-width="3.5" fill="none" stroke-linecap="round"/>';
+    eyes='<path d="M'+(lx-5)+' '+(eyeY-2)+' l10 6 M'+(lx+5)+' '+(eyeY-2)+' l-10 6" stroke="#4a3f3a" stroke-width="3.5" stroke-linecap="round"/>'+
+         '<path d="M'+(rx-5)+' '+(eyeY-2)+' l10 6 M'+(rx+5)+' '+(eyeY-2)+' l-10 6" stroke="#4a3f3a" stroke-width="3.5" stroke-linecap="round"/>';
+  }else if(S.buff>1){ /* ねむい */
+    mouth='<ellipse cx="100" cy="'+(my+4)+'" rx="6" ry="7.5" fill="#4a3f3a"/>';
+    eyes='<path d="M'+(lx-7)+' '+eyeY+' Q'+lx+' '+(eyeY+5)+' '+(lx+7)+' '+eyeY+'" stroke="#4a3f3a" stroke-width="3.5" fill="none" stroke-linecap="round"/>'+
+         '<path d="M'+(rx-7)+' '+eyeY+' Q'+rx+' '+(eyeY+5)+' '+(rx+7)+' '+eyeY+'" stroke="#4a3f3a" stroke-width="3.5" stroke-linecap="round"/>';
+  }else if(S.clean>=80){ /* きらきら */
+    mouth='<path d="M86 '+my+' Q100 '+(my+14)+' 114 '+my+'" stroke="#4a3f3a" stroke-width="4" fill="none" stroke-linecap="round"/>';
+    eyes='<circle cx="'+lx+'" cy="'+eyeY+'" r="6" fill="#4a3f3a"/><circle cx="'+rx+'" cy="'+eyeY+'" r="6" fill="#4a3f3a"/>'+
+         '<circle cx="'+(lx+2.5)+'" cy="'+(eyeY-2.5)+'" r="2.2" fill="#fff"/><circle cx="'+(rx+2.5)+'" cy="'+(eyeY-2.5)+'" r="2.2" fill="#fff"/>';
+  }else{
+    mouth='<path d="M88 '+(my+2)+' Q100 '+(my+12)+' 112 '+(my+2)+'" stroke="#4a3f3a" stroke-width="3.5" fill="none" stroke-linecap="round"/>';
+    eyes='<circle cx="'+lx+'" cy="'+eyeY+'" r="5.2" fill="#4a3f3a"/><circle cx="'+rx+'" cy="'+eyeY+'" r="5.2" fill="#4a3f3a"/>'+
+         '<circle cx="'+(lx+2)+'" cy="'+(eyeY-2)+'" r="1.8" fill="#fff"/><circle cx="'+(rx+2)+'" cy="'+(eyeY-2)+'" r="1.8" fill="#fff"/>';
+  }
+  if(mouthOverride!==null)mouth=mouthOverride;
+  $("blobSvg").innerHTML=
+    '<ellipse cx="100" cy="190" rx="64" ry="9" fill="rgba(60,50,30,0.18)"/>'+behind+
+    '<defs><linearGradient id="blobGrad" x1="0" y1="0" x2="1" y2="1">'+
+    '<stop offset="0" stop-color="'+light+'"/><stop offset="0.52" stop-color="'+fill+'"/>'+
+    '<stop offset="1" stop-color="'+gradEnd+'"/></linearGradient>'+
+    '<clipPath id="blobClip"><path d="'+bodyD+'"/></clipPath></defs>'+
+    '<path d="'+bodyD+'" fill="url(#blobGrad)" stroke="rgba(0,0,0,0.14)" stroke-width="2.5"/>'+
+    '<g clip-path="url(#blobClip)">'+pattern+
+    '<ellipse cx="70" cy="'+(form==="hebi"?34:58)+'" rx="36" ry="17" fill="#ffffff" opacity="0.30" transform="rotate(-24 70 '+(form==="hebi"?34:58)+')"/></g>'+
+    facePlate+
+    '<ellipse cx="'+(100-cheekDX)+'" cy="'+(eyeY+18)+'" rx="11" ry="6.5" fill="#f78fb8" opacity="0.5"/>'+
+    '<ellipse cx="'+(100+cheekDX)+'" cy="'+(eyeY+18)+'" rx="11" ry="6.5" fill="#f78fb8" opacity="0.5"/>'+
+    eyes+front+mouth;
+  /* 体積の立方根で直径を決める：消しカス1gで約29px（点に近い小ささ）、あめ玉5gで約50px、メロン級240gで約182px */
+  var d=Math.max(29,Math.min(212,50*Math.cbrt(S.size/5)));
+  var wrap=$("blobWrap");wrap.style.width=d+"px";wrap.style.height=d+"px";
+  /* 小さいうちは本体とかけらを少し下にずらし、名前プレート／バッジの下に隠れないようにする。
+     育つにつれて（〜16g）少しずつ中心へ戻る。狭い画面ではプレートが中心に寄るぶん多めにずらす */
+  var stageW=$("stage").clientWidth||360;
+  var shift=Math.max(0,Math.min(1,(16-S.size)/15))*(stageW<340?26:18);
+  wrap.style.marginTop=(shift*2)+"px";
+  /* 消しカス時代のかけらは、あめ玉サイズ（5g）に近づくにつれて集まって消える */
+  var crumbs=$("crumbField");
+  crumbs.style.top="calc(50% + "+shift.toFixed(1)+"px)";
+  crumbs.style.opacity=S.size<6?Math.max(0,Math.min(1,(6-S.size)/5)).toFixed(2):"0";
+  var ring=$("rainbowRing");
+  ring.style.width=(d+34)+"px";ring.style.height=(d+34)+"px";
+  var cb=colorBonus(S);ring.className=(cb.rainbow>=5&&cb.factor>0.3)?"on":"";
+}
+function render(){
+  var sc=score(S),bonus=colorBonus(S);
+  $("turnVal").textContent=mode==="threshold"?turn+" ターン目":turn+" / 30";
+  $("turnLabel").textContent=mode==="daily"?"デイリー "+dailyLabel():(mode==="threshold"?"閾値モード":"ターン");
+  $("scoreVal").textContent=fmt(sc);
+  $("bestVal").textContent=best[mode]>0?fmt(best[mode]):"—";
+  $("petName").textContent="🍡 "+displayName();$("colorName").textContent=colorName(S);
+  $("sizeVal").textContent=Math.round(S.size)+"g";
+  var stIdx=sizeStageIdx(S.size),st=SIZE_STAGES[stIdx];
+  $("sizeCmp").textContent=st.emoji+" "+st.label;
+  $("sizeNext").textContent=stIdx<SIZE_STAGES.length-1
+    ?"あと"+Math.max(1,Math.ceil(SIZE_STAGES[stIdx+1].g-S.size))+"gで "+SIZE_STAGES[stIdx+1].emoji+" "+SIZE_STAGES[stIdx+1].label
+    :"🍉 すいか級の大きさ！";
+  var fd=FORM_BY_ID[formOf(S)];
+  $("formName").textContent=formLabel(fd);
+  $("formBonus").textContent=fd.id==="normal"?"干支条件は図鑑で":fd.bonus+" ×"+fd.mult.toFixed(2);
+  $("dexCnt").textContent=Object.keys(dexSet).length+"/12";
+  var badge=$("bonusBadge");
+  if(bonus.label){badge.textContent=bonus.label;badge.className="show"+(bonus.kind==="pure"?" pure":"");}
+  else{badge.textContent="🧩 ビルドなし ×1.00";badge.className="show none";}
+  $("buffBadge").className=S.buff>1?"show":"";
+  if(S.kneadBoost>0){$("buffBadge").textContent="👐 こね効果1.5倍（あと"+S.kneadBoost+"）"+(S.buff>1?"・次の効果×2":"");$("buffBadge").className="show";}
+  else $("buffBadge").textContent="🔥 次の効果 ×2";
+  $("barClean").style.width=S.clean+"%";$("valClean").textContent=Math.round(S.clean)+" ×"+(0.5+S.clean/100).toFixed(2);
+  $("barStretch").style.width=S.stretch+"%";$("valStretch").textContent=Math.round(S.stretch)+" ×"+(0.5+S.stretch/100).toFixed(2);
+  $("barHard").style.width=S.hard+"%";
+  $("valHard").textContent=Math.round(S.hard)+" "+(S.hard<30?"やわ":S.hard>72?"かたい！":S.hard>55?"かため":"ふつう");
+  $("barTurb").style.width=S.turb+"%";
+  $("valTurb").textContent=Math.round(S.turb)+" "+(S.turb>=70?"濁り強！":S.turb>50?"濁り注意":"すっきり");
+  // 配合チップ＋虹色ヒント
+  var sh=shares(S),html="";
+  Object.keys(sh).filter(function(id){return sh[id]>=0.02;})
+    .sort(function(a,b){return sh[b]-sh[a];})
+    .forEach(function(id){
+      html+='<span class="compChip"><i style="background:'+COLOR_BY_ID[id].hex+'"></i>'+COLOR_BY_ID[id].name+" "+Math.round(sh[id]*100)+"%</span>";
+    });
+  var hint="",bi=bonus.info;
+  if(bonus.kind!=="none"&&bonus.factor<0.99)hint="🌫️ 濁りで色ボーナスが弱まってる（こねる・ちぎるで回復）";
+  else if(bonus.kind!=="none")hint=bonus.name+"中！（濁り50以下で満額）";
+  else{
+    var pairNames=bi.pair?COLOR_BY_ID[bi.pair.ids[0]].name+"+"+COLOR_BY_ID[bi.pair.ids[1]].name:"";
+    var opts=[
+      {p:bi.maxShare/0.70,t:"🎯 単色ビルドまで支配色あと"+Math.max(1,Math.ceil((0.70-bi.maxShare)*100))+"%"},
+      {p:bi.rainbow/5,t:"🌈 虹色ビルドまであと"+(5-bi.rainbow)+"色（各10%以上）"},
+      {p:bi.pair?bi.pair.combined/0.60:0,t:"⚖️ 補色ビルド（"+pairNames+"）合計"+Math.round((bi.pair?bi.pair.combined:0)*100)+"%／60%で発動"}
+    ].sort(function(a,b){return b.p-a.p;});
+    hint=opts[0].t;
+  }
+  html+='<span>'+hint+"</span>";
+  $("compRow").innerHTML=html;
+  // 閾値バー
+  var tb=$("targetBar");
+  if(mode==="threshold"&&playing){
+    var nextCheck=Math.ceil(turn/5)*5,target=thresholdFor(nextCheck);
+    tb.className="show";
+    $("targetTxt").textContent="🎯 "+nextCheck+"ターン目の目標 "+fmt(target)+"点（あと"+(nextCheck-turn+1)+"ターン）";
+    $("targetFill").style.width=Math.min(100,sc/target*100)+"%";
+  }else tb.className="";
+  $("rerollCnt").textContent="×"+rerolls;
+  $("cutCnt").textContent="×"+cuts;
+  $("rerollBtn").disabled=!playing||rerolls<=0;
+  $("cutBtn").disabled=!playing||cuts<=0;
+  renderBlob();
+}
+function dailyLabel(){
+  var d=todayJST().split("-");return Number(d[1])+"/"+Number(d[2]);
+}
+function floatText(txt,color){
+  var el=document.createElement("div");
+  el.className="floatTxt";el.textContent=txt;el.style.color=color||"var(--accent)";
+  el.style.left=(38+Math.random()*24)+"%";el.style.top="30%";
+  $("stage").appendChild(el);
+  setTimeout(function(){el.remove();},1200);
+}
+var toastTimer=null;
+function toast(txt){
+  var t=$("toast");t.textContent=txt;t.className="show";
+  clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.className="";},1900);
+}
+
+/* ============ ゲーム進行 ============ */
+var currentCands=[],isEventTurn=false;
+function clearFloats(){
+  document.querySelectorAll(".floatTxt").forEach(function(el){el.remove();});
+  clearTimeout(toastTimer);$("toast").className="";
+}
+function startGame(m){
+  clearFloats();
+  $("confirmOverlay").classList.remove("show");
+  mode=m;
+  document.querySelectorAll(".modes button").forEach(function(b){b.classList.toggle("on",b.dataset.mode===m);});
+  document.querySelectorAll(".modeCard").forEach(function(b){b.classList.toggle("on",b.dataset.mode===m);});
+  if(m==="daily")rng=mulberry32(hashStr("nerikeshi-daily-"+todayJST()));
+  else rng=mulberry32((Date.now()^Math.floor(Math.random()*1e9))>>>0);
+  S=newState();turn=1;rerolls=2;cuts=1;playing=true;runRiskWins=0;rankSubmitted=false;lastFinish=null;var ni=$("nameInput");if(ni&&ni.value.trim())setPetName(ni.value);
+  runForms=[];prevForm=formOf(S);recordForm(prevForm);maxStageIdx=sizeStageIdx(S.size);
+  $("startOverlay").classList.remove("show");
+  $("endOverlay").classList.remove("show");
+  $("log").textContent=m==="daily"?"デイリーチャレンジ！ 今日はみんな同じ候補だよ。":
+    m==="threshold"?"🧹 消しカス1gからスタート！ 5ターンごとの目標をクリアし続けよう！":"🧹 消しカス1gからスタート！ 大きく・きれいに・のびーるように育てよう！";
+  nextTurn();
+}
+function nextTurn(){
+  isEventTurn=(turn%10===0&&turn!==30); /* 30ターン目はイベントなし（閾値モードの40・50…はあり） */
+  currentCands=isEventTurn?genEvents(rng):genCandidates(rng);
+  renderCands();render();
+  if(isEventTurn){sndEvent();toast("🎉 イベント発生！");}
+}
+/* 候補カードへの影響予測：色ビルド */
+function buildHint(predState){
+  var cur=colorBonus(S),pred=colorBonus(predState);
+  if(pred.kind!=="none"&&pred.kind!==cur.kind&&pred.mult>cur.mult+0.005)
+    return pred.name+"になる！ ×"+pred.mult.toFixed(2);
+  if(pred.kind===cur.kind&&pred.mult>cur.mult+0.02)
+    return pred.name+"強化 ×"+pred.mult.toFixed(2);
+  var ci=cur.info,pi=pred.info;
+  if(pi.rainbow>ci.rainbow&&pi.rainbow<5)return "🌈 虹色まであと"+(5-pi.rainbow)+"色";
+  if(pi.maxShare>ci.maxShare+0.02&&pi.maxShare>=0.50&&pi.maxShare<0.70)
+    return "🎯 単色に近づく（支配色"+Math.round(pi.maxShare*100)+"%）";
+  if(pi.pair&&ci.pair&&pi.pair.combined>ci.pair.combined+0.03&&pi.pair.combined>=0.45&&
+     Math.min(pi.pair.a,pi.pair.b)>=0.12&&pi.pair.ratio>=0.35&&pred.kind!=="complementary")
+    return "⚖️ 補色ペアに近づく（"+COLOR_BY_ID[pi.pair.ids[0]].name+Math.round(pi.pair.a*100)+"%+"+COLOR_BY_ID[pi.pair.ids[1]].name+Math.round(pi.pair.b*100)+"%）";
+  if(cur.kind!=="none"&&pred.kind==="none")return "⚠️ "+cur.name+"が外れる";
+  return "";
+}
+function renderCands(){
+  var allMediocre=!isEventTurn&&currentCands.every(function(c){return MEDIOCRE_KINDS.indexOf(c.kind)>=0;});
+  $("candTitle").textContent=isEventTurn?"🎉 イベント！ どうする？":
+    allMediocre?"😖 全部微妙…！ 一番マシなのを選ぼう（候補更新もあり）":"どうする？ 3つから1つ選んでね";
+  $("candHint").textContent=isEventTurn?"":(((turn+1)%10===0&&(turn+1)!==30)?"次はイベント！":"");
+  var box=$("cands");box.innerHTML="";
+  var cur=score(S);
+  currentCands.forEach(function(c){
+    var info=candInfo(c);
+    var btn=document.createElement("button");
+    btn.className="cand"+(c.event?" event":"")+(c.kind==="risk"?" risk":(BAD_KINDS.indexOf(c.kind)>=0?" bad":""));
+    var predState=applyCandidate(S,c,true).state;
+    var predForm=formOf(predState),tf=(predForm!=="normal"&&predForm!==formOf(S))?FORM_BY_ID[predForm]:null;
+    var tfTxt=tf?"<br>"+tf.emoji+" "+tf.name+"に変身！":"";
+    var deltaHtml;
+    if(c.kind==="risk"){
+      var predR=score(predState)-cur,effRate=effectiveRiskRate(S,c);
+      deltaHtml='<span class="delta down">⚠️ 成功率'+Math.round(effRate*100)+"%"+
+        (effRate<c.rate-0.005?"（かたさ補正後）":"")+
+        "・報酬 ×"+(c.rewardMult||1).toFixed(1)+"・失敗で"+(RISK_DEFS[c.subtype].gameOver?"終了":"大幅減")+"</span>"+
+        '<span class="delta up">成功時 スコア +'+fmt(predR)+tfTxt+"</span>";
+    }else if(c.kind==="rest"||c.kind==="schoolRest"||c.kind==="evSleep"){
+      deltaHtml='<span class="delta up">次 ×2'+tfTxt+"</span>";
+    }else{
+      var pred=score(predState)-cur;
+      deltaHtml='<span class="delta '+(pred>=0?"up":"down")+'">スコア '+(pred>=0?"+":"")+fmt(pred)+tfTxt+"</span>";
+    }
+    var bh=buildHint(predState);
+    if(bh)deltaHtml+='<span class="delta build">'+bh+"</span>";
+    btn.innerHTML='<span class="icon'+(info.dot?" colorDot":"")+'"'+(info.dot?' style="background:'+info.dot+'"':"")+">"+info.icon+"</span>"+
+      '<span class="title">'+info.title+"</span>"+
+      (c.event?'<span class="story">'+c.story+"</span>":"")+
+      '<span class="desc">'+info.desc+"</span>"+deltaHtml;
+    btn.addEventListener("click",function(){choose(c);});
+    box.appendChild(btn);
+  });
+}
+function choose(c){
+  if(!playing)return;
+  var before=score(S),beforeSize=S.size;
+  var res=applyCandidate(S,c,false);
+  S=res.state;
+  var after=score(S);
+  $("log").textContent=res.msg;
+  var wrap=$("blobWrap");
+  wrap.classList.remove("squash","stretchy","pop");void wrap.offsetWidth;wrap.classList.add(res.anim);
+  if(c.event||c.kind==="add"||c.kind==="friendAdd")sndPop();
+  else if(res.anim==="stretchy")sndStretch();
+  else sndSquish();
+  var dSize=Math.round(S.size-beforeSize);
+  if(dSize!==0)floatText((dSize>0?"+":"")+dSize+"g",dSize>0?"var(--good)":"var(--bad)");
+  floatText((after>=before?"+":"")+fmt(after-before)+"点",after>=before?"var(--accent)":"var(--bad)");
+  if(res.gameOver){
+    beep(520,110,0.55,"sawtooth",0.08);
+    toast("💀 ゲームオーバー");
+    render();
+    finish(false,res.overReason+"（"+turn+"ターン目）",true);
+    return;
+  }
+  if(c.kind==="risk")runRiskWins++;
+  var tf=checkFormChange(true);checkAchievements();
+  if(tf)$("log").textContent=res.msg+" "+FORM_BY_ID[tf].emoji+" "+FORM_BY_ID[tf].name+"に変身した！";
+  var stUp=checkSizeStage(tf?1500:0);
+  if(stUp)$("log").textContent+=" "+stUp.emoji+" "+stUp.label+"の大きさになった！";
+  endTurn();
+}
+function endTurn(){
+  var sc=score(S);
+  if(mode==="threshold"&&turn%5===0){
+    var target=thresholdFor(turn);
+    if(sc<target){render();finish(false,"目標 "+fmt(target)+"点にとどかなかった…（"+turn+"ターン目）");return;}
+    toast("🎯 目標クリア！ "+fmt(sc)+"点");
+    sndEvent();
+  }
+  if(mode!=="threshold"&&turn>=30){render();finish(true,"30ターン育てきった！");return;}
+  turn++;
+  nextTurn();
+}
+function rankOf(sc){
+  for(var i=0;i<RANKS.length;i++)if(sc>=RANKS[i][0])return RANKS[i][1];
+  return RANKS[RANKS.length-1][1];
+}
+function finish(cleared,msg,gameOver){
+  playing=false;
+  checkAchievements();
+  var sc=score(S),bonus=colorBonus(S),fd=FORM_BY_ID[formOf(S)];
+  recordForm(fd.id);
+  if(sc>best[mode]){best[mode]=sc;saveBest();}
+  var modeName=mode==="normal"?"30ターン勝負":mode==="threshold"?"5ターン閾値（"+turn+"ターン生存）":"デイリーチャレンジ "+dailyLabel();
+  $("endMode").textContent=modeName+(gameOver?"・💀 ゲームオーバー":"");
+  $("endRank").textContent=rankOf(sc);
+  $("endForm").textContent="「"+displayName()+"」"+formLabel(fd);
+  lastFinish={score:sc,mode:mode,form:fd.id,size:Math.round(S.size),
+    stretch:Math.round(S.stretch),clean:Math.round(S.clean),rank:rankOf(sc),gameOver:!!gameOver};
+  $("rankSubmitMsg").textContent="";$("rankSubmitBtn").disabled=false;
+  if(!gameOver&&mode!=="threshold"&&turn>=30)unlockAch("safe");
+  if(sc>=10000)unlockAch("score10k");
+  $("endMsg").textContent=msg+(bonus.rainbow>=5?" 虹色に育ったね！🌈":"");
+  var sh=shares(S);
+  $("breakGrid").innerHTML=
+    "<div>大きさ<b>"+Math.round(S.size)+"g（"+sizeStage(S.size).emoji+" "+sizeStage(S.size).label+"）</b></div>"+
+    "<div>色<b>"+colorName(S)+"</b></div>"+
+    "<div>きれいさ<b>"+Math.round(S.clean)+"（×"+(0.5+S.clean/100).toFixed(2)+"）</b></div>"+
+    "<div>のび<b>"+Math.round(S.stretch)+"（×"+(0.5+S.stretch/100).toFixed(2)+"）</b></div>"+
+    "<div>かたさ<b>"+Math.round(S.hard)+"（"+(S.hard<30?"やわらかい":S.hard>72?"かたい":S.hard>55?"かため":"ふつう")+"）</b></div>"+
+    "<div>濁り・ビルド<b>"+Math.round(S.turb)+"・"+(bonus.label||"ビルドなし ×1.00")+"</b></div>"+
+    "<div>形態<b>"+fd.emoji+" "+fd.name+"（"+fd.bonus+" ×"+fd.mult.toFixed(2)+"）</b></div>"+
+    "<div>図鑑<b>"+Object.keys(dexSet).length+" / 12 形態</b></div>";
+  var compHtml="";
+  Object.keys(sh).filter(function(id){return sh[id]>=0.02;})
+    .sort(function(a,b){return sh[b]-sh[a];})
+    .forEach(function(id){
+      compHtml+='<span class="compChip"><i style="background:'+COLOR_BY_ID[id].hex+'"></i>'+COLOR_BY_ID[id].name+" "+Math.round(sh[id]*100)+"%</span>";
+    });
+  $("endComp").innerHTML=compHtml;
+  $("endForms").innerHTML=runForms.length?"<span>この回に出会った干支：</span>"+runForms.map(function(id){
+    return '<span class="formChip">'+FORM_BY_ID[id].emoji+" "+FORM_BY_ID[id].name+"</span>";
+  }).join(""):"<span>この回は干支に変身しなかった（条件は図鑑で）</span>";
+  lastResultText="🍡 ねりけし育成「"+displayName()+"」（"+modeName+(gameOver?"・💀ゲームオーバー":"")+"）\n"+rankOf(sc)+" "+fmt(sc)+"点\n"+
+    formLabel(fd)+"・大きさ"+Math.round(S.size)+"g（"+sizeStage(S.size).emoji+" "+sizeStage(S.size).label+"）・"+colorName(S)+"・きれいさ"+Math.round(S.clean)+"・のび"+Math.round(S.stretch)+
+    "\n図鑑 "+Object.keys(dexSet).length+"/12"+(gameOver?"\n"+msg:"");
+  render();
+  // スコアカウントアップ
+  var el=$("endScore"),start=null;
+  function step(ts){
+    if(!start)start=ts;
+    var p=Math.min(1,(ts-start)/900);
+    el.textContent=fmt(Math.round(sc*(1-Math.pow(1-p,3))))+"点";
+    if(p<1)requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+  setTimeout(function(){$("endOverlay").classList.add("show");sndEnd();},650);
+}
+
+/* ============ 操作 ============ */
+var pendingMode=null;
+function modeLabel(m){return m==="normal"?"30ターン勝負":m==="threshold"?"5ターン閾値":"デイリーチャレンジ";}
+document.querySelectorAll(".modes button").forEach(function(b){
+  b.addEventListener("click",function(){
+    var m=b.dataset.mode;
+    if(playing){
+      pendingMode=m;
+      $("confirmMsg").textContent="いま育てているねりけしは最初からになります。「"+modeLabel(m)+"」でリスタートする？";
+      $("confirmOverlay").classList.add("show");
+    }else startGame(m);
+  });
+});
+$("confirmOkBtn").addEventListener("click",function(){
+  var m=pendingMode;pendingMode=null;
+  if(m)startGame(m);else $("confirmOverlay").classList.remove("show");
+});
+$("confirmCancelBtn").addEventListener("click",function(){
+  pendingMode=null;$("confirmOverlay").classList.remove("show");
+});
+$("confirmOverlay").addEventListener("click",function(e){
+  if(e.target===$("confirmOverlay")){pendingMode=null;$("confirmOverlay").classList.remove("show");}
+});
+document.querySelectorAll(".modeCard").forEach(function(b){
+  b.addEventListener("click",function(){
+    mode=b.dataset.mode;
+    document.querySelectorAll(".modeCard").forEach(function(x){x.classList.toggle("on",x===b);});
+    document.querySelectorAll(".modes button").forEach(function(x){x.classList.toggle("on",x.dataset.mode===mode);});
+  });
+});
+$("startBtn").addEventListener("click",function(){sndPop();startGame(mode);});
+$("againBtn").addEventListener("click",function(){startGame(mode);});
+$("toStartBtn").addEventListener("click",function(){
+  $("endOverlay").classList.remove("show");$("startOverlay").classList.add("show");
+});
+$("copyBtn").addEventListener("click",function(){
+  var btn=$("copyBtn");
+  function done(){btn.textContent="✅ コピーした！";setTimeout(function(){btn.textContent="📋 結果をコピー";},1600);}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(lastResultText).then(done).catch(done);
+  }else done();
+});
+$("rerollBtn").addEventListener("click",function(){
+  if(!playing||rerolls<=0)return;
+  rerolls--;
+  currentCands=isEventTurn?genEvents(rng):genCandidates(rng);
+  $("log").textContent="候補を更新した！";
+  sndPop();renderCands();render();
+});
+$("cutBtn").addEventListener("click",function(){
+  if(!playing||cuts<=0)return;
+  cuts--;
+  var before=score(S);
+  scaleComp(S,S.size*0.95);
+  var ids=Object.keys(S.comp).sort(function(a,b){return S.comp[a]-S.comp[b];}),remain=S.size*0.05;
+  ids.forEach(function(id){if(remain<=0)return;var take=Math.min(S.comp[id]*0.85,remain);S.comp[id]-=take;remain-=take;});
+  S.turb=clamp(S.turb-30);S.clean=clamp(S.clean+10);S.marble=Math.max(0,S.marble-0.3);
+  $("log").textContent="濁りカット！ 濁った部分を切り取ってすっきり。";
+  var tfC=checkFormChange(true);
+  if(tfC)$("log").textContent+=" "+FORM_BY_ID[tfC].emoji+" "+FORM_BY_ID[tfC].name+"に変身した！";
+  var wrap=$("blobWrap");wrap.classList.remove("squash");void wrap.offsetWidth;wrap.classList.add("squash");
+  sndSquish();
+  floatText((score(S)>=before?"+":"")+fmt(score(S)-before)+"点","var(--accent)");
+  renderCands();render();
+});
+/* 図鑑 */
+function renderDex(){
+  var cur=formOf(S),n=Object.keys(dexSet).length;
+  $("dexSub").textContent="出会った形態 "+n+" / 12"+(n>=12?"　🎉 コンプリート！":"　条件をねらって変身させよう");
+  $("dexGrid").innerHTML=FORMS.map(function(f){
+    var got=!!dexSet[f.id];
+    return '<div class="dexCell'+(got?"":" locked")+(f.id===cur?" current":"")+'">'+
+      '<div class="de">'+f.emoji+"</div>"+
+      '<div class="dn">'+f.name+"ねりけし"+(got?"":"（未発見）")+"</div>"+
+      '<div class="dh">'+f.hint+"<br>"+f.bonus+" ×"+f.mult.toFixed(2)+"</div></div>";
+  }).join("");
+}
+$("dexBtn").addEventListener("click",function(){sndPop();renderDex();$("dexOverlay").classList.add("show");});
+$("dexCloseBtn").addEventListener("click",function(){$("dexOverlay").classList.remove("show");});
+$("dexOverlay").addEventListener("click",function(e){if(e.target===$("dexOverlay"))$("dexOverlay").classList.remove("show");});
+$("soundBtn").addEventListener("click",function(){
+  soundOn=!soundOn;$("soundBtn").textContent=soundOn?"🔊":"🔇";
+  if(soundOn)sndPop();
+});
+
+
+/* ============ BGM（WebAudio合成ループ） ============ */
+var bgmOn=false,bgmTimer=null,bgmStep=0,bgmGain=null;
+try{bgmOn=localStorage.getItem(BGM_KEY)==="1";}catch(e){}
+var BGM_CHORDS=[[261.6,329.6,392],[220,261.6,329.6],[174.6,220,261.6],[196,246.9,293.7]];
+var BGM_MELODY=[523.3,587.3,659.3,587.3,440,523.3,659.3,783.99,698.5,659.3,587.3,523.3,587.3,493.9,587.3,0];
+function bgmNote(freq,t,dur,type,vol){
+  var o=audioCtx.createOscillator(),g=audioCtx.createGain();
+  o.type=type;o.frequency.value=freq;
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+0.04);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g);g.connect(bgmGain);o.start(t);o.stop(t+dur+0.05);
+}
+function bgmTick(){
+  if(!bgmOn||!audioCtx)return;
+  var t=audioCtx.currentTime+0.06,bar=Math.floor(bgmStep/4)%4;
+  if(bgmStep%4===0)BGM_CHORDS[bar].forEach(function(f){bgmNote(f,t,1.9,"triangle",0.045);});
+  var m=BGM_MELODY[bgmStep%16];
+  if(m)bgmNote(m,t,0.42,"sine",0.055);
+  bgmStep++;
+}
+function setBgm(on){
+  bgmOn=on;try{localStorage.setItem(BGM_KEY,on?"1":"0");}catch(e){}
+  $("musicBtn").classList.toggle("on",on);
+  if(on){
+    try{
+      if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+      if(audioCtx.state==="suspended")audioCtx.resume();
+      if(!bgmGain){bgmGain=audioCtx.createGain();bgmGain.gain.value=0.9;bgmGain.connect(audioCtx.destination);}
+      bgmStep=0;bgmTick();clearInterval(bgmTimer);bgmTimer=setInterval(bgmTick,480);
+    }catch(e){}
+  }else{clearInterval(bgmTimer);bgmTimer=null;}
+}
+$("musicBtn").addEventListener("click",function(){setBgm(!bgmOn);if(bgmOn)toast("🎵 BGMオン");});
+$("musicBtn").classList.toggle("on",bgmOn);
+if(bgmOn)document.addEventListener("pointerdown",function once(){setBgm(true);document.removeEventListener("pointerdown",once);});
+
+/* ============ オンラインランキング（Supabase） ============ */
+var SB_URL="https://quxbkjjljkdxdtseivbz.supabase.co";
+var SB_KEY="sb_publishable_0TPnTfNT8t_M4fg6hqkgQg_teb8Wn-z";
+function sbHeaders(extra){var h={"apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY};if(extra)for(var k in extra)h[k]=extra[k];return h;}
+function esc(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+var rankMode="normal";
+/* ランキング：モード × 大きさ級だけのシンプル構成（stretch/cleanは送信のみで表示しない） */
+var RANK_SIZE_CATS=[
+ {id:"all",label:"🏆 すべて",min:null,max:null,range:"制限なし"},
+ {id:"small",label:"🍬 ちいさい級",min:null,max:75,range:"75g未満（消しカス〜たまごくらい）"},
+ {id:"mikan",label:"🍊 みかん級",min:75,max:130,range:"75〜129g（みかんくらい）"},
+ {id:"ringo",label:"🍎 りんご級",min:130,max:240,range:"130〜239g（りんご〜テニスボールくらい）"},
+ {id:"melon",label:"🍈 メロン級以上",min:240,max:null,range:"240g以上（メロン〜すいかくらい）"}
+];
+var rankCat="all";
+var submittedRankId=null,submittedRankKey=null,rankLoadSeq=0;
+function rankCatDef(catId){
+  for(var i=0;i<RANK_SIZE_CATS.length;i++)if(RANK_SIZE_CATS[i].id===catId)return RANK_SIZE_CATS[i];
+  return RANK_SIZE_CATS[0];
+}
+function rankCatOfSize(value){
+  if(value==null||isNaN(value))return null;
+  for(var i=1;i<RANK_SIZE_CATS.length;i++){
+    var c=RANK_SIZE_CATS[i];
+    if((c.min==null||value>=c.min)&&(c.max==null||value<c.max))return c;
+  }
+  return null;
+}
+function isMineRow(row){
+  if(submittedRankId!=null&&row.id!=null)return String(row.id)===String(submittedRankId);
+  if(!submittedRankKey)return false;
+  return row.nickname===submittedRankKey.nickname&&row.nerikeshi_name===submittedRankKey.nerikeshi_name&&
+    row.score===submittedRankKey.score&&Math.round(row.size_g||0)===submittedRankKey.size_g&&row.mode===submittedRankKey.mode;
+}
+function renderRankCats(){
+  var box=$("rankCats");
+  box.innerHTML=RANK_SIZE_CATS.map(function(c){
+    return '<button data-rcat="'+c.id+'"'+(c.id===rankCat?' class="on"':"")+">"+c.label+"</button>";
+  }).join("");
+  box.querySelectorAll("button").forEach(function(b){
+    b.addEventListener("click",function(){
+      rankCat=b.dataset.rcat;
+      renderRankCats();loadRanking();
+    });
+  });
+}
+function loadRanking(){
+  var seq=++rankLoadSeq;
+  var list=$("rankList");list.innerHTML='<div class="sub">読み込み中…</div>';
+  var cat=rankCatDef(rankCat);
+  $("rankSub").textContent=cat.id==="all"
+    ?"みんなの育てたねりけし トップ20"
+    :cat.label+"（"+cat.range+"）のトップ20";
+  var url=SB_URL+"/rest/v1/nerikeshi_scores?select=id,nickname,nerikeshi_name,score,mode,form,size_g,created_at&mode=eq."+rankMode;
+  if(cat.min!=null)url+="&size_g=gte."+cat.min;
+  if(cat.max!=null)url+="&size_g=lt."+cat.max;
+  url+="&order=score.desc&limit=20";
+  fetch(url,{headers:sbHeaders()}).then(function(r){
+    if(!r.ok)throw new Error(r.status);
+    return r.json();
+  }).then(function(rows){
+    if(seq!==rankLoadSeq)return;
+    if(!rows.length){list.innerHTML='<div class="sub">'+(cat.id==="all"?"まだ記録がないよ。最初の1位をねらおう！":"この大きさ級はまだ記録がないよ。最初の1位をねらおう！")+"</div>";return;}
+    var mineShown=false;
+    list.innerHTML=rows.map(function(row,i){
+      var fd=FORM_BY_ID[row.form]||FORM_BY_ID.normal;
+      var medal=i===0?"🥇":i===1?"🥈":i===2?"🥉":(i+1)+"位";
+      var st=sizeStage(row.size_g||0);
+      var mine=!mineShown&&isMineRow(row);if(mine)mineShown=true;
+      return '<div class="rankRow'+(mine?" mine":"")+'"><span class="no">'+medal+'</span><span class="who">'+esc(row.nickname||"ななし")+
+        (mine?'<span class="mineTag">あなた</span>':"")+
+        "<small>「"+esc(row.nerikeshi_name||"ねりけし")+"」"+fd.emoji+" "+esc(fd.name)+"</small>"+
+        '<span class="rankChips"><span class="sizeChip">'+st.emoji+" "+esc(st.label)+"・"+Math.round(row.size_g||0)+"g</span></span></span>"+
+        '<span class="pt">'+fmt(row.score||0)+"点</span></div>";
+    }).join("");
+    var mineEl=list.querySelector(".rankRow.mine");
+    if(mineEl)mineEl.scrollIntoView({block:"center"});
+  }).catch(function(){
+    if(seq!==rankLoadSeq)return;
+    list.innerHTML='<div class="sub">🏗️ ランキング準備中…<br>もう少し待ってね（ゲームはそのまま遊べるよ）</div>';
+  });
+}
+function openRanking(m,catId){
+  rankMode=m;
+  if(catId)rankCat=catId;
+  document.querySelectorAll("#rankTabs button").forEach(function(x){x.classList.toggle("on",x.dataset.rmode===rankMode);});
+  renderRankCats();
+  $("rankOverlay").classList.add("show");loadRanking();
+}
+document.querySelectorAll("#rankTabs button").forEach(function(b){
+  b.addEventListener("click",function(){
+    rankMode=b.dataset.rmode;
+    document.querySelectorAll("#rankTabs button").forEach(function(x){x.classList.toggle("on",x===b);});
+    loadRanking();
+  });
+});
+$("rankBtn").addEventListener("click",function(){openRanking(mode);});
+$("rankCloseBtn").addEventListener("click",function(){$("rankOverlay").classList.remove("show");});
+$("rankOverlay").addEventListener("click",function(e){if(e.target===$("rankOverlay"))$("rankOverlay").classList.remove("show");});
+try{$("nickInput").value=localStorage.getItem(NICK_KEY)||"";}catch(e){}
+$("rankSubmitBtn").addEventListener("click",function(){
+  if(!lastFinish||rankSubmitted)return;
+  var nick=($("nickInput").value.trim()||"ななし").slice(0,12);
+  try{localStorage.setItem(NICK_KEY,nick);}catch(e){}
+  var btn=$("rankSubmitBtn");btn.disabled=true;$("rankSubmitMsg").textContent="送信中…";
+  var payload={nickname:nick,nerikeshi_name:displayName(),score:lastFinish.score,
+    mode:lastFinish.mode,form:lastFinish.form,size_g:lastFinish.size,
+    stretch:lastFinish.stretch,clean:lastFinish.clean};
+  var mySizeCat=rankCatOfSize(lastFinish.size);
+  var myMode=lastFinish.mode;
+  function postScore(body){
+    return fetch(SB_URL+"/rest/v1/nerikeshi_scores",{
+      method:"POST",
+      headers:sbHeaders({"Content-Type":"application/json","Prefer":"return=representation"}),
+      body:JSON.stringify(body)
+    }).then(function(r){
+      if(!r.ok){var e=new Error(r.status);e.status=r.status;throw e;}
+      return r.json().catch(function(){return null;});
+    });
+  }
+  postScore(payload).catch(function(err){
+    if(!err||!err.status)throw err;
+    /* stretch/clean列が未追加の環境では、列なしで再送する（フォールバック） */
+    var legacy={nickname:payload.nickname,nerikeshi_name:payload.nerikeshi_name,score:payload.score,
+      mode:payload.mode,form:payload.form,size_g:payload.size_g};
+    return postScore(legacy);
+  }).then(function(rows){
+    rankSubmitted=true;
+    submittedRankId=(rows&&rows[0]&&rows[0].id!=null)?rows[0].id:null;
+    submittedRankKey=payload;
+    $("rankSubmitMsg").textContent="✅ 登録したよ！ "+
+      (mySizeCat?mySizeCat.label+" ":"")+
+      "ランキングを開くね";
+    setTimeout(function(){openRanking(myMode,mySizeCat?mySizeCat.id:null);},700);
+  }).catch(function(){
+    btn.disabled=false;$("rankSubmitMsg").textContent="🏗️ ランキング準備中…まだ登録できないみたい";
+  });
+});
+
+/* ============ 結果シェア画像 ============ */
+function shareImage(){
+  var cv=document.createElement("canvas");cv.width=1080;cv.height=1080;
+  var x=cv.getContext("2d");
+  var grad=x.createLinearGradient(0,0,0,1080);
+  grad.addColorStop(0,"#d8ecea");grad.addColorStop(1,"#fdf6e3");
+  x.fillStyle=grad;x.fillRect(0,0,1080,1080);
+  x.fillStyle="rgba(255,255,255,0.5)";
+  [[140,150,70],[950,220,90],[880,900,60],[120,880,50]].forEach(function(c){
+    x.beginPath();x.arc(c[0],c[1],c[2],0,7);x.fill();});
+  x.textAlign="center";x.fillStyle="#2c3a3a";
+  x.font="900 54px 'Zen Maru Gothic',sans-serif";
+  x.fillText("🍡 ねりけし育成",540,105);
+  var fd=FORM_BY_ID[formOf(S)],st=sizeStage(S.size);
+  function drawTexts(){
+    x.fillStyle="#2c3a3a";x.font="900 64px 'Zen Maru Gothic',sans-serif";
+    x.fillText("「"+displayName()+"」",540,760);
+    x.font="800 42px 'M PLUS Rounded 1c',sans-serif";x.fillStyle="#6b7f7d";
+    x.fillText(formLabel(fd)+"・"+colorName(S)+"・"+Math.round(S.size)+"g（"+st.emoji+" "+st.label+"）",540,822);
+    x.fillStyle="#ff7a66";x.font="900 96px 'Zen Maru Gothic',sans-serif";
+    x.fillText(fmt(score(S))+"点",540,935);
+    x.fillStyle="#2c3a3a";x.font="900 46px 'Zen Maru Gothic',sans-serif";
+    x.fillText(rankOf(score(S)),540,1010);
+    cv.toBlob(function(blob){
+      if(!blob)return;
+      var file=new File([blob],"nerikeshi-result.png",{type:"image/png"});
+      if(navigator.canShare&&navigator.canShare({files:[file]})){
+        navigator.share({files:[file],title:"ねりけし育成",text:lastResultText}).catch(function(){});
+      }else{
+        var a=document.createElement("a");a.href=URL.createObjectURL(blob);
+        a.download="nerikeshi-result.png";a.click();
+        setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
+        toast("📸 結果画像を保存したよ");
+      }
+    },"image/png");
+  }
+  var svg=$("blobSvg").cloneNode(true);
+  svg.setAttribute("xmlns","http://www.w3.org/2000/svg");
+  svg.setAttribute("width","560");svg.setAttribute("height","560");
+  var url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)],{type:"image/svg+xml"}));
+  var img=new Image();
+  img.onload=function(){x.drawImage(img,260,140,560,560);URL.revokeObjectURL(url);drawTexts();};
+  img.onerror=function(){URL.revokeObjectURL(url);x.font="300px sans-serif";x.fillText(fd.emoji,540,560);drawTexts();};
+  img.src=url;
+}
+$("shareImgBtn").addEventListener("click",shareImage);
+
+/* ============ 実績・記録 ============ */
+function renderAch(){
+  var n=Object.keys(achSet).length;
+  $("achSub").innerHTML="実績 "+n+" / "+ACHIEVEMENTS.length+"　・　図鑑 "+Object.keys(dexSet).length+" / 12<br>"+
+    "ベスト：30ターン "+(best.normal?fmt(best.normal):"—")+"点／閾値 "+(best.threshold?fmt(best.threshold):"—")+"点／デイリー "+(best.daily?fmt(best.daily):"—")+"点";
+  $("achGrid").innerHTML=ACHIEVEMENTS.map(function(a){
+    var got=!!achSet[a.id];
+    return '<div class="achCell'+(got?"":" locked")+'"><div class="at">'+a.icon+" "+a.title+(got?" ✅":"")+
+      '</div><div class="ad">'+a.desc+"</div></div>";
+  }).join("");
+}
+$("achBtn").addEventListener("click",function(){renderAch();$("achOverlay").classList.add("show");});
+$("achCloseBtn").addEventListener("click",function(){$("achOverlay").classList.remove("show");});
+$("achOverlay").addEventListener("click",function(e){if(e.target===$("achOverlay"))$("achOverlay").classList.remove("show");});
+
+/* ============ チュートリアル ============ */
+var TUT_STEPS=[
+ {icon:"🧹",title:"消しカスから育てよう",body:"はじまりは消しカス1gの小さなかけら。あめ玉→みかん→りんご→メロン級まで育てよう。<br>毎ターン3つの候補から1つ選ぶよ（候補更新2回・濁りカット1回まで。スルーはなし！）。"},
+ {icon:"🏆",title:"スコアの仕組み",body:"スコア ＝ 大きさ × きれいさ × のび × 色ビルド倍率。<br>色を足すと大きくなるけど濁る。こねると整うよ。"},
+ {icon:"🧩",title:"色ビルド",body:"🎯単色（支配色70%以上）／🌈虹色（10%以上が5色）／⚖️補色ペア（赤+緑など拮抗）で倍率アップ。<br>でも濁り50超で弱まり90で消える！ケアで濁りを下げよう。"},
+ {icon:"🧱",title:"かたさと濁り",body:"かたいとのびにくく、千切れやハイリスク失敗も増えるよ。手でもみほぐす・休ませる等でやわらかくしよう。<br>濁ると色ボーナスが弱まるので、こねる・ちぎるでケアしよう。"},
+ {icon:"🐉",title:"干支変身",body:"条件をしっかり満たすと干支12種に変身！（めったに出ないよ）<br>図鑑を集めよう。"},
+ {icon:"⚠️",title:"ハイリスクとバッド候補",body:"赤い点線の候補は成功率が低いほど報酬倍率アップ。でも失敗すると没収でゲームオーバーも…終盤ほど出やすく、攻め続けるとまず完走できないよ。<br>ほこり・インク等のバッド候補や、全部微妙なターンもある。候補更新の使いどころ！"},
+ {icon:"🎉",title:"学校イベントとランキング",body:"10ターンごとに学校イベントの3択があるよ（30ターン目はなし）。<br>ランキングは大きさ級ごとに分けて競えるよ。"}
+];
+var tutIdx=0;
+function showTut(i){
+  tutIdx=i;var st=TUT_STEPS[i];
+  $("tutBody").innerHTML='<div class="big">'+st.icon+'</div><div style="font-family:\'Zen Maru Gothic\';font-weight:900;font-size:20px">'+st.title+"</div><div>"+st.body+"</div>";
+  $("tutDots").textContent=TUT_STEPS.map(function(_,j){return j===i?"●":"○";}).join("");
+  $("tutNextBtn").textContent=i===TUT_STEPS.length-1?"はじめる！":"つぎへ";
+}
+function openTut(){showTut(0);$("tutOverlay").classList.add("show");}
+function closeTut(){try{localStorage.setItem(TUT_KEY,"1");}catch(e){}$("tutOverlay").classList.remove("show");}
+$("tutBtn").addEventListener("click",openTut);
+$("startTutBtn").addEventListener("click",openTut);
+$("tutSkipBtn").addEventListener("click",closeTut);
+$("tutNextBtn").addEventListener("click",function(){
+  if(tutIdx<TUT_STEPS.length-1)showTut(tutIdx+1);else closeTut();
+});
+
+/* 名前入力の初期化 */
+$("nameInput").value=petName;
+$("randomNameBtn").addEventListener("click",function(){
+  var n=NAME_POOL[Math.floor(Math.random()*NAME_POOL.length)];
+  $("nameInput").value=n;setPetName(n);sndPop();render();
+});
+$("nameInput").addEventListener("change",function(){setPetName(this.value);render();});
+
+/* 初期表示（スタート画面の裏） */
+$("dailyDesc").textContent="今日（"+dailyLabel()+"）はみんな同じ候補・同じイベントで30ターン";
+S=newState();rng=mulberry32(1);
+currentCands=genCandidates(rng);
+renderCands();render();
+/* チュートリアルは自動表示せず、スタート画面の「あそびかた」から開く */
+</script>
+</body>
+</html>
