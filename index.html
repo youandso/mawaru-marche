@@ -363,7 +363,9 @@
   .division-chip svg{width:19px; height:19px; display:block}
   .division-chip.none{background:var(--sub)}
   .division-note{display:block; color:var(--sub); font-weight:700; font-size:.74rem; margin-top:5px; line-height:1.5}
-  .ranking-body{overflow-y:auto; min-height:120px}
+  .ranking-body{overflow-y:auto; min-height:90px; flex:1 1 auto}
+  #rank-rename-form{flex:none}
+  .ranking-foot{flex:none}
   .rank-list{list-style:none; margin:0; padding:0; display:grid; gap:6px}
   .rank-row{display:flex; align-items:center; gap:10px; background:var(--panel2);
     border:2px solid var(--line); border-radius:14px; padding:8px 12px; min-width:0}
@@ -796,17 +798,18 @@
           <div class="division-line" id="over-division"></div>
           <div class="best-line" id="over-best"></div>
           <form class="nick-form" id="nick-form">
-            <label for="nick-input">🏆 みんなのランキングに登録する</label>
+            <label for="nick-input">🏆 みんなのランキング（自動登録）</label>
             <div class="nick-row">
               <input id="nick-input" type="text" maxlength="24" autocomplete="nickname"
-                     placeholder="ニックネーム（12文字まで）" aria-label="ニックネーム（12文字まで）">
-              <button class="nick-submit" id="nick-submit" type="submit">スコアを登録</button>
+                     placeholder="名前（12文字まで・空ならゲスト）" aria-label="名前（12文字まで・空ならゲスト）">
+              <button class="nick-submit" id="nick-submit" type="submit">名前を変更</button>
             </div>
             <p class="nick-status" id="nick-status" aria-live="polite"></p>
           </form>
           <p id="over-text"></p>
           <div class="row">
             <button class="btn-primary" id="again-btn">もう一度あそぶ</button>
+            <button class="btn-ghost" id="over-ranking-btn">🏆 ランキングを見る</button>
             <button class="btn-ghost" id="share-btn">📸 結果画像をシェア</button>
             <button class="btn-ghost" id="switch-btn">モードを変える</button>
           </div>
@@ -877,9 +880,9 @@
         <ul>
           <li><b>30ターン勝負</b>：30ターン終了時の最終スコアでランク判定</li>
           <li><b>5ターン判定</b>：5ターンごとに目標スコアを判定。届かなければ終了、届けば次の目標へ</li>
-          <li><b>📅 デイリーチャレンジ</b>：日付がシードになる30ターン勝負。同じ日は全員、候補・イベント・ルーレット結果が同じ並びになる。1日何回でも遊べるけど、ランキング登録はその日のベストを出したときがおすすめ。🏆ランキングの「📅 デイリー」タブで今日の記録だけが見られるよ</li>
+          <li><b>📅 デイリーチャレンジ</b>：日付がシードになる30ターン勝負。同じ日は全員、候補・イベント・ルーレット結果が同じ並びになる。1日何回でも遊べて、終了時に自動でランキング登録され、その日一番いい記録だけが残るよ。🏆ランキングの「📅 デイリー」タブで今日の記録だけが見られるよ</li>
           <li><b>📊 記録</b>：実績（全14種）と図鑑の収集率、プレイ回数・最高／平均スコア・よく使うシリーズが残るよ</li>
-          <li><b>🏆 ランキング</b>：モード別の<b>トータル</b>に加えて、終了時にボックスで一番多かったシリーズ（同数は基本点合計が多い方）で決まる<b>分野別</b>（フルーツ／野菜／きのこ／お菓子／どうぐ）でも競えるよ</li>
+          <li><b>🏆 ランキング</b>：モード別の<b>トータル</b>に加えて、終了時にボックスで一番多かったシリーズ（同数は基本点合計が多い方）で決まる<b>分野別</b>（フルーツ／野菜／きのこ／お菓子／どうぐ）でも競えるよ。ゲーム終了時に「ゲスト」（名前を変えた人はその名前）で自動登録され、同じ端末ではモードごとに一番いい記録だけが残るよ。名前は結果画面や🏆ランキングからいつでも変更できるよ</li>
           <li>候補の更新は<b>10ターンごとに1回分</b>もらえる。削除アイテムは最初に3回分。どちらもイベントで増やせる</li>
           <li>ルーレットと決算は<b>盤面タップで早送り</b>できる。右上の速度ボタンで「ふつう／はやい／即決算」も切り替えられる</li>
         </ul>
@@ -947,6 +950,15 @@
       </div>
       <div class="ranking-series" id="ranking-series" role="group" aria-label="ランキングの分野"></div>
       <div class="ranking-body" id="ranking-body" aria-live="polite"></div>
+      <form class="nick-form" id="rank-rename-form" style="margin:12px 0 0">
+        <label for="rank-rename-input">✏️ この端末の名前を変更する</label>
+        <div class="nick-row">
+          <input id="rank-rename-input" type="text" maxlength="24" autocomplete="nickname"
+                 placeholder="名前（12文字まで・空ならゲスト）" aria-label="名前（12文字まで・空ならゲスト）">
+          <button class="nick-submit" id="rank-rename-submit" type="submit">名前を変更</button>
+        </div>
+        <p class="nick-status" id="rank-rename-status" aria-live="polite"></p>
+      </form>
       <p class="ranking-foot" id="ranking-foot">トータル上位20件を表示中。分野ボタンでシリーズ別にも見られるよ。</p>
     </div>
   </div>
@@ -1572,7 +1584,86 @@ function seriesIndexById(id){
 }
 var submittedId = null;
 var submitting = false;
-
+var autoRankSeq = 0;
+var pendingRetrying = false;
+/* ゲスト自動登録＋名前変更＋端末ごとベストのみ:
+   端末ID（client_id）＋モード（デイリーは日付も）で作る rank_key を
+   一意キーにして、同じ端末・同じモードの行は1件だけに保つ。
+   ベスト更新・名前変更はその行を PATCH で上書きする。
+   必要なSQL（Supabase SQL Editor で1回実行）:
+   alter table public.scores add column if not exists client_id text;
+   alter table public.scores add column if not exists rank_key text;
+   create unique index if not exists scores_rank_key_uidx
+     on public.scores (rank_key) where rank_key is not null;
+   drop policy if exists "anon update scores" on public.scores;
+   create policy "anon update scores" on public.scores
+     for update to anon
+     using (rank_key is not null) with check (rank_key is not null);
+   grant update (nickname, score, mode, series, client_id, rank_key)
+     on public.scores to anon;
+   -- client_id / rank_key を他人に読まれないよう、select は表示列だけに絞る
+   revoke select on public.scores from anon;
+   grant select (id, nickname, score, mode, series, created_at)
+     on public.scores to anon;
+   SQL未実行の間は通常insertにフォールバックして自動登録自体は続け、
+   端末側で「ベスト更新のときだけ送る」ことで重複を抑える。 */
+var LS_RANK_RECORDS = "mawaru-marche-rank-records-v1";
+var LS_RANK_PENDING = "mawaru-marche-rank-pending-v1";
+var fallbackClientId = null;
+function guestName(){ return L("ゲスト", "Guest"); }
+function isGuestName(n){ return n === "ゲスト" || n === "Guest"; }
+function savedNickname(){
+  try{ return (localStorage.getItem(LS_NICK) || "").trim(); }catch(e){ return ""; }
+}
+function currentNickname(){ return savedNickname() || guestName(); }
+function saveNickname(nickname){
+  try{
+    if(isGuestName(nickname)) localStorage.removeItem(LS_NICK);
+    else localStorage.setItem(LS_NICK, nickname);
+  }catch(e){ /* 保存できなくても登録は続く */ }
+}
+function rankClientId(){
+  try{
+    var id = localStorage.getItem("mawaru-marche-client-v1");
+    if(!id){
+      id = (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
+         : Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2)
+           + Date.now().toString(36);
+      localStorage.setItem("mawaru-marche-client-v1", id);
+    }
+    return id;
+  }catch(e){
+    if(!fallbackClientId)
+      fallbackClientId = Math.random().toString(36).slice(2)
+                       + Math.random().toString(36).slice(2) + Date.now().toString(36);
+    return fallbackClientId;
+  }
+}
+function rankKeyFor(mode, date){
+  return rankClientId() + "|" + mode + (mode === "daily" ? "|" + (date || todayKey()) : "");
+}
+function rankRecords(){
+  var r = lsGet(LS_RANK_RECORDS);
+  return (r && typeof r === "object") ? r : {};
+}
+function rankRecordFor(mode, date){
+  var rec = rankRecords()[mode];
+  if(!rec || typeof rec.score !== "number") return null;
+  if(mode === "daily" && rec.date !== (date || todayKey())) return null;
+  return rec;
+}
+function saveRankRecord(mode, rec){
+  var all = rankRecords();
+  all[mode] = rec;
+  lsSet(LS_RANK_RECORDS, all);
+}
+function pendingRank(){
+  var p = lsGet(LS_RANK_PENDING);
+  return (p && p.mode && typeof p.score === "number") ? p : null;
+}
+function savePendingRank(p){
+  if(p) lsSet(LS_RANK_PENDING, p); else lsRemove(LS_RANK_PENDING);
+}
 function setNickStatus(text, isErr){
   var el = document.getElementById("nick-status");
   el.textContent = text || "";
@@ -1582,32 +1673,18 @@ function resetNickForm(){
   submittedId = null;
   submitting = false;
   var input = document.getElementById("nick-input");
-  var saved = "";
-  try{ saved = localStorage.getItem(LS_NICK) || ""; }catch(e){ /* 読めなくても続く */ }
-  input.value = saved;
+  var rec = state ? rankRecordFor(rankModeOf(state.mode), state.dailyDate) : null;
+  input.value = rec ? rec.nickname : currentNickname();
   input.disabled = false;
   var btn = document.getElementById("nick-submit");
   btn.disabled = false;
-  btn.textContent = "スコアを登録";
-  setNickStatus(saved ? "" : "ニックネームは次回から自動で入るよ。");
-  /* デイリーはその日のベストだけ登録するのがおすすめ（登録済みベスト以下は止める） */
-  if(state && state.mode === "daily"){
-    var submitted = dailySubmittedBest();
-    if(submitted > 0 && state.score <= submitted){
-      btn.disabled = true;
-      btn.textContent = "今日のベスト登録済み ✓";
-      setNickStatus("今日はすでに "+fmt(submitted)+" 点を登録済みだよ。デイリーはその日のベストだけ登録するのがおすすめ。ベストを更新したらまた登録できるよ。");
-    } else if(submitted > 0){
-      setNickStatus("今日の登録ベスト "+fmt(submitted)+" 点を更新！ このスコアを登録しよう。");
-    } else {
-      setNickStatus("デイリーは1日何回でも遊べるよ。ランキング登録はその日のベストを出したときがおすすめ。");
-    }
-  }
+  btn.textContent = "名前を変更";
+  setNickStatus("");
 }
 
-/* ランキング対策（クライアント側）：不適切ワード・スコア上限・連続送信制限。
-   本丸の検証はサーバー側（Supabaseの制約/ポリシー）でも行う前提の簡易ガード。 */
-var LS_RANK_SUBMIT = "mawaru-marche-rank-submit-v1";
+/* ランキング対策（クライアント側）：不適切ワード・スコア上限。
+   本丸の検証はサーバー側（Supabaseの制約/ポリシー）でも行う前提の簡易ガード。
+   連続送信は「端末のベスト更新時だけ送る」ことで抑える。 */
 var NG_WORDS = ["死ね","殺す","殺せ","ちんこ","まんこ","せっくす","セックス","きちがい",
   "うんこ","おっぱい","fuck","shit","bitch","sex","nigger","nigga","http","www.",
   "管理人","運営","公式","admin","official"];
@@ -1621,6 +1698,10 @@ function nicknameProblem(nickname){
   }
   return null;
 }
+function validateNickname(nickname){
+  if(Array.from(nickname).length > 12) return "ニックネームは12文字までだよ。";
+  return nicknameProblem(nickname);
+}
 function scoreProblem(){
   if(!state || !Number.isInteger(state.score) || state.score < 0)
     return "スコアを確認できなかったよ。";
@@ -1629,8 +1710,6 @@ function scoreProblem(){
     if(state.score > 150000) return "スコアが上限を超えているため登録できないよ。";
     if(state.mode === "daily" && state.dailyDate !== todayKey())
       return "このデイリーは日付が変わったため登録できないよ。今日のデイリーで遊んでね。";
-    if(state.mode === "daily" && state.score <= dailySubmittedBest())
-      return "今日の登録ベスト以下のため登録できないよ。ベストを更新してね。";
   } else {
     if(state.turn % 5 !== 0) return "ゲームが終わってから登録してね。";
     if(state.score > thresholdFor(state.turn) * 3 + 30000)
@@ -1640,113 +1719,347 @@ function scoreProblem(){
     return "スコアを確認できなかったよ。";
   return null;
 }
-function rateLimitProblem(nickname, mode){
-  var now = Date.now(), rec = lsGet(LS_RANK_SUBMIT) || {};
-  var times = Array.isArray(rec.times) ? rec.times.filter(function(t){ return now - t < 3600000; }) : [];
-  if(rec.last && now - rec.last < 20000)
-    return "連続登録は少し待ってね（あと約" + Math.ceil((20000 - (now - rec.last))/1000) + "秒）。";
-  if(times.length >= 5)
-    return "短時間に登録しすぎだよ。少し時間をおいてね。";
-  if(rec.lastKey === nickname + "|" + mode + "|" + state.score && rec.last && now - rec.last < 600000)
-    return "同じスコアは登録済みだよ。";
-  return null;
+function supaScoreRequest(path, method, body, prefer){
+  return fetch(SUPA_URL + path, {
+    method: method,
+    headers: supaHeaders({ "Content-Type": "application/json", "Prefer": prefer }),
+    body: JSON.stringify(body)
+  }).then(function(res){
+    if(!res.ok){
+      var err = new Error("HTTP " + res.status);
+      err.httpStatus = res.status;
+      throw err;
+    }
+    return res.json();
+  });
 }
-function recordRankSubmit(nickname, mode){
-  var now = Date.now(), rec = lsGet(LS_RANK_SUBMIT) || {};
-  var times = Array.isArray(rec.times) ? rec.times.filter(function(t){ return now - t < 3600000; }) : [];
-  times.push(now);
-  lsSet(LS_RANK_SUBMIT, { last: now, times: times,
-    lastKey: nickname + "|" + mode + "|" + state.score });
+var SCORE_SELECT = "select=id,nickname,score,mode,series,created_at";
+function insertScoreCascade(nickname, score, mode, seriesId, date){
+  var base = { nickname: nickname, score: score, mode: mode, series: seriesId };
+  var linked = { nickname: nickname, score: score, mode: mode, series: seriesId,
+                 client_id: rankClientId(), rank_key: rankKeyFor(mode, date) };
+  /* rank_key で upsert：同じ端末・同じモードの行があれば上書きされる */
+  return supaScoreRequest("/rest/v1/scores?on_conflict=rank_key&" + SCORE_SELECT,
+      "POST", linked, "resolution=merge-duplicates,return=representation")
+    .then(function(rows){ return { rows: rows, linked: true }; })
+    .catch(function(err){
+      if(!err || err.httpStatus !== 400) throw err;
+      /* client_id / rank_key 列や一意インデックスがまだ無いときの段階的フォールバック */
+      return supaScoreRequest("/rest/v1/scores?" + SCORE_SELECT,
+          "POST", linked, "return=representation")
+        .then(function(rows){ return { rows: rows, linked: true }; })
+        .catch(function(err2){
+          if(!err2 || err2.httpStatus !== 400) throw err2;
+          return supaScoreRequest("/rest/v1/scores?" + SCORE_SELECT,
+              "POST", base, "return=representation")
+            .then(function(rows){ return { rows: rows, linked: false }; })
+            .catch(function(err3){
+              if(!err3 || err3.httpStatus !== 400) throw err3;
+              return supaScoreRequest("/rest/v1/scores?select=id,nickname,score,mode,created_at",
+                  "POST", { nickname: nickname, score: score, mode: mode },
+                  "return=representation")
+                .then(function(rows){ return { rows: rows, linked: false }; });
+            });
+        });
+    });
 }
-document.getElementById("nick-form").addEventListener("submit", function(ev){
-  ev.preventDefault();
-  if(!state || state.phase !== "over" || submitting || submittedId !== null) return;
+function patchScore(id, fields){
+  return supaScoreRequest("/rest/v1/scores?id=eq." + encodeURIComponent(id)
+      + "&" + SCORE_SELECT, "PATCH", fields, "return=representation")
+    .then(function(rows){
+      if(!Array.isArray(rows) || rows.length === 0){
+        var err = new Error("no rows updated");
+        err.empty = true;
+        throw err;
+      }
+      return rows;
+    });
+}
+function submitRankBest(nickname, score, mode, seriesId, date){
+  var existing = rankRecordFor(mode, date);
+  function done(result){
+    var row = result.rows && result.rows[0];
+    var rec = {
+      id: (row && row.id !== undefined) ? row.id : (existing ? existing.id : null),
+      score: score, nickname: nickname, series: seriesId,
+      date: mode === "daily" ? (date || todayKey()) : null,
+      linked: !!result.linked
+    };
+    saveRankRecord(mode, rec);
+    if(mode === "daily") recordDailySubmitted(score);
+    var p = pendingRank();
+    if(p && p.mode === mode && p.score <= score
+       && (mode !== "daily" || p.date === rec.date)) savePendingRank(null);
+    return rec;
+  }
+  if(existing && existing.linked && existing.id !== null && existing.id !== undefined){
+    return patchScore(existing.id,
+      { nickname: nickname, score: score, series: seriesId })
+      .then(function(rows){ return done({ rows: rows, linked: true }); });
+  }
+  return insertScoreCascade(nickname, score, mode, seriesId, date).then(done);
+}
+function renameOneRecord(mode, rec, nickname){
+  if(rec.linked && rec.id !== null && rec.id !== undefined){
+    return patchScore(rec.id, { nickname: nickname }).then(function(){
+      rec.nickname = nickname;
+      saveRankRecord(mode, rec);
+    });
+  }
+  /* rank_key 未連携の旧行は、新しい名前の行を登録して端末側の記録を差し替える */
+  return insertScoreCascade(nickname, rec.score, mode, rec.series, rec.date)
+    .then(function(result){
+      var row = result.rows && result.rows[0];
+      saveRankRecord(mode, {
+        id: (row && row.id !== undefined) ? row.id : rec.id,
+        score: rec.score, nickname: nickname, series: rec.series,
+        date: rec.date, linked: !!result.linked
+      });
+    });
+}
+function performRename(nickname){
+  saveNickname(nickname);
+  var p = pendingRank();
+  if(p){ p.nickname = nickname; savePendingRank(p); }
+  var jobs = [];
+  var already = 0;
+  ["turn30", "threshold", "daily"].forEach(function(mode){
+    var rec = rankRecordFor(mode);
+    if(rec && rec.nickname === nickname) already++;
+    if(rec && rec.nickname !== nickname){
+      jobs.push(renameOneRecord(mode, rec, nickname)
+        .then(function(){ return true; }, function(){ return false; }));
+    }
+  });
+  if(!jobs.length) return Promise.resolve({ renamed: 0, failed: 0, already: already });
+  return Promise.all(jobs).then(function(results){
+    var ok = results.filter(function(r){ return r; }).length;
+    return { renamed: ok, failed: jobs.length - ok, already: already };
+  });
+}
+function retryPendingRank(){
+  var p = pendingRank();
+  if(!p || pendingRetrying || submitting) return null;
+  if(p.mode === "daily" && p.date !== todayKey()){ savePendingRank(null); return null; }
+  var existing = rankRecordFor(p.mode, p.date);
+  if(existing && p.score <= existing.score){ savePendingRank(null); return null; }
+  pendingRetrying = true;
+  return submitRankBest(p.nickname || currentNickname(), p.score, p.mode, p.series, p.date)
+    .then(function(rec){ pendingRetrying = false; return rec; },
+          function(){ pendingRetrying = false; return null; });
+}
+/* 結果画面で自動登録：名前がなければ「ゲスト」。
+   同じ端末ではモードごとのベストだけが残る（ベスト以下は送らない）。 */
+function autoRegisterScore(){
+  if(!state || state.phase !== "over") return;
+  var seq = ++autoRankSeq;
+  var mode = rankModeOf(state.mode);
+  var date = state.dailyDate;
+  var division = state.resultDivision || finalDivision();
+  var targetScore = state.score;
+  var targetSeries = division ? division.id : null;
+  var targetName = currentNickname();
+  var fromPending = false;
+  var p = pendingRank();
+  if(p && p.mode === mode && (mode !== "daily" || p.date === date)
+     && p.score > targetScore){
+    targetScore = p.score;
+    targetSeries = p.series;
+    targetName = p.nickname || targetName;
+    fromPending = true;
+  }
   var input = document.getElementById("nick-input");
-  var nickname = input.value.trim();
-  if(Array.from(nickname).length < 1){
-    setNickStatus("ニックネームを入れてね。", true);
-    input.focus();
+  var btn = document.getElementById("nick-submit");
+  function still(){ return seq === autoRankSeq && state && state.phase === "over"; }
+  if(targetScore <= 0){
+    setNickStatus(L("スコアが0のためランキング登録はなしだよ。名前は先に変えておけるよ。",
+                    "No ranking entry for a score of 0. You can set your name in advance."));
     return;
   }
-  if(Array.from(nickname).length > 12){
-    setNickStatus("ニックネームは12文字までだよ。", true);
-    input.focus();
+  var problem = scoreProblem();
+  if(problem && !fromPending){ setNickStatus(problem, true); return; }
+  var existing = rankRecordFor(mode, date);
+  if(existing && targetScore <= existing.score){
+    submittedId = existing.id;
+    input.value = existing.nickname;
+    setNickStatus(L("ランキングにはこの端末のベスト " + fmt(existing.score) + " 点（"
+        + existing.nickname + "）が残ってるよ。名前は下でいつでも変えられるよ。",
+        "Your best on this device, " + fmt(existing.score) + " pts ("
+        + existing.nickname + "), stays on the ranking. You can change your name below anytime."));
     return;
   }
-  var problem = nicknameProblem(nickname) || scoreProblem()
-             || rateLimitProblem(nickname, rankModeOf(state.mode));
-  if(problem){
-    setNickStatus(problem, true);
-    buzz([30,40,30]);
+  if(mode === "daily" && !fromPending && targetScore <= dailySubmittedBest()){
+    setNickStatus(L("今日はすでに " + fmt(dailySubmittedBest())
+        + " 点を登録済みだよ。その日のベストだけがランキングに残るよ。",
+        "You already have " + fmt(dailySubmittedBest())
+        + " pts on today's ranking. Only your best of the day stays."));
     return;
   }
   submitting = true;
-  var btn = document.getElementById("nick-submit");
+  input.disabled = true;
   btn.disabled = true;
   btn.textContent = "登録中…";
-  setNickStatus("");
-  var mode = rankModeOf(state.mode);
-  var division = state.resultDivision || finalDivision();
-  var payload = { nickname: nickname, score: state.score, mode: mode,
-                  series: division ? division.id : null };
-  function postScore(body){
-    return fetch(SUPA_URL + "/rest/v1/scores", {
-      method: "POST",
-      headers: supaHeaders({ "Content-Type": "application/json", "Prefer": "return=representation" }),
-      body: JSON.stringify(body)
-    }).then(function(res){
-      if(!res.ok){
-        var err = new Error("HTTP " + res.status);
-        err.httpStatus = res.status;
-        throw err;
-      }
-      return res.json();
+  setNickStatus(L("「" + targetName + "」でランキングに自動登録中…",
+                  "Auto-registering as “" + targetName + "”…"));
+  submitRankBest(targetName, targetScore, mode, targetSeries, date)
+    .then(function(rec){
+      if(!still()) return;
+      submitting = false;
+      submittedId = rec.id;
+      saveNickname(rec.nickname);
+      input.disabled = false;
+      input.value = rec.nickname;
+      btn.disabled = false;
+      btn.textContent = "名前を変更";
+      setNickStatus(L("「" + rec.nickname + "」でランキングに自動登録したよ！"
+          + "同じ端末では一番いい記録だけが残るよ。名前は下でいつでも変えられるよ。",
+          "Auto-registered as “" + rec.nickname + "”! "
+          + "Only your best record on this device stays. Change your name below anytime."));
+    })
+    .catch(function(){
+      if(!still()) return;
+      submitting = false;
+      savePendingRank({ mode: mode, score: targetScore, series: targetSeries,
+                        nickname: targetName, date: mode === "daily" ? date : null });
+      input.disabled = false;
+      btn.disabled = false;
+      btn.textContent = "もう一度登録する";
+      setNickStatus(L("自動登録できなかったよ。通信を確認して「もう一度登録する」を押してね。"
+          + "ベスト記録はこの端末に残してあるよ。",
+          "Auto-registration failed. Check your connection and tap “Try submitting again”. "
+          + "Your best is kept on this device."), true);
     });
-  }
-  /* series 列がまだ無い（SQL未実行）ときは、分野なしで登録し直して
-     スコア自体は落とさない。その記録はトータルにだけ出る。 */
-  postScore(payload).then(function(rows){
-    return { rows: rows, seriesSaved: true };
-  }).catch(function(err){
-    if(err && err.httpStatus){
-      var fallback = { nickname: nickname, score: state.score, mode: mode };
-      return postScore(fallback).then(function(rows){
-        return { rows: rows, seriesSaved: false };
+}
+document.getElementById("nick-form").addEventListener("submit", function(ev){
+  ev.preventDefault();
+  if(!state || state.phase !== "over" || submitting) return;
+  var input = document.getElementById("nick-input");
+  var btn = document.getElementById("nick-submit");
+  var nickname = input.value.trim() || guestName();
+  var problem = validateNickname(nickname);
+  if(problem){ setNickStatus(problem, true); input.focus(); buzz([30,40,30]); return; }
+  var mode = rankModeOf(state.mode);
+  var p = pendingRank();
+  submitting = true;
+  btn.disabled = true;
+  if(p && p.mode === mode && (mode !== "daily" || p.date === state.dailyDate)){
+    btn.textContent = "登録中…";
+    submitRankBest(nickname, p.score, mode, p.series, p.date)
+      .then(function(rec){
+        submitting = false;
+        submittedId = rec.id;
+        saveNickname(nickname);
+        input.value = nickname;
+        btn.disabled = false;
+        btn.textContent = "名前を変更";
+        setNickStatus(L("「" + nickname + "」でランキングに登録したよ！"
+            + "同じ端末では一番いい記録だけが残るよ。",
+            "Registered as “" + nickname + "”! Only your best on this device stays."));
+        beep(1046,.18,0,"triangle"); beep(1318,.28,.12,"triangle");
+      })
+      .catch(function(){
+        submitting = false;
+        btn.disabled = false;
+        btn.textContent = "もう一度登録する";
+        setNickStatus(L("登録できなかったよ。通信を確認して、もう一度試してね。",
+                        "Couldn't register. Check your connection and try again."), true);
       });
-    }
-    throw err;
-  }).then(function(result){
-    var rows = result.rows;
-    submitting = false;
-    submittedId = (rows && rows[0] && rows[0].id !== undefined) ? rows[0].id : -1;
-    try{ localStorage.setItem(LS_NICK, nickname); }catch(e){ /* 保存できなくても登録は完了 */ }
-    recordRankSubmit(nickname, mode);
-    if(mode === "daily") recordDailySubmitted(state.score);
-    input.disabled = true;
-    btn.textContent = "登録済み ✓";
-    setNickStatus(result.seriesSaved && division
-      ? SERIES[division.index].name + "分野のランキングに登録できたよ！"
-      : result.seriesSaved
-        ? "ランキングに登録できたよ！"
-        : "ランキングに登録できたよ！（分野の保存は準備中だよ）");
-    beep(1046,.18,0,"triangle"); beep(1318,.28,.12,"triangle");
-    /* 自分の分野のランキングを開いて、自分の行が見えるようにする */
-    openRanking(mode, submittedId,
-      result.seriesSaved && division ? division.id : "");
-  }).catch(function(){
+    return;
+  }
+  btn.textContent = "変更中…";
+  performRename(nickname).then(function(result){
     submitting = false;
     btn.disabled = false;
-    btn.textContent = "もう一度登録する";
-    setNickStatus("登録できなかったよ。通信を確認して、もう一度試してね。", true);
+    btn.textContent = "名前を変更";
+    input.value = nickname;
+    var rec = rankRecordFor(mode, state.dailyDate);
+    if(rec) submittedId = rec.id;
+    if(result.failed && !result.renamed){
+      setNickStatus(L("名前は保存したよ。記録への反映は通信を確認して、もう一度試してね。",
+                      "Name saved. Check your connection and try again to apply it to your records."), true);
+    } else if(result.renamed){
+      setNickStatus(L("名前を「" + nickname + "」に変更したよ！全モードの記録に反映済みだよ。",
+                      "Name changed to “" + nickname + "”! Applied to your records in every mode."));
+      beep(1046,.18,0,"triangle"); beep(1318,.28,.12,"triangle");
+    } else if(result.already){
+      setNickStatus(L("今は「" + nickname + "」で登録されてるよ。",
+                      "You're already registered as “" + nickname + "”."));
+    } else {
+      setNickStatus(L("名前を「" + nickname + "」にしたよ。次の記録からこの名前で自動登録されるよ。",
+                      "Name set to “" + nickname + "”. Your next record will use it automatically."));
+    }
   });
 });
-
+document.getElementById("over-ranking-btn").addEventListener("click", function(){
+  if(!state) return;
+  var mode = rankModeOf(state.mode);
+  var rec = rankRecordFor(mode, state.dailyDate);
+  openRanking(mode, rec ? rec.id : submittedId, "");
+});
+/* ランキング画面からも後で名前を変更できる */
+function setRankRenameStatus(text, isErr){
+  var el = document.getElementById("rank-rename-status");
+  el.textContent = text || "";
+  el.classList.toggle("err", !!isErr);
+}
+function syncRankingRename(){
+  var input = document.getElementById("rank-rename-input");
+  if(!input) return;
+  var rec = rankRecordFor(rankingMode);
+  if(document.activeElement !== input)
+    input.value = rec ? rec.nickname : currentNickname();
+  setRankRenameStatus(rec
+    ? L("この端末のベスト " + fmt(rec.score) + " 点（" + rec.nickname
+        + "）が残ってるよ。名前を変えると全モードの記録に反映されるよ。",
+        "Your best on this device is " + fmt(rec.score) + " pts (" + rec.nickname
+        + "). Renaming applies to your records in every mode.")
+    : L("このモードの記録はまだないよ。ゲームを終えると自動登録されるよ。名前は先に変えてもOKだよ。",
+        "No record in this mode yet. Finishing a game auto-registers you. You can set your name first."));
+}
+document.getElementById("rank-rename-form").addEventListener("submit", function(ev){
+  ev.preventDefault();
+  if(submitting) return;
+  var input = document.getElementById("rank-rename-input");
+  var btn = document.getElementById("rank-rename-submit");
+  var nickname = input.value.trim() || guestName();
+  var problem = validateNickname(nickname);
+  if(problem){ setRankRenameStatus(problem, true); input.focus(); buzz([30,40,30]); return; }
+  submitting = true;
+  btn.disabled = true;
+  btn.textContent = "変更中…";
+  performRename(nickname).then(function(result){
+    submitting = false;
+    btn.disabled = false;
+    btn.textContent = "名前を変更";
+    input.value = nickname;
+    loadRanking();
+    if(result.failed && !result.renamed){
+      setRankRenameStatus(L("名前は保存したよ。記録への反映は通信を確認して、もう一度試してね。",
+                            "Name saved. Check your connection and try again to apply it."), true);
+    } else if(result.renamed){
+      setRankRenameStatus(L("名前を「" + nickname + "」に変更したよ！全モードの記録に反映済みだよ。",
+                            "Name changed to “" + nickname + "”! Applied to every mode."));
+      beep(1046,.18,0,"triangle"); beep(1318,.28,.12,"triangle");
+    } else if(result.already){
+      setRankRenameStatus(L("今は「" + nickname + "」で登録されてるよ。",
+                            "You're already registered as “" + nickname + "”."));
+    } else {
+      setRankRenameStatus(L("名前を「" + nickname + "」にしたよ。次の記録からこの名前で自動登録されるよ。",
+                            "Name set to “" + nickname + "”. Your next record will use it."));
+    }
+  });
+});
 function openRanking(mode, highlightId, seriesFilter){
   rankingMode = mode || (state ? rankModeOf(state.mode) : "turn30");
   if(seriesFilter !== undefined) rankingSeries = seriesFilter;
   rankingHighlightId = (highlightId === undefined) ? null : highlightId;
   document.getElementById("ranking").hidden = false;
   loadRanking();
+  /* 未登録のベストが残っていたら、ここでも自動で再送する */
+  var retry = retryPendingRank();
+  if(retry) retry.then(function(rec){
+    if(rec && !document.getElementById("ranking").hidden) loadRanking();
+  });
 }
 function closeRanking(){
   rankingSeq++; /* 読み込み中の結果を捨てる */
@@ -1820,8 +2133,10 @@ function renderRankingRows(rows, seriesFilter){
     return;
   }
   var medals = ["🥇", "🥈", "🥉"];
+  var own = rankRecordFor(rankingMode);
   body.innerHTML = '<ol class="rank-list">' + rows.map(function(r, i){
-    var me = rankingHighlightId !== null && r.id === rankingHighlightId;
+    var me = (rankingHighlightId !== null && r.id === rankingHighlightId)
+          || (own && r.id === own.id);
     return '<li class="rank-row' + (i < 3 ? " top" + (i+1) : "") + (me ? " me" : "") + '">'
       + '<span class="rank-pos">' + (i < 3 ? medals[i] : (i+1) + L("位", "")) + '</span>'
       + '<span class="rank-name">' + escHtml(r.nickname) + (me ? L("（あなた）", " (you)") : "")
@@ -1836,6 +2151,7 @@ function renderRankingRows(rows, seriesFilter){
 function loadRanking(){
   var seq = ++rankingSeq;
   var mode = rankingMode;
+  syncRankingRename();
   var seriesFilter = rankingSeries;
   document.getElementById("rank-tab-turn30").setAttribute("aria-pressed", mode === "turn30" ? "true" : "false");
   document.getElementById("rank-tab-threshold").setAttribute("aria-pressed", mode === "threshold" ? "true" : "false");
@@ -1849,9 +2165,9 @@ function loadRanking(){
   var divisionLabelEn = idx >= 0 ? seriesName(idx) + " division" : "Total";
   document.getElementById("ranking-foot").textContent = mode === "daily"
     ? L("📅 今日（" + todayKey() + "）のデイリー・" + divisionLabelJa
-        + "上位20件を表示中。登録はその日のベストがおすすめだよ。",
+        + "上位20件を表示中。同じ端末ではその日のベストだけが残るよ。",
         "📅 Today's (" + todayKey() + ") Daily " + divisionLabelEn
-        + " top 20. Submitting your best of the day is recommended.")
+        + " top 20. Only your best of the day stays per device.")
     : L(divisionLabelJa + "上位20件を表示中。"
         + (idx >= 0 ? "同じ分野の記録だけだよ。"
                     : "分野ボタンでシリーズ別にも見られるよ。分野なしは旧記録だよ。"),
@@ -2679,7 +2995,7 @@ function gameOver(cleared, reason){
     title = rank[0];
     faceItem = BY_ID[rank[1]];
     text = state.mode === "daily"
-      ? "📅 デイリー（"+state.dailyDate+"）おつかれさま！ 1日何回でも挑戦できるよ。ランキング登録は今日のベストを出したときがおすすめ。"
+      ? "📅 デイリー（"+state.dailyDate+"）おつかれさま！ 1日何回でも挑戦できて、ランキングには今日一番いい記録だけが残るよ。"
       : "30ターンおつかれさま！ シリーズを絞るほど、中心キャラや合算が伸びるよ。";
   } else if(cleared){
     title = "判定クリア！"; faceItem = BY_ID["suika"]; text = "";
@@ -2719,6 +3035,7 @@ function gameOver(cleared, reason){
     : "ベストスコア "+fmt(prevBest)+" 点（あと "+fmt(prevBest - state.score + 1)+" 点で更新）";
   setShareStatus("");
   resetNickForm();
+  autoRegisterScore();
   updateBestChip();
   document.getElementById("boxmodal").hidden = true;
   document.getElementById("del-dialog").hidden = true;
@@ -3908,7 +4225,11 @@ var PHRASES = [
   /* ブランド・基本UI */
   ["まわるマルシェ","Mawaru Marche"],["ルーレット再配置パズル","Roulette Shuffle Puzzle"],
   ["みんなのオンラインランキングを開く","Open the online ranking"],
-  ["みんなのランキングに登録する","Join the ranking"],
+  ["みんなのランキング（自動登録）","Everyone's Ranking (auto)"],
+  ["この端末の名前を変更する","Change your name on this device"],
+  ["名前（12文字まで・空ならゲスト）","Name (up to 12 chars; blank = Guest)"],
+  ["名前を変更","Change name"],["変更中…","Changing…"],
+  ["ランキングを見る","View ranking"],
   ["みんなのランキング","Everyone's Ranking"],
   ["実績と統計を見る","View achievements & stats"],
   ["ボックスの中身を見る","View your box"],["ボックス確認を閉じる","Close box view"],
@@ -3938,10 +4259,10 @@ var PHRASES = [
   ["候補を更新する","Reroll offers"],["削除アイテム","Remove item"],
   ["削除をやめる","Cancel removal"],["削除アイテムを使う","Use a remove item"],
   ["もう一度あそぶ","Play again"],["📸 結果画像をシェア","📸 Share result image"],
-  ["モードを変える","Change mode"],["ニックネーム（12文字まで）","Nickname (up to 12 chars)"],
-  ["スコアを登録","Submit score"],["登録中…","Submitting…"],
+  ["モードを変える","Change mode"],
+  ["登録中…","Registering…"],
   ["登録済み ✓","Submitted ✓"],["もう一度登録する","Try submitting again"],
-  ["今日のベスト登録済み ✓","Today's best submitted ✓"],
+  
   ["ホーム画面に追加","Add to Home Screen"],["📲 追加する","📲 Add"],
   ["案内を閉じる","Dismiss"],["🎓 チュートリアルをもう一度見る","🎓 Replay tutorial"],
   ["📊 実績と統計を見る","📊 Achievements & stats"],
@@ -4026,8 +4347,8 @@ var PHRASES = [
   ["：30ターン終了時の最終スコアでランク判定",": final score after 30 turns decides your rank"],
   ["：5ターンごとに目標スコアを判定。届かなければ終了、届けば次の目標へ",
    ": hit the target every 5 turns or the game ends; clear it to aim higher"],
-  ["：日付がシードになる30ターン勝負。同じ日は全員、候補・イベント・ルーレット結果が同じ並びになる。1日何回でも遊べるけど、ランキング登録はその日のベストを出したときがおすすめ。🏆ランキングの「📅 デイリー」タブで今日の記録だけが見られるよ",
-   ": a 30-turn match seeded by the date. Everyone gets the same offers, events and roulette that day. Play as often as you like, but submitting your best score of the day is recommended. See today's records in the 🏆 ranking's Daily tab"],
+  ["：日付がシードになる30ターン勝負。同じ日は全員、候補・イベント・ルーレット結果が同じ並びになる。1日何回でも遊べて、終了時に自動でランキング登録され、その日一番いい記録だけが残るよ。🏆ランキングの「📅 デイリー」タブで今日の記録だけが見られるよ",
+   ": a 30-turn match seeded by the date. Everyone gets the same offers, events and roulette that day. Play as often as you like — finishing auto-registers you and only your best of the day stays. See today's records in the 🏆 ranking's Daily tab"],
   ["：実績（全14種）と図鑑の収集率、プレイ回数・最高／平均スコア・よく使うシリーズが残るよ",
    ": achievements (14), catalog completion, games played, best/average score and favorite series are recorded"],
   ["候補の更新は","Rerolls: "],["10ターンごとに1回分"," +1 every 10 turns"],
@@ -4205,8 +4526,8 @@ var PHRASES = [
   ["判定クリア！","Checkpoint Clear!"],["ターンで終了"," turns — game over"],
   ["30ターンおつかれさま！ シリーズを絞るほど、中心キャラや合算が伸びるよ。",
    "Great 30 turns! Focusing on one series makes centers and sums soar."],
-  ["おつかれさま！ 1日何回でも挑戦できるよ。ランキング登録は今日のベストを出したときがおすすめ。",
-   "Great run! Retry as often as you like today — submitting your best score of the day is recommended."],
+  ["おつかれさま！ 1日何回でも挑戦できて、ランキングには今日一番いい記録だけが残るよ。",
+   "Great run! Retry as often as you like today — only your best record of the day stays on the ranking."],
   ["1つのシリーズに早めに絞ると伸びやすいよ。","Focusing on one series early helps you grow faster."],
   ["最高ターン","Best turn"],["ターン目"," turn"],["モード","Mode"],
   ["ターン到達","turn reached"],["集めた子","Collected"],
@@ -4237,6 +4558,8 @@ var PHRASES = [
   ["分野別","division rankings"],
   ["（フルーツ／野菜／きのこ／お菓子／どうぐ）でも競えるよ",
    " decided by your most common series in the box at the end (ties: highest base total): Fruit / Veggies / Mushrooms / Sweets / Tools"],
+  ["。ゲーム終了時に「ゲスト」（名前を変えた人はその名前）で自動登録され、同じ端末ではモードごとに一番いい記録だけが残るよ。名前は結果画面や🏆ランキングからいつでも変更できるよ",
+   ". Finishing a game auto-registers you as Guest (or your chosen name), and only your best record per mode stays on this device. Change your name anytime from the result screen or the ranking"],
   ["登録できなかったよ。通信を確認して、もう一度試してね。",
    "Couldn't submit. Check your connection and try again."],
   ["まだ記録がないよ。","No records yet."],

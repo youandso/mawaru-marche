@@ -5,14 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
-<title>ねりけし育成</title>
-<meta name="description" content="消しカス1gから30ターン育てる、学校あるある育成ゲーム。色を混ぜて大きく・きれいに・のびーるように。">
-<meta property="og:title" content="ねりけし育成">
-<meta property="og:description" content="消しカス1gから30ターン育てる、学校あるある育成ゲーム。">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://youandso.github.io/mawaru-marche/nerikeshi/">
-<meta property="og:image" content="https://youandso.github.io/mawaru-marche/nerikeshi/ogp.png">
-<meta name="twitter:card" content="summary_large_image">
+<title>ねりけし育成 試作版</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet">
@@ -391,7 +384,7 @@
     <div class="breakGrid" id="breakGrid"></div>
     <div id="endComp" style="display:flex;flex-wrap:wrap;gap:4px;justify-content:center"></div>
     <div id="endForms"></div>
-    <div class="nameRow"><input id="nickInput" maxlength="12" placeholder="ランキング用の名前" aria-label="ランキング用の名前"><button id="rankSubmitBtn" type="button">🏆 登録</button></div>
+    <div class="nameRow"><input id="nickInput" maxlength="12" placeholder="ランキング用の名前（空欄ならゲスト）" aria-label="ランキング用の名前"><button id="rankSubmitBtn" type="button">✏️ 名前を変更</button></div>
     <div class="sub" id="rankSubmitMsg"></div>
     <button class="bigBtn" id="shareImgBtn">📸 結果画像をシェア</button>
     <button class="bigBtn" id="againBtn">もう一度育てる</button>
@@ -427,6 +420,8 @@
   </div>
   <div class="rankCats" id="rankCats" aria-label="大きさ級"></div>
   <div class="rankList" id="rankList"><div class="sub">読み込み中…</div></div>
+  <div class="nameRow"><input id="rankNickInput" maxlength="12" placeholder="ランキング用の名前（空欄ならゲスト）" aria-label="ランキング用の名前"><button id="rankNickBtn" type="button">✏️ 名前を変更</button></div>
+  <div class="sub" id="rankNickMsg"></div>
   <button class="bigBtn" id="rankCloseBtn">とじる</button>
 </div></div>
 
@@ -1629,8 +1624,10 @@ function finish(cleared,msg,gameOver){
   $("endRank").textContent=rankOf(sc);
   $("endForm").textContent="「"+displayName()+"」"+formLabel(fd);
   lastFinish={score:sc,mode:mode,form:fd.id,size:Math.round(S.size),
-    stretch:Math.round(S.stretch),clean:Math.round(S.clean),rank:rankOf(sc),gameOver:!!gameOver};
-  $("rankSubmitMsg").textContent="";$("rankSubmitBtn").disabled=false;
+    stretch:Math.round(S.stretch),clean:Math.round(S.clean),rank:rankOf(sc),gameOver:!!gameOver,date:todayJST()};
+  rankSubmitted=false;
+  $("rankSubmitMsg").textContent="🏆 ランキングに自動登録中…";$("rankSubmitBtn").disabled=false;
+  autoRegisterRanking();
   if(!gameOver&&mode!=="threshold"&&turn>=30)unlockAch("safe");
   if(sc>=10000)unlockAch("score10k");
   $("endMsg").textContent=msg+(bonus.rainbow>=5?" 虹色に育ったね！🌈":"");
@@ -1798,6 +1795,8 @@ var SB_KEY="sb_publishable_0TPnTfNT8t_M4fg6hqkgQg_teb8Wn-z";
 function sbHeaders(extra){var h={"apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY};if(extra)for(var k in extra)h[k]=extra[k];return h;}
 function esc(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 var rankMode="normal";
+/* DB側のmode制約は turn30/threshold/daily。UIの normal は送受信時だけ turn30 に変換する */
+function dbMode(m){return m==="normal"?"turn30":m;}
 /* ランキング：モード × 大きさ級だけのシンプル構成（stretch/cleanは送信のみで表示しない） */
 var RANK_SIZE_CATS=[
  {id:"all",label:"🏆 すべて",min:null,max:null,range:"制限なし"},
@@ -1821,6 +1820,12 @@ function rankCatOfSize(value){
   return null;
 }
 function isMineRow(row){
+  if(row.id!=null&&rankStore&&rankStore.records){
+    for(var k in rankStore.records){
+      var rec=rankStore.records[k];
+      if(rec&&rec.id!=null&&String(rec.id)===String(row.id))return true;
+    }
+  }
   if(submittedRankId!=null&&row.id!=null)return String(row.id)===String(submittedRankId);
   if(!submittedRankKey)return false;
   return row.nickname===submittedRankKey.nickname&&row.nerikeshi_name===submittedRankKey.nerikeshi_name&&
@@ -1845,15 +1850,16 @@ function loadRanking(){
   $("rankSub").textContent=cat.id==="all"
     ?"みんなの育てたねりけし トップ20"
     :cat.label+"（"+cat.range+"）のトップ20";
-  var url=SB_URL+"/rest/v1/nerikeshi_scores?select=id,nickname,nerikeshi_name,score,mode,form,size_g,created_at&mode=eq."+(rankMode==="normal"?"turn30":rankMode);
+  var url=SB_URL+"/rest/v1/nerikeshi_scores?select=id,nickname,nerikeshi_name,score,mode,form,size_g,created_at&mode=eq."+dbMode(rankMode);
   if(cat.min!=null)url+="&size_g=gte."+cat.min;
   if(cat.max!=null)url+="&size_g=lt."+cat.max;
-  url+="&order=score.desc&limit=20";
+  url+="&order=score.desc&limit=60";
   fetch(url,{headers:sbHeaders()}).then(function(r){
     if(!r.ok)throw new Error(r.status);
     return r.json();
   }).then(function(rows){
     if(seq!==rankLoadSeq)return;
+    rows=rows.filter(function(r){return !isSupersededRow(r);}).slice(0,20);
     if(!rows.length){list.innerHTML='<div class="sub">'+(cat.id==="all"?"まだ記録がないよ。最初の1位をねらおう！":"この大きさ級はまだ記録がないよ。最初の1位をねらおう！")+"</div>";return;}
     var mineShown=false;
     list.innerHTML=rows.map(function(row,i){
@@ -1891,44 +1897,157 @@ document.querySelectorAll("#rankTabs button").forEach(function(b){
 $("rankBtn").addEventListener("click",function(){openRanking(mode);});
 $("rankCloseBtn").addEventListener("click",function(){$("rankOverlay").classList.remove("show");});
 $("rankOverlay").addEventListener("click",function(e){if(e.target===$("rankOverlay"))$("rankOverlay").classList.remove("show");});
-try{$("nickInput").value=localStorage.getItem(NICK_KEY)||"";}catch(e){}
-$("rankSubmitBtn").addEventListener("click",function(){
-  if(!lastFinish||rankSubmitted)return;
-  var nick=($("nickInput").value.trim()||"ななし").slice(0,12);
-  try{localStorage.setItem(NICK_KEY,nick);}catch(e){}
-  var btn=$("rankSubmitBtn");btn.disabled=true;$("rankSubmitMsg").textContent="送信中…";
-  var payload={nickname:nick,nerikeshi_name:displayName(),score:lastFinish.score,
-    mode:(lastFinish.mode==="normal"?"turn30":lastFinish.mode),form:lastFinish.form,size_g:lastFinish.size,
-    stretch:lastFinish.stretch,clean:lastFinish.clean};
-  var mySizeCat=rankCatOfSize(lastFinish.size);
-  var myMode=lastFinish.mode;
-  function postScore(body){
-    return fetch(SB_URL+"/rest/v1/nerikeshi_scores",{
-      method:"POST",
-      headers:sbHeaders({"Content-Type":"application/json","Prefer":"return=representation"}),
-      body:JSON.stringify(body)
-    }).then(function(r){
-      if(!r.ok){var e=new Error(r.status);e.status=r.status;throw e;}
-      return r.json().catch(function(){return null;});
+/* ゲスト自動登録：結果画面で自動登録し、名前は後から変更できる。
+   同じ端末ではモードごとに一番いい記録だけを残す（ベスト更新時だけ送信し、
+   既存の記録があればその行を書き換える。書き換えられない環境では新しい行を
+   登録して古い行の削除を試み、消せなくても自分の画面では古い行を隠す） */
+var RANK_STORE_KEY="nerikeshi-rank-v1";
+var rankStore={records:{},superseded:[]};
+try{
+  var savedRankStore=JSON.parse(localStorage.getItem(RANK_STORE_KEY)||"{}");
+  if(savedRankStore&&typeof savedRankStore==="object"){
+    if(savedRankStore.records)rankStore.records=savedRankStore.records;
+    if(savedRankStore.superseded)rankStore.superseded=savedRankStore.superseded;
+  }
+}catch(e){}
+function saveRankStore(){try{localStorage.setItem(RANK_STORE_KEY,JSON.stringify(rankStore));}catch(e){}}
+function currentNick(){
+  var n="";try{n=localStorage.getItem(NICK_KEY)||"";}catch(e){}
+  n=n.trim().slice(0,12);
+  return n||"ゲスト";
+}
+function syncNickInputs(){
+  var n=currentNick();
+  $("nickInput").value=n;$("rankNickInput").value=n;
+}
+syncNickInputs();
+function recordKeyFor(fin){
+  return fin.mode==="daily"?"daily:"+fin.date:fin.mode;
+}
+function isSupersededRow(row){
+  if(row.id==null||!rankStore.superseded)return false;
+  return rankStore.superseded.some(function(id){return String(id)===String(row.id);});
+}
+function postScore(body){
+  return fetch(SB_URL+"/rest/v1/nerikeshi_scores",{
+    method:"POST",
+    headers:sbHeaders({"Content-Type":"application/json","Prefer":"return=representation"}),
+    body:JSON.stringify(body)
+  }).then(function(r){
+    if(!r.ok){var e=new Error(r.status);e.status=r.status;throw e;}
+    return r.json().catch(function(){return null;});
+  });
+}
+function patchScore(id,body){
+  return fetch(SB_URL+"/rest/v1/nerikeshi_scores?id=eq."+encodeURIComponent(id),{
+    method:"PATCH",
+    headers:sbHeaders({"Content-Type":"application/json","Prefer":"return=representation"}),
+    body:JSON.stringify(body)
+  }).then(function(r){
+    if(!r.ok)throw new Error(r.status);
+    return r.json().catch(function(){return null;});
+  }).then(function(rows){
+    if(!rows||!rows.length)throw new Error("not-updated");
+    return rows;
+  });
+}
+function deleteScore(id){
+  return fetch(SB_URL+"/rest/v1/nerikeshi_scores?id=eq."+encodeURIComponent(id),{
+    method:"DELETE",headers:sbHeaders({"Prefer":"return=minimal"})
+  }).then(function(r){return r.ok;}).catch(function(){return false;});
+}
+function scorePayload(fin,nick){
+  return {nickname:nick,nerikeshi_name:displayName(),score:fin.score,
+    mode:dbMode(fin.mode),form:fin.form,size_g:fin.size,
+    stretch:fin.stretch,clean:fin.clean};
+}
+function legacyPayload(payload){
+  return {nickname:payload.nickname,nerikeshi_name:payload.nerikeshi_name,score:payload.score,
+    mode:payload.mode,form:payload.form,size_g:payload.size_g};
+}
+function rememberRecord(fin,id,payload){
+  rankStore.records[recordKeyFor(fin)]={id:id,score:fin.score,mode:fin.mode,date:fin.date||null};
+  saveRankStore();
+  submittedRankId=id;submittedRankKey=payload;rankSubmitted=true;
+}
+function autoRegisterRanking(){
+  var fin=lastFinish;
+  if(!fin)return;
+  var nick=currentNick();
+  var key=recordKeyFor(fin);
+  var prev=rankStore.records[key];
+  var msg=$("rankSubmitMsg");
+  if(prev&&prev.score>=fin.score){
+    /* ベスト未更新：新しい記録は作らない（この端末のベストだけが残る） */
+    rankSubmitted=true;submittedRankId=prev.id;submittedRankKey=null;
+    msg.textContent="🏆 ランキング登録済み（この端末のベスト "+fmt(prev.score)+"点）。名前はここで変更できるよ";
+    return;
+  }
+  var payload=scorePayload(fin,nick);
+  function done(id,updated){
+    rememberRecord(fin,id,payload);
+    var now=currentNick();
+    if(now!==nick&&id!=null)patchScore(id,{nickname:now}).catch(function(){});
+    msg.textContent="✅ 「"+now+"」でランキングに自動登録したよ！"+
+      (updated?"（ベスト更新）":"")+" 名前はここで変更できるよ";
+  }
+  function insertNew(){
+    return postScore(payload).catch(function(err){
+      if(!err||!err.status)throw err;
+      return postScore(legacyPayload(payload));
+    }).then(function(rows){
+      var newId=(rows&&rows[0]&&rows[0].id!=null)?rows[0].id:null;
+      if(prev&&prev.id!=null&&String(prev.id)!==String(newId)){
+        rankStore.superseded.push(prev.id);saveRankStore();
+        deleteScore(prev.id);
+      }
+      done(newId,!!prev);
     });
   }
-  postScore(payload).catch(function(err){
-    if(!err||!err.status)throw err;
-    /* stretch/clean列が未追加の環境では、列なしで再送する（フォールバック） */
-    var legacy={nickname:payload.nickname,nerikeshi_name:payload.nerikeshi_name,score:payload.score,
-      mode:payload.mode,form:payload.form,size_g:payload.size_g};
-    return postScore(legacy);
-  }).then(function(rows){
-    rankSubmitted=true;
-    submittedRankId=(rows&&rows[0]&&rows[0].id!=null)?rows[0].id:null;
-    submittedRankKey=payload;
-    $("rankSubmitMsg").textContent="✅ 登録したよ！ "+
-      (mySizeCat?mySizeCat.label+" ":"")+
-      "ランキングを開くね";
-    setTimeout(function(){openRanking(myMode,mySizeCat?mySizeCat.id:null);},700);
-  }).catch(function(){
-    btn.disabled=false;$("rankSubmitMsg").textContent="🏗️ ランキング準備中…まだ登録できないみたい";
+  if(prev&&prev.id!=null){
+    /* 既存のベスト行を書き換えて、記録を1件だけに保つ */
+    patchScore(prev.id,payload).catch(function(){
+      return patchScore(prev.id,legacyPayload(payload));
+    }).then(function(){done(prev.id,true);})
+      .catch(function(){return insertNew();})
+      .catch(function(){msg.textContent="🏗️ ランキング準備中…まだ登録できないみたい";});
+  }else{
+    insertNew().catch(function(){
+      msg.textContent="🏗️ ランキング準備中…まだ登録できないみたい";
+    });
+  }
+}
+function applyNickname(rawNick,msgEl){
+  var nick=(rawNick||"").trim().slice(0,12)||"ゲスト";
+  try{localStorage.setItem(NICK_KEY,nick);}catch(e){}
+  syncNickInputs();
+  var ids=[];
+  for(var k in rankStore.records){
+    var rec=rankStore.records[k];
+    if(rec&&rec.id!=null&&ids.indexOf(rec.id)<0)ids.push(rec.id);
+  }
+  if(submittedRankKey)submittedRankKey.nickname=nick;
+  if(!ids.length){
+    msgEl.textContent="✅ 名前を「"+nick+"」に保存したよ。次の結果からこの名前で登録されるよ";
+    return;
+  }
+  msgEl.textContent="名前を変更中…";
+  Promise.all(ids.map(function(id){
+    return patchScore(id,{nickname:nick}).then(function(){return true;}).catch(function(){return false;});
+  })).then(function(results){
+    if(results.some(Boolean)){
+      msgEl.textContent="✅ 名前を「"+nick+"」に変更したよ！";
+      if($("rankOverlay").classList.contains("show"))loadRanking();
+    }else{
+      msgEl.textContent="✅ 名前を「"+nick+"」に保存したよ。次のベスト更新からこの名前になるよ";
+    }
   });
+}
+$("rankSubmitBtn").addEventListener("click",function(){
+  applyNickname($("nickInput").value,$("rankSubmitMsg"));
+});
+$("rankNickBtn").addEventListener("click",function(){
+  applyNickname($("rankNickInput").value,$("rankNickMsg"));
 });
 
 /* ============ 結果シェア画像 ============ */
