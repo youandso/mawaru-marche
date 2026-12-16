@@ -1506,6 +1506,8 @@ function startGame(m){
   $("endOverlay").classList.remove("show");
   $("log").textContent=m==="daily"?"デイリーチャレンジ！ 今日はみんな同じ候補だよ。":
     m==="threshold"?"🧹 消しカス1gからスタート！ 5ターンごとの目標をクリアし続けよう！":"🧹 消しカス1gからスタート！ 大きく・きれいに・のびーるように育てよう！";
+  playFinished=false;
+  trackPlay("start");
   nextTurn();
 }
 function nextTurn(){
@@ -1615,6 +1617,7 @@ function rankOf(sc){
 }
 function finish(cleared,msg,gameOver){
   playing=false;
+  if(!playFinished){playFinished=true;trackPlay("finish");}
   checkAchievements();
   var sc=score(S),bonus=colorBonus(S),fd=FORM_BY_ID[formOf(S)];
   recordForm(fd.id);
@@ -1793,6 +1796,40 @@ if(bgmOn)document.addEventListener("pointerdown",function once(){setBgm(true);do
 var SB_URL="https://quxbkjjljkdxdtseivbz.supabase.co";
 var SB_KEY="sb_publishable_0TPnTfNT8t_M4fg6hqkgQg_teb8Wn-z";
 function sbHeaders(extra){var h={"apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY};if(extra)for(var k in extra)h[k]=extra[k];return h;}
+/* アクセス解析（まわるマルシェと同じ Supabase plays テーブルへ匿名送信）。
+   2作が混ざらないよう game='nerikeshi' を付ける。マルシェ側は game を送らないので
+   下のSQLの default 'marche' が入り、既存の記録も 'marche' になる。
+   必要なSQL（Supabase SQL Editor で1回実行）:
+   alter table public.plays
+     add column if not exists game text not null default 'marche'
+     check (game in ('marche','nerikeshi'));
+   grant insert on public.plays to anon;
+   create index if not exists plays_game_created_at_idx
+     on public.plays (game, created_at desc);
+   -- 集計例: select game, event_type, count(*) from public.plays group by 1,2 order by 1,2;
+   SQL未実行の間は game 列が無くて insert が失敗するだけで、ゲームには影響しない
+   （game無しで送り直すとマルシェ側の数字に混ざるので、フォールバックはしない）。 */
+var analyticsSession=Math.random().toString(36).slice(2)+Date.now().toString(36);
+var playFinished=false;
+function trackPlay(eventType){
+  try{
+    fetch(SB_URL+"/rest/v1/plays",{
+      method:"POST",
+      headers:sbHeaders({"Content-Type":"application/json","Prefer":"return=minimal"}),
+      body:JSON.stringify({
+        game:"nerikeshi",
+        event_type:eventType,
+        mode:dbMode(mode),
+        score:eventType==="finish"&&S?score(S):null,
+        turns:turn,
+        lang:"ja",
+        client_id:rankClientId(),
+        session_id:analyticsSession
+      }),
+      keepalive:true
+    }).then(function(){},function(){/* 失敗は無視 */});
+  }catch(e){/* 解析がなくてもゲームは続く */}
+}
 function esc(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 var rankMode="normal";
 /* DB側のmode制約は turn30/threshold/daily。UIの normal は送受信時だけ turn30 に変換する */
