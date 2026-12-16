@@ -1897,11 +1897,32 @@ document.querySelectorAll("#rankTabs button").forEach(function(b){
 $("rankBtn").addEventListener("click",function(){openRanking(mode);});
 $("rankCloseBtn").addEventListener("click",function(){$("rankOverlay").classList.remove("show");});
 $("rankOverlay").addEventListener("click",function(e){if(e.target===$("rankOverlay"))$("rankOverlay").classList.remove("show");});
-/* ゲスト自動登録：結果画面で自動登録し、名前は後から変更できる。
-   同じ端末ではモードごとに一番いい記録だけを残す（ベスト更新時だけ送信し、
-   既存の記録があればその行を書き換える。書き換えられない環境では新しい行を
-   登録して古い行の削除を試み、消せなくても自分の画面では古い行を隠す） */
+/* ゲスト自動登録＋名前変更＋端末ごとベストのみ（まわるマルシェと同じ rank_key 方式）:
+   端末ID（client_id）＋モード（デイリーは日付も）で作る rank_key を一意キーにして、
+   同じ端末・同じモードの行は1件だけに保つ。ベスト更新は rank_key で upsert して
+   その行を上書きし（連携済みの行は PATCH）、名前変更もその行を書き換える。
+   必要なSQL（Supabase SQL Editor で1回実行）:
+   alter table public.nerikeshi_scores add column if not exists client_id text;
+   alter table public.nerikeshi_scores add column if not exists rank_key text;
+   create unique index if not exists nerikeshi_scores_rank_key_uidx
+     on public.nerikeshi_scores (rank_key);
+   drop policy if exists "anon update nerikeshi_scores" on public.nerikeshi_scores;
+   create policy "anon update nerikeshi_scores" on public.nerikeshi_scores
+     for update to anon
+     using (rank_key is not null) with check (rank_key is not null);
+   grant update (nickname, nerikeshi_name, score, mode, form, size_g, stretch, clean, client_id, rank_key)
+     on public.nerikeshi_scores to anon;
+   -- client_id / rank_key を他人に読まれないよう、select は表示列だけに絞る
+   revoke select on public.nerikeshi_scores from anon;
+   grant select (id, nickname, nerikeshi_name, score, mode, form, size_g, created_at)
+     on public.nerikeshi_scores to anon;
+   ※ユニークインデックスは部分インデックス（where rank_key is not null）にしないこと。
+     PostgRESTの on_conflict=rank_key が部分インデックスを推論できず upsert が失敗する。
+     通常のユニークインデックスでも NULL 同士は競合しないので、旧行（rank_keyなし）はそのまま残る。
+   SQL未実行の間は通常insertにフォールバックして自動登録自体は続け、
+   端末側で「ベスト更新のときだけ送る」ことで重複を抑える。 */
 var RANK_STORE_KEY="nerikeshi-rank-v1";
+var CLIENT_KEY="nerikeshi-client-v1";
 var rankStore={records:{},superseded:[]};
 try{
   var savedRankStore=JSON.parse(localStorage.getItem(RANK_STORE_KEY)||"{}");
@@ -1911,6 +1932,25 @@ try{
   }
 }catch(e){}
 function saveRankStore(){try{localStorage.setItem(RANK_STORE_KEY,JSON.stringify(rankStore));}catch(e){}}
+var fallbackClientId=null;
+function rankClientId(){
+  try{
+    var id=localStorage.getItem(CLIENT_KEY);
+    if(!id){
+      id=(window.crypto&&crypto.randomUUID)?crypto.randomUUID()
+        :Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)+Date.now().toString(36);
+      localStorage.setItem(CLIENT_KEY,id);
+    }
+    return id;
+  }catch(e){
+    if(!fallbackClientId)
+      fallbackClientId=Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)+Date.now().toString(36);
+    return fallbackClientId;
+  }
+}
+function rankKeyFor(mode,date){
+  return rankClientId()+"|"+dbMode(mode)+(mode==="daily"?"|"+(date||todayJST()):"");
+}
 function currentNick(){
   var n="";try{n=localStorage.getItem(NICK_KEY)||"";}catch(e){}
   n=n.trim().slice(0,12);
@@ -1928,10 +1968,13 @@ function isSupersededRow(row){
   if(row.id==null||!rankStore.superseded)return false;
   return rankStore.superseded.some(function(id){return String(id)===String(row.id);});
 }
-function postScore(body){
-  return fetch(SB_URL+"/rest/v1/nerikeshi_scores",{
+/* selectは表示列だけに絞られるため、返す列も表示列だけを指定する */
+var SCORE_SELECT="select=id,nickname,nerikeshi_name,score,mode,form,size_g,created_at";
+function postScore(body,upsert){
+  return fetch(SB_URL+"/rest/v1/nerikeshi_scores?"+(upsert?"on_conflict=rank_key&":"")+SCORE_SELECT,{
     method:"POST",
-    headers:sbHeaders({"Content-Type":"application/json","Prefer":"return=representation"}),
+    headers:sbHeaders({"Content-Type":"application/json",
+      "Prefer":(upsert?"resolution=merge-duplicates,":"")+"return=representation"}),
     body:JSON.stringify(body)
   }).then(function(r){
     if(!r.ok){var e=new Error(r.status);e.status=r.status;throw e;}
@@ -1939,7 +1982,7 @@ function postScore(body){
   });
 }
 function patchScore(id,body){
-  return fetch(SB_URL+"/rest/v1/nerikeshi_scores?id=eq."+encodeURIComponent(id),{
+  return fetch(SB_URL+"/rest/v1/nerikeshi_scores?id=eq."+encodeURIComponent(id)+"&"+SCORE_SELECT,{
     method:"PATCH",
     headers:sbHeaders({"Content-Type":"application/json","Prefer":"return=representation"}),
     body:JSON.stringify(body)
@@ -1965,8 +2008,33 @@ function legacyPayload(payload){
   return {nickname:payload.nickname,nerikeshi_name:payload.nerikeshi_name,score:payload.score,
     mode:payload.mode,form:payload.form,size_g:payload.size_g};
 }
-function rememberRecord(fin,id,payload){
-  rankStore.records[recordKeyFor(fin)]={id:id,score:fin.score,mode:fin.mode,date:fin.date||null};
+function linkedPayload(payload,mode,date){
+  var body={};for(var k in payload)body[k]=payload[k];
+  body.client_id=rankClientId();
+  body.rank_key=rankKeyFor(mode,date);
+  return body;
+}
+/* rank_key で upsert：同じ端末・同じモードの行があれば上書きされる。
+   SQL未実行（列や一意インデックスが無い）ときは段階的に通常insertへフォールバックする */
+function upsertScoreCascade(payload,mode,date){
+  var linked=linkedPayload(payload,mode,date);
+  return postScore(linked,true)
+    .then(function(rows){return{rows:rows,linked:true};})
+    .catch(function(err){
+      if(!err||err.status!==400)throw err;
+      return postScore(linked,false)
+        .then(function(rows){return{rows:rows,linked:true};})
+        .catch(function(err2){
+          if(!err2||err2.status!==400)throw err2;
+          return postScore(legacyPayload(payload),false)
+            .then(function(rows){return{rows:rows,linked:false};});
+        });
+    });
+}
+function rememberRecord(fin,id,payload,linked){
+  rankStore.records[recordKeyFor(fin)]={id:id,score:fin.score,mode:fin.mode,date:fin.date||null,
+    linked:!!linked,nickname:payload.nickname,nerikeshi_name:payload.nerikeshi_name,
+    form:payload.form,size_g:payload.size_g,stretch:payload.stretch,clean:payload.clean};
   saveRankStore();
   submittedRankId=id;submittedRankKey=payload;rankSubmitted=true;
 }
@@ -1984,57 +2052,82 @@ function autoRegisterRanking(){
     return;
   }
   var payload=scorePayload(fin,nick);
-  function done(id,updated){
-    rememberRecord(fin,id,payload);
+  function done(id,linked){
+    if(prev&&prev.id!=null&&id!=null&&String(prev.id)!==String(id)){
+      /* rank_key連携前の旧行が残っていたら、自分の画面では隠して削除も試みる */
+      rankStore.superseded.push(prev.id);
+      deleteScore(prev.id);
+    }
+    rememberRecord(fin,id,payload,linked);
     var now=currentNick();
     if(now!==nick&&id!=null)patchScore(id,{nickname:now}).catch(function(){});
     msg.textContent="✅ 「"+now+"」でランキングに自動登録したよ！"+
-      (updated?"（ベスト更新）":"")+" 名前はここで変更できるよ";
+      (prev?"（ベスト更新）":"")+" 名前はここで変更できるよ";
   }
-  function insertNew(){
-    return postScore(payload).catch(function(err){
-      if(!err||!err.status)throw err;
-      return postScore(legacyPayload(payload));
-    }).then(function(rows){
+  function upsert(){
+    return upsertScoreCascade(payload,fin.mode,fin.date).then(function(result){
+      var rows=result.rows;
       var newId=(rows&&rows[0]&&rows[0].id!=null)?rows[0].id:null;
-      if(prev&&prev.id!=null&&String(prev.id)!==String(newId)){
-        rankStore.superseded.push(prev.id);saveRankStore();
-        deleteScore(prev.id);
-      }
-      done(newId,!!prev);
+      done(newId,result.linked);
     });
   }
-  if(prev&&prev.id!=null){
-    /* 既存のベスト行を書き換えて、記録を1件だけに保つ */
-    patchScore(prev.id,payload).catch(function(){
-      return patchScore(prev.id,legacyPayload(payload));
-    }).then(function(){done(prev.id,true);})
-      .catch(function(){return insertNew();})
+  if(prev&&prev.linked&&prev.id!=null){
+    /* 連携済みのベスト行を書き換えて、記録を1件だけに保つ */
+    patchScore(prev.id,payload).then(function(){done(prev.id,true);})
+      .catch(function(){return upsert();})
       .catch(function(){msg.textContent="🏗️ ランキング準備中…まだ登録できないみたい";});
   }else{
-    insertNew().catch(function(){
+    upsert().catch(function(){
       msg.textContent="🏗️ ランキング準備中…まだ登録できないみたい";
     });
   }
+}
+function renameOneRecord(key,rec,nick){
+  if(rec.linked&&rec.id!=null){
+    return patchScore(rec.id,{nickname:nick}).then(function(){
+      rec.nickname=nick;saveRankStore();
+    });
+  }
+  if(rec.form!=null&&rec.size_g!=null){
+    /* rank_key未連携の旧行は、同じ内容でupsertして連携行に差し替える */
+    var payload={nickname:nick,nerikeshi_name:rec.nerikeshi_name||"ねりけし",score:rec.score,
+      mode:dbMode(rec.mode),form:rec.form,size_g:rec.size_g,
+      stretch:rec.stretch,clean:rec.clean};
+    return upsertScoreCascade(payload,rec.mode,rec.date).then(function(result){
+      var rows=result.rows;
+      var newId=(rows&&rows[0]&&rows[0].id!=null)?rows[0].id:rec.id;
+      if(rec.id!=null&&String(rec.id)!==String(newId)){
+        rankStore.superseded.push(rec.id);
+        deleteScore(rec.id);
+      }
+      rec.id=newId;rec.linked=result.linked;rec.nickname=nick;
+      saveRankStore();
+    });
+  }
+  /* 内容を端末に残していない旧記録は、行の名前だけ書き換えを試みる */
+  if(rec.id==null)return Promise.reject(new Error("no-id"));
+  return patchScore(rec.id,{nickname:nick}).then(function(){
+    rec.nickname=nick;saveRankStore();
+  });
 }
 function applyNickname(rawNick,msgEl){
   var nick=(rawNick||"").trim().slice(0,12)||"ゲスト";
   try{localStorage.setItem(NICK_KEY,nick);}catch(e){}
   syncNickInputs();
-  var ids=[];
+  var jobs=[];
   for(var k in rankStore.records){
     var rec=rankStore.records[k];
-    if(rec&&rec.id!=null&&ids.indexOf(rec.id)<0)ids.push(rec.id);
+    if(rec&&(rec.id!=null||rec.form!=null))
+      jobs.push(renameOneRecord(k,rec,nick)
+        .then(function(){return true;},function(){return false;}));
   }
   if(submittedRankKey)submittedRankKey.nickname=nick;
-  if(!ids.length){
+  if(!jobs.length){
     msgEl.textContent="✅ 名前を「"+nick+"」に保存したよ。次の結果からこの名前で登録されるよ";
     return;
   }
   msgEl.textContent="名前を変更中…";
-  Promise.all(ids.map(function(id){
-    return patchScore(id,{nickname:nick}).then(function(){return true;}).catch(function(){return false;});
-  })).then(function(results){
+  Promise.all(jobs).then(function(results){
     if(results.some(Boolean)){
       msgEl.textContent="✅ 名前を「"+nick+"」に変更したよ！";
       if($("rankOverlay").classList.contains("show"))loadRanking();
