@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#24344c"/>
+      <stop offset="1" stop-color="#17202e"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect x="70" y="70" width="1060" height="490" rx="36" fill="#222f42" stroke="#3b4d68" stroke-width="3"/>
+  <text x="600" y="215" text-anchor="middle" font-family="'Hiragino Maru Gothic ProN','Yu Gothic',sans-serif" font-size="92" font-weight="800" fill="#f4f1e8">ゲーム会社はじめました</text>
+  <text x="600" y="320" text-anchor="middle" font-family="'Hiragino Maru Gothic ProN','Yu Gothic',sans-serif" font-size="40" font-weight="700" fill="#ffb84d">元同僚3匹で独立した、小さなゲーム会社。</text>
+  <text x="600" y="395" text-anchor="middle" font-family="'Hiragino Maru Gothic ProN','Yu Gothic',sans-serif" font-size="36" fill="#b9c4d4">動物スタッフを育てながら、名作を目指す経営シミュレーション</text>
+  <text x="600" y="505" text-anchor="middle" font-size="72">🐶 🐰 🦝</text>
+</svg>
