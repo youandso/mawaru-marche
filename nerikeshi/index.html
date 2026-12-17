@@ -227,7 +227,7 @@
   #toast{
     position:fixed;left:50%;top:16%;transform:translate(-50%,-10px);background:var(--ink);color:var(--card);
     font-family:"Zen Maru Gothic";font-weight:900;font-size:17px;border-radius:999px;padding:11px 22px;
-    opacity:0;pointer-events:none;transition:all .3s;z-index:60;box-shadow:0 10px 30px rgba(0,0,0,.3);white-space:nowrap;
+    opacity:0;pointer-events:none;transition:all .18s;z-index:60;box-shadow:0 10px 30px rgba(0,0,0,.3);white-space:nowrap;
   }
   #toast.show{opacity:1;transform:translate(-50%,0);}
   /* 情報バー：名前・大きさ・段階・形態・色ボーナスはステージの下に置き、
@@ -356,6 +356,89 @@
     #petName{font-size:13.5px;} .infoSize .g{font-size:15px;} #sizeCmp{font-size:10.5px;}
     #bonusBadge,#buffBadge{font-size:10.5px;padding:3px 7px;}
   }
+  /* ===== v3.0 育成結果を見た目に反映 ===== */
+  /* 次のサイズまでの進捗バー（情報バーの中。ねりけしの上に文字は重ねない） */
+  .sizeProg{display:flex;align-items:center;gap:7px;font-size:11px;}
+  .sizeProgLabel{white-space:nowrap;font-weight:900;}
+  .sizeProgTrack{flex:1;height:10px;background:var(--chip);border:1.5px solid var(--line);border-radius:99px;overflow:hidden;min-width:40px;}
+  #sizeProgFill{height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,var(--accent2),var(--accent));transition:width .6s cubic-bezier(.34,1.2,.64,1);}
+  #sizeProgFill.max{background:linear-gradient(90deg,#f04e5f,#f7c948,#43b581,#4a7de2,#9b6dd6);}
+  .sizeProgNums{white-space:nowrap;color:var(--sub);font-weight:800;}
+  .sizeProgNext{white-space:nowrap;color:var(--accent);font-weight:900;}
+  /* ねりけしの小さな動き：ぷるぷる・まばたき・色が混ざる・跳ねる */
+  #blobWrap{animation:idleWobble 3.4s ease-in-out infinite alternate;}
+  @keyframes idleWobble{from{transform:scale(1,1)}to{transform:scale(1.016,.986)}}
+  #blobWrap.jump{animation:jumpUp .65s cubic-bezier(.34,1.5,.64,1);}
+  @keyframes jumpUp{0%{transform:translateY(0) scale(1,1)}35%{transform:translateY(-16px) scale(.96,1.06)}65%{transform:translateY(2px) scale(1.08,.92)}100%{transform:translateY(0) scale(1,1)}}
+  .marbleLayer{transform-box:fill-box;transform-origin:center;animation:marbleMix .65s ease-out;}
+  @keyframes marbleMix{0%{opacity:.35;transform:scale(.965) rotate(-2.2deg)}55%{opacity:1;transform:scale(1.012) rotate(1deg)}100%{opacity:1;transform:scale(1) rotate(0deg)}}
+  .eyes.blink{transform-box:fill-box;transform-origin:center;animation:blink 4.8s infinite;}
+  @keyframes blink{0%,91%,100%{transform:scaleY(1)}94.5%{transform:scaleY(.08)}97%{transform:scaleY(1)}}
+  /* 候補カード：種類タグと成功率の強調（色だけに頼らない） */
+  .candMain{display:contents;}
+  .candTop{order:1;} .deltaRow{order:2;} .cand .story{order:3;} .cand .desc{order:4;}
+  .candTag{flex:none;font-size:9.5px;font-weight:900;border-radius:999px;padding:2px 7px;background:var(--chip);color:var(--sub);border:1.5px solid var(--line);white-space:nowrap;}
+  .candTag.risk{background:var(--bad);border-color:var(--bad);color:#fff;}
+  .candTag.event{background:var(--accent2);border-color:var(--accent2);color:#5a3a00;}
+  .candTag.bad{background:#b8a88f;border-color:#b8a88f;color:#fff;}
+  .cand .delta.riskRate{font-size:14px;background:#fbe7e5;color:var(--bad);border:1.5px dashed var(--bad);padding:3px 10px;}
+  @media (prefers-color-scheme: dark){.cand .delta.riskRate{background:#3d2624;}}
+  /* スマートフォン：選択カードは縦並びの横長カードにして説明を読みやすく。
+     スコア増減は右側にまとめ、スクロールなしで見える高さに収める */
+  @media (max-width:560px){
+    #app{gap:4px;}
+    #stage{min-height:136px;}
+    .guideRing:nth-child(1){width:134px!important;height:134px!important;}
+    .guideRing:nth-child(2){width:110px!important;height:110px!important;}
+    .guideRing:nth-child(3){width:90px!important;height:90px!important;}
+    #formBar{padding:4px 10px;}
+    #log{padding:4px 10px;}
+    #cands{grid-template-columns:1fr;gap:6px;}
+    .cand{flex-direction:row;text-align:left;align-items:center;padding:6px 10px;min-height:0;gap:10px;}
+    .candMain{display:flex;flex-direction:column;gap:1px;flex:1;min-width:0;}
+    .candTop{justify-content:flex-start;min-height:0;flex-wrap:wrap;}
+    .cand .icon{width:26px;height:26px;font-size:16px;}
+    .cand .icon.colorDot{font-size:13px;}
+    .cand .title{font-size:14.5px;}
+    .cand .desc,.cand .story{font-size:10.5px;line-height:1.35;flex:none;}
+    .deltaRow{flex-direction:column;align-items:flex-end;flex:none;max-width:46%;}
+    .cand .delta{white-space:nowrap;}
+    /* イベントの物語文はスマホでは省略（効果の説明は残す）して1画面に収める */
+    .cand .story{display:none;}
+    #formBonus{display:none;}
+    #bonusBadge,#buffBadge{font-size:10px;padding:2px 7px;}
+  }
+  @media (max-width:560px) and (max-height:740px){
+    #stage{min-height:98px;}
+    .cand{min-height:50px;padding:5px 9px;}
+    .cand .desc,.cand .story{font-size:10.5px;}
+    #log{font-size:12px;padding:4px 10px;}
+    #stats{padding:4px 10px;}
+    .sizeProg{font-size:10.5px;}
+  }
+  /* 候補カードのはみ出し防止：長い補足ラベル（色ビルド・成功率など）も
+     カードの中で折り返す。flex/grid の子が中身の幅で押し広げないよう
+     min-width:0 を明示し、ピル自体にも max-width をかける */
+  #cands{grid-template-columns:repeat(3,minmax(0,1fr));}
+  .cand{min-width:0;max-width:100%;}
+  .candMain,.deltaRow{min-width:0;max-width:100%;}
+  .candTop{min-width:0;max-width:100%;}
+  .cand .title{min-width:0;overflow-wrap:anywhere;}
+  .cand .desc,.cand .story{min-width:0;max-width:100%;overflow-wrap:anywhere;}
+  .cand .delta{max-width:100%;overflow-wrap:anywhere;}
+  #candHead{gap:8px;}
+  #candTitle{min-width:0;overflow-wrap:anywhere;}
+  #candHint{flex:none;white-space:nowrap;}
+  @media (max-width:560px){
+    #cands{grid-template-columns:minmax(0,1fr);}
+    .deltaRow{flex:0 1 44%;}
+    .cand .delta{white-space:normal;}
+    .cand .delta.build{font-size:9.5px;line-height:1.3;padding:2px 7px;border-radius:12px;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    #blobWrap,.marbleLayer,.eyes.blink{animation:none;}
+    #sizeProgFill{transition:none;}
+  }
 </style>
 </head>
 <body>
@@ -394,7 +477,8 @@
 
   <div id="formBar">
     <div class="infoRow"><span id="petName"></span><span class="infoSize"><span class="g" id="sizeVal">1g</span> <span id="sizeCmp">🧹 消しカスくらい</span></span></div>
-    <div class="infoRow sub"><span class="infoMeta"><span id="colorName">しろ</span>のねりけし ・ <span id="sizeNext"></span></span><span id="stageChip"><b>STAGE 1</b> たまご期</span></div>
+    <div class="infoRow sub"><span class="infoMeta"><span id="colorName">しろ</span>のねりけし</span><span id="stageChip"><b>STAGE 1</b> たまご期</span></div>
+    <div class="sizeProg"><span class="sizeProgLabel" id="sizeProgLabel">🍬 あめ玉サイズまで</span><span class="sizeProgNums" id="sizeProgNums">1g / 5g</span><div class="sizeProgTrack" role="progressbar" aria-label="次のサイズまでの進捗" aria-valuemin="0" aria-valuemax="100" aria-valuenow="20" id="sizeProgTrack"><div id="sizeProgFill"></div></div><span class="sizeProgNext" id="sizeProgNext">あと4g！</span></div>
     <div class="infoRow sub"><span class="infoForm"><span class="fname" id="formName">🍡 ねりけし</span> <span class="fbonus" id="formBonus"></span></span><span class="infoBadges"><span id="buffBadge">🔥 次の効果 ×2</span><span id="bonusBadge"></span></span></div>
   </div>
 
@@ -681,16 +765,28 @@ function titleOf(s,evo,rarity){
   if(s.size>=240)return "メロン級の育成家";
   return evo.family.replace("系","")+"の育成家";
 }
-/* 表情：ステータス・形態・状態に連動 */
+/* 表情：ステータス・形態・状態に連動（v3.0 優先順位つき）
+   虹色ビルド成立 ＞ 一時的な出来事（サイズアップ・失敗） ＞ 困った顔 ＞
+   眠そう（休み・停滞） ＞ 得意げ（のび・大きさ） ＞ キラキラ笑顔（きれいさ） ＞ 通常 */
+var transientExpr=null,transientTimer=null,stagnantTurns=0;
+function setTransientExpr(id,ms){
+  transientExpr=id;clearTimeout(transientTimer);
+  transientTimer=setTimeout(function(){transientExpr=null;if(S&&playing)render();},ms||1700);
+}
 function expressionOf(s){
   var bonus=colorBonus(s);
-  if(formOf(s)==="tatsu"||(bonus.rainbow>=5&&s.clean>=90))return{id:"rare",label:"⭐ 特別な顔"};
+  if(formOf(s)==="tatsu"||(bonus.kind==="rainbow"&&bonus.factor>0.3))return{id:"rare",label:"⭐ 特別な笑顔"};
+  if(transientExpr==="surprise")return{id:"surprise",label:"😲 びっくり！"};
+  if(transientExpr==="sad")return{id:"sad",label:"😢 しょんぼり"};
+  if(transientExpr==="sparkle")return{id:"sparkle",label:"✨ キラキラ笑顔"};
+  if(transientExpr==="doya")return{id:"doya",label:"😏 得意げ"};
   if(s.turb>=70||s.hard>=80)return{id:"troubled",label:"😖 困った顔"};
-  if(s.buff>1)return{id:"sleepy",label:"💤 ねむそう"};
+  if(s.buff>1||stagnantTurns>=2)return{id:"sleepy",label:"💤 ねむそう"};
+  if(s.stretch>=88)return{id:"doya",label:"😏 得意げ"};
   if(s.size>=240&&s.clean>=68)return{id:"doya",label:"😏 ドヤ顔"};
-  if(s.clean>=80)return{id:"happy",label:"😊 嬉しそう"};
+  if(s.clean>=84)return{id:"sparkle",label:"✨ キラキラ笑顔"};
   if(softness(s)>=76)return{id:"puni",label:"🥰 ぷにぷに顔"};
-  if(s.stretch>=88)return{id:"happy",label:"😊 嬉しそう"};
+  if(s.clean>=68)return{id:"happy",label:"😊 嬉しそう"};
   return{id:"normal",label:"🙂 にこにこ"};
 }
 /* 進化図鑑・育成履歴の保存（既存の干支図鑑・ベスト等のキーはそのまま） */
@@ -763,10 +859,12 @@ function checkSizeStage(delayMs){
   if(idx<=maxStageIdx)return null;
   maxStageIdx=idx;
   var st=SIZE_STAGES[idx];
-  var txt=st.emoji+" "+st.label+"の大きさになった！";
+  var txt="🎉 サイズアップ！ "+st.emoji+" "+st.label+"になった！";
   if(delayMs)setTimeout(function(){toast(txt);sndEvent();},delayMs);
   else{toast(txt);sndEvent();}
+  spawnSparkles(9);floatText("🎉 サイズアップ！","var(--accent)","14%");
   var wrap=$("blobWrap");wrap.classList.remove("pop");void wrap.offsetWidth;wrap.classList.add("pop");
+  setTimeout(function(){wrap.classList.remove("pop");},700);
   return st;
 }
 function recordForm(id){if(id==="normal")return;var isNew=!dexSet[id];dexSet[id]=true;if(isNew)saveDex();if(runForms.indexOf(id)<0)runForms.push(id);}
@@ -797,7 +895,7 @@ function unlockAch(id){
 function pumpAchToast(){
   if(achToastBusy||!achToastQueue.length)return;achToastBusy=true;
   setTimeout(function(){toast(achToastQueue.shift());sndEvent();
-    setTimeout(function(){achToastBusy=false;pumpAchToast();},2100);},900);
+    setTimeout(function(){achToastBusy=false;pumpAchToast();},1050);},900);
 }
 function checkAchievements(){
   if(!S)return;
@@ -1496,13 +1594,15 @@ function sndEnd(){[523,659,784,1046].forEach(function(f,i){beep(f,f,0.25,"triang
 /* ============ 描画 ============ */
 var $=function(id){return document.getElementById(id);};
 function fmt(n){return n.toLocaleString("ja-JP");}
-function blobPath(){
-  // 少し歪んだ丸（ねりけしっぽい形）
+function blobPath(hard,soft){
+  /* かたさでシルエットが変わる：やわらかいと丸くふっくら、硬いと少し角張る */
   var pts=[],cx=100,cy=102;
   var radii=[76,80,74,79,82,75,78,81,73,77];
+  var k=0.42+(hard||48)/100*1.0-(soft||52)/100*0.18;
   for(var i=0;i<10;i++){
     var a=i/10*Math.PI*2-Math.PI/2;
-    pts.push([cx+Math.cos(a)*radii[i],cy+Math.sin(a)*radii[i]*0.94]);
+    var r=77.5+(radii[i]-77.5)*k;
+    pts.push([cx+Math.cos(a)*r,cy+Math.sin(a)*r*0.94]);
   }
   var d="M"+((pts[0][0]+pts[9][0])/2)+","+((pts[0][1]+pts[9][1])/2);
   for(var j=0;j<10;j++){
@@ -1512,17 +1612,49 @@ function blobPath(){
   return d+" Z";
 }
 function renderBlob(){
-  var rgb=displayRgb(S),fill="rgb("+rgb[0]+","+rgb[1]+","+rgb[2]+")";
-  var sh=shares(S),form=formOf(S);
-  function shade(f){return "rgb("+rgb.map(function(v){return Math.max(0,Math.min(255,Math.round(v*f)));}).join(",")+")";}
-  function mixW(f){return "rgb("+rgb.map(function(v){return Math.round(v+(255-v)*f);}).join(",")+")";}
-  var dark=shade(0.72),light=mixW(0.55);
-  /* なめらかなグラデーション：2番目に多い色があれば、境目なく溶け込む */
+  /* v3.0 色の割合を本体に反映：平均色で塗るとグレーになるので、
+     一番多い色を基本色にして、他の色は割合ぶんのマーブル模様として練り込む。
+     濁りは色を少しだけくすませる（色が分からなくなるほど暗くしない）。 */
+  var sh=shares(S),form=formOf(S),bonus=colorBonus(S);
   var ids=Object.keys(sh).sort(function(a,b){return sh[b]-sh[a];});
+  var domId=ids[0]||"white",domShare=sh[domId]||1;
+  /* くろ・しろが一番多くても過半数でなければ、一番多い有彩色を基本色にして
+     くろ・しろはマーブルの筋として練り込む（全体がグレーに見えるのを防ぐ） */
+  var baseId=domId;
+  if((domId==="black"||domId==="white")&&domShare<0.45){
+    for(var bi2=0;bi2<ids.length;bi2++){
+      if(ids[bi2]!=="black"&&ids[bi2]!=="white"&&sh[ids[bi2]]>=0.08){baseId=ids[bi2];break;}
+    }
+  }
+  var baseShare=sh[baseId]||domShare;
+  var grayMix=Math.min(0.32,S.turb/100*0.34);
+  function adjRgb(c,lightMix,darkF){
+    var gray=(c[0]+c[1]+c[2])/3;
+    return c.map(function(v){
+      v=gray+(v-gray)*(1-grayMix);
+      if(darkF)v*=darkF;
+      if(lightMix)v=v+(255-v)*lightMix;
+      return Math.max(0,Math.min(255,Math.round(v)));
+    });
+  }
+  function css(c){return "rgb("+c[0]+","+c[1]+","+c[2]+")";}
+  function colorCss(id,lightMix,darkF){return css(adjRgb(hexRgb(COLOR_BY_ID[id].hex),lightMix||0,darkF||0));}
+  var domRgb=hexRgb(COLOR_BY_ID[baseId].hex);
+  var rgb=adjRgb(domRgb,0,0);
+  /* 色が多いほど基本色は淡くして、マーブル模様が映えるようにする */
+  var baseLight=baseId==="white"?0:baseId==="black"?0.16:(1-baseShare)*0.30;
+  var fill=colorCss(baseId,baseLight);
+  function shade(f){return css(adjRgb(domRgb,0,f));}
+  function mixW(f){return css(adjRgb(domRgb,f,0));}
+  var dark=shade(0.72),light=mixW(0.55);
   var gradEnd=shade(0.88);
-  if(ids.length>1&&sh[ids[1]]>=0.08){
-    var c2=hexRgb(COLOR_BY_ID[ids[1]].hex);
-    gradEnd="rgb("+rgb.map(function(v,i){return Math.round(v*0.55+c2[i]*0.45);}).join(",")+")";
+  var gradId=null;
+  for(var gi=0;gi<ids.length;gi++){
+    if(ids[gi]!==baseId&&ids[gi]!=="black"&&sh[ids[gi]]>=0.08){gradId=ids[gi];break;}
+  }
+  if(gradId){
+    var c2=adjRgb(hexRgb(COLOR_BY_ID[gradId].hex),0.12,0);
+    gradEnd=css(rgb.map(function(v,i){return Math.round(v*0.45+c2[i]*0.55);}));
   }
   function E(cx,cy,rx,ry,fillC,op,rot){return '<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+rx+'" ry="'+ry+'" fill="'+fillC+'"'+(op!=null?' opacity="'+op+'"':"")+(rot?' transform="rotate('+rot+' '+cx+' '+cy+')"':"")+'/>';}
   function C(cx,cy,r,fillC,op){return E(cx,cy,r,r,fillC,op);}
@@ -1533,7 +1665,7 @@ function renderBlob(){
     out+=P("M"+x+","+y+" Q"+(x+14)+","+(y-11)+" "+(x+28)+","+y,"none","rgba(0,0,0,0.14)",3);});return out;}
   var behind="",pattern="",front="",facePlate="",mouthOverride=null,eyeY=102,eyeDX=29,cheekDX=44;
   /* シルエット自体を動物らしく（練り消しなので形は自由） */
-  var bodyD=blobPath();
+  var bodyD=blobPath(S.hard,softness(S));
   var BODY={
     nezumi:"M100,184 C88,169 34,153 26,104 C19,61 52,27 100,27 C148,27 181,61 174,104 C166,153 112,169 100,184 Z",
     ushi:"M40,56 C40,37 64,27 100,27 C136,27 160,37 160,56 L167,116 C170,155 141,179 100,179 C59,179 30,155 33,116 Z",
@@ -1692,7 +1824,22 @@ function renderBlob(){
   function starEye(cx,cy){var pts="";for(var i=0;i<10;i++){var a=-Math.PI/2+i*Math.PI/5,r=i%2?3.4:8;
     pts+=(cx+Math.cos(a)*r).toFixed(1)+","+(cy+Math.sin(a)*r).toFixed(1)+" ";}
     return '<polygon points="'+pts+'" fill="#f7a81b" stroke="#c97e0a" stroke-width="1.2"/>';}
-  if(expr.id==="rare"){ /* レア進化・虹色の特別な顔 */
+  if(expr.id==="surprise"){ /* 大きく成長したときのびっくり顔 */
+    mouth='<ellipse cx="100" cy="'+(my+6)+'" rx="6.5" ry="8.5" fill="#8a4a44"/>';
+    eyes='<circle cx="'+lx+'" cy="'+eyeY+'" r="9" fill="#ffffff"/><circle cx="'+rx+'" cy="'+eyeY+'" r="9" fill="#ffffff"/>'+
+         '<circle cx="'+lx+'" cy="'+eyeY+'" r="4.6" fill="#4a3f3a"/><circle cx="'+rx+'" cy="'+eyeY+'" r="4.6" fill="#4a3f3a"/>'+
+         '<circle cx="'+(lx+1.8)+'" cy="'+(eyeY-1.8)+'" r="1.7" fill="#fff"/><circle cx="'+(rx+1.8)+'" cy="'+(eyeY-1.8)+'" r="1.7" fill="#fff"/>';
+  }else if(expr.id==="sad"){ /* 選択失敗・ちぎれたときのしょんぼり顔 */
+    mouth='<path d="M90 '+(my+8)+' Q100 '+(my+1)+' 110 '+(my+8)+'" stroke="#4a3f3a" stroke-width="3.5" fill="none" stroke-linecap="round"/>';
+    eyes='<path d="M'+(lx-8)+' '+(eyeY-12)+' L'+(lx+6)+' '+(eyeY-7)+' M'+(rx+8)+' '+(eyeY-12)+' L'+(rx-6)+' '+(eyeY-7)+'" stroke="#4a3f3a" stroke-width="3.5" stroke-linecap="round"/>'+
+         '<circle cx="'+lx+'" cy="'+(eyeY+1)+'" r="4.6" fill="#4a3f3a"/><circle cx="'+rx+'" cy="'+(eyeY+1)+'" r="4.6" fill="#4a3f3a"/>'+
+         '<path d="M'+(rx+13)+' '+(eyeY+2)+' q4 7 0 10 q-4 -3 0 -10" fill="#7fc8e8" opacity="0.85"/>';
+  }else if(expr.id==="sparkle"){ /* きれいさが高いキラキラ笑顔 */
+    mouth='<path d="M85 '+my+' Q100 '+(my+16)+' 115 '+my+' Q100 '+(my+7)+' 85 '+my+'" fill="#8a4a44"/>';
+    eyes='<circle cx="'+lx+'" cy="'+eyeY+'" r="6.4" fill="#4a3f3a"/><circle cx="'+rx+'" cy="'+eyeY+'" r="6.4" fill="#4a3f3a"/>'+
+         '<circle cx="'+(lx+2.4)+'" cy="'+(eyeY-2.4)+'" r="2.4" fill="#fff"/><circle cx="'+(rx+2.4)+'" cy="'+(eyeY-2.4)+'" r="2.4" fill="#fff"/>'+
+         '<circle cx="'+(lx-2.2)+'" cy="'+(eyeY+2.4)+'" r="1.3" fill="#ffe9a8"/><circle cx="'+(rx-2.2)+'" cy="'+(eyeY+2.4)+'" r="1.3" fill="#ffe9a8"/>';
+  }else if(expr.id==="rare"){ /* レア進化・虹色の特別な顔 */
     mouth='<path d="M84 '+my+' Q100 '+(my+17)+' 116 '+my+' Q100 '+(my+7)+' 84 '+my+'" fill="#8a4a44"/>';
     eyes=starEye(lx,eyeY)+starEye(rx,eyeY);
   }else if(expr.id==="troubled"&&S.turb<70){ /* 乾燥・かたさで困った顔 */
@@ -1724,38 +1871,92 @@ function renderBlob(){
          '<circle cx="'+(lx+2)+'" cy="'+(eyeY-2)+'" r="1.8" fill="#fff"/><circle cx="'+(rx+2)+'" cy="'+(eyeY-2)+'" r="1.8" fill="#fff"/>';
   }
   if(mouthOverride!==null)mouth=mouthOverride;
-  /* v2.0 外見連動：きれいさ→ツヤ、濁り→くすみ模様（斑点）、混ざり→マーブル模様 */
+  /* v3.0 マーブル模様：色ごとに、割合に応じた太さ・濃さの筋と斑を練り込む。
+     色ごとの向きは固定なので、育てるほど同じ模様が太く濃くなっていく。
+     こねる（S.marbleが下がる）と境界がぼけて均一に、濁ると少しぼやける。 */
   var gloss=(0.10+S.clean/100*0.38).toFixed(2);
   var appearance="";
-  if(S.marble>0.05){
-    var mo=(S.marble*0.32).toFixed(2);
-    appearance+=P("M28,84 Q66,58 104,84 Q142,110 176,82","none","rgba(255,255,255,"+mo+")",13)+
-      P("M24,126 Q62,102 100,126 Q138,150 178,122","none","rgba(0,0,0,"+(S.marble*0.13).toFixed(2)+")",11)+
-      P("M52,44 Q92,70 132,46","none","rgba(255,255,255,"+(S.marble*0.24).toFixed(2)+")",9);
+  var blend=Math.max(0,Math.min(1,S.marble));
+  var marbleBlur=(0.45+(1-blend)*1.3+S.turb/100*0.7).toFixed(2);
+  var swirls=["M14,74 Q56,44 100,74 Q144,104 188,68",
+              "M10,120 Q54,92 100,120 Q146,148 190,114",
+              "M30,156 Q74,134 116,154 Q150,170 178,150"];
+  var marbleLayer="";
+  ids.slice().reverse().forEach(function(id){
+    var share=sh[id]||0;
+    if(share<0.03)return;
+    var ci=0;COLORS.forEach(function(c,i){if(c.id===id)ci=i;});
+    var angle=(ci*43)%360;
+    var w=Math.min(30,4+30*Math.pow(share,0.85));
+    var op=(id==="white"?0.48:id==="black"?0.55:0.50+0.36*Math.min(1,share*2.2))*(0.72+blend*0.28);
+    var col,opMain=op;
+    if(id===baseId){ /* 基本色は濃淡の筋で質感を出す（単色でも単調にしない） */
+      col=shade(0.82);opMain=baseShare>0.9?0.30:0.40;w*=0.72;
+    }else col=colorCss(id,id==="white"?0:0.04);
+    var g='<g transform="rotate('+angle+' 100 104)">';
+    g+=P(swirls[0],"none",col,w.toFixed(1),opMain.toFixed(2));
+    g+=P(swirls[1],"none",col,(w*0.66).toFixed(1),(opMain*0.88).toFixed(2));
+    g+=P(swirls[2],"none",col,(w*0.46).toFixed(1),(opMain*0.75).toFixed(2));
+    g+=E(60,66,24+share*34,12+share*17,col,(opMain*0.5).toFixed(2),-24);
+    g+=E(142,140,20+share*28,11+share*14,col,(opMain*0.45).toFixed(2),-24);
+    if(id===baseId)g+=P(swirls[1],"none",mixW(0.5),(w*0.4).toFixed(1),0.35);
+    marbleLayer+=g+"</g>";
+  });
+  /* 虹色ビルド成立中は虹色の筋とキラキラを足す（倍率が高いほど強く） */
+  var rainbowStrength=0;
+  if(bonus.kind==="rainbow"&&bonus.factor>0.05){
+    rainbowStrength=Math.max(0.35,Math.min(1,(bonus.mult-1)/0.36))*bonus.factor;
+    var rbCols=["#f04e5f","#f58a3c","#f7c948","#43b581","#4fc3e8","#9b6dd6"];
+    var rb="";
+    rbCols.forEach(function(col,i){
+      var yTop=40+i*9,yBot=168-i*9;
+      rb+=P("M22,"+yTop+" Q100,"+(yTop-26)+" 178,"+yTop,"none",col,(3.5+4*rainbowStrength).toFixed(1),(0.30+0.36*rainbowStrength).toFixed(2));
+      rb+=P("M22,"+yBot+" Q100,"+(yBot+26)+" 178,"+yBot,"none",col,(3.5+4*rainbowStrength).toFixed(1),(0.30+0.36*rainbowStrength).toFixed(2));
+    });
+    var starPos=[[46,52],[152,44],[164,118],[38,132],[104,34],[128,162],[66,164],[176,82]];
+    var nStars=3+Math.round(rainbowStrength*5);
+    for(var sti=0;sti<nStars&&sti<starPos.length;sti++){
+      var sxp=starPos[sti][0],syp=starPos[sti][1],sr=4+rainbowStrength*3.5;
+      rb+='<path d="M'+sxp+' '+(syp-sr)+' l'+(sr*0.32)+' '+(sr*0.68)+' '+(sr*0.68)+' '+(sr*0.32)+' -'+(sr*0.68)+' '+(sr*0.32)+' -'+(sr*0.32)+' '+(sr*0.68)+' -'+(sr*0.32)+' -'+(sr*0.68)+' -'+(sr*0.68)+' -'+(sr*0.32)+' '+(sr*0.68)+' -'+(sr*0.32)+' Z" fill="#ffd94d" opacity="0.92"/>';
+    }
+    marbleLayer+=rb;
   }
+  appearance+='<g class="marbleLayer" filter="url(#marbleBlur)">'+marbleLayer+"</g>";
+  /* かたさの質感：硬いと表面に細い割れ目っぽい線、やわらかいとふっくらした光 */
+  if(S.hard>=62){
+    var fo=((S.hard-62)/38*0.34).toFixed(2);
+    appearance+=P("M52,58 L74,74 L66,92","none","rgba(0,0,0,"+fo+")",2.4)+
+      P("M148,52 L132,72 L142,88","none","rgba(0,0,0,"+fo+")",2.4)+
+      P("M58,146 L80,134 L96,146","none","rgba(255,255,255,"+fo+")",2.4);
+  }
+  if(softness(S)>=70)appearance+=E(100,158,52,16,"#ffffff",0.16);
   if(S.turb>24){
     var spots=[[52,66,5],[78,46,4],[126,52,6],[152,84,4],[60,140,6],[96,158,4],[140,142,5],[44,104,4],
       [164,118,5],[88,74,3.4],[116,96,4.4],[70,112,3.6],[148,60,3.4],[104,132,3.2],[58,86,3],[134,164,4]];
     var nSpots=Math.min(spots.length,Math.round((S.turb-24)/76*spots.length));
-    for(var si=0;si<nSpots;si++)appearance+=C(spots[si][0],spots[si][1],spots[si][2],"rgba(88,76,64,0.34)");
+    for(var si=0;si<nSpots;si++)appearance+=C(spots[si][0],spots[si][1],spots[si][2],"rgba(88,76,64,0.30)");
   }
   if(S.clean>=85)appearance+='<path d="M150 44 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3 Z" fill="#ffd94d" opacity="0.9"/>'+
     '<path d="M44 130 l2.2 6 6 2.2 -6 2.2 -2.2 6 -2.2 -6 -6 -2.2 6 -2.2 Z" fill="#ffd94d" opacity="0.75"/>';
   var cheekOp=(0.22+S.clean/100*0.38).toFixed(2);
+  var blinkable=["normal","happy","doya","sparkle"].indexOf(expr.id)>=0;
+  var eyesHtml='<g class="eyes'+(blinkable?" blink":"")+'">'+eyes+"</g>";
   $("blobSvg").innerHTML=
     '<ellipse cx="100" cy="190" rx="64" ry="9" fill="rgba(60,50,30,0.18)"/>'+behind+
     '<defs><linearGradient id="blobGrad" x1="0" y1="0" x2="1" y2="1">'+
     '<stop offset="0" stop-color="'+light+'"/><stop offset="0.52" stop-color="'+fill+'"/>'+
     '<stop offset="1" stop-color="'+gradEnd+'"/></linearGradient>'+
-    '<clipPath id="blobClip"><path d="'+bodyD+'"/></clipPath></defs>'+
+    '<clipPath id="blobClip"><path d="'+bodyD+'"/></clipPath>'+
+    '<filter id="marbleBlur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="'+marbleBlur+'"/></filter></defs>'+
     '<path d="'+bodyD+'" fill="url(#blobGrad)" stroke="rgba(0,0,0,0.14)" stroke-width="2.5"/>'+
-    '<g clip-path="url(#blobClip)">'+pattern+appearance+
+    '<g clip-path="url(#blobClip)">'+appearance+pattern+
     '<ellipse cx="70" cy="'+(form==="hebi"?34:58)+'" rx="36" ry="17" fill="#ffffff" opacity="'+gloss+'" transform="rotate(-24 70 '+(form==="hebi"?34:58)+')"/>'+
     '<ellipse cx="132" cy="150" rx="26" ry="10" fill="#ffffff" opacity="'+(gloss*0.45).toFixed(2)+'" transform="rotate(-24 132 150)"/></g>'+
     facePlate+
+    '<ellipse cx="100" cy="'+(eyeY+9)+'" rx="54" ry="40" fill="#ffffff" opacity="0.20"/>'+
     '<ellipse cx="'+(100-cheekDX)+'" cy="'+(eyeY+18)+'" rx="11" ry="6.5" fill="#f78fb8" opacity="'+cheekOp+'"/>'+
     '<ellipse cx="'+(100+cheekDX)+'" cy="'+(eyeY+18)+'" rx="11" ry="6.5" fill="#f78fb8" opacity="'+cheekOp+'"/>'+
-    eyes+front+mouth;
+    eyesHtml+front+mouth;
   /* 体積の立方根で直径を決める：消しカス1gで約29px（点に近い小ささ）、あめ玉5gで約50px、メロン級240gで約182px */
   var d=Math.max(29,Math.min(212,50*Math.cbrt(S.size/5)));
   /* ステージからはみ出して切れないよう、ステージの実寸でも上限をかける */
@@ -1768,18 +1969,24 @@ function renderBlob(){
   var crumbs=$("crumbField");
   crumbs.style.opacity=S.size<6?Math.max(0,Math.min(1,(6-S.size)/5)).toFixed(2):"0";
   var ring=$("rainbowRing");
-  ring.style.width=(d+34)+"px";ring.style.height=(d+34)+"px";
-  var cb=colorBonus(S);ring.className=(cb.rainbow>=5&&cb.factor>0.3)?"on":"";
-  /* v2.0 形の連動：のび→横長、やわらかさ→丸くぷにぷに、きれいさ→明るく、濁り→くすむ。
-     干支の姿では変形を半分にしてシルエットを崩さない。CSS transitionで滑らかに変わる。 */
+  var ringD=Math.min(d+26,maxD+10);ring.style.width=ringD+"px";ring.style.height=ringD+"px";
+  var cb=colorBonus(S);
+  ring.className=(cb.kind==="rainbow"&&cb.factor>0.3)?"on":"";
+  ring.style.opacity=ring.className==="on"?(0.5+0.45*rainbowStrength).toFixed(2):"";
+  /* 形の連動：のび→横長に伸びる、やわらかさ→丸くぷにぷに、硬さ→少し締まる、
+     すいか級（330g〜）は重さで少し横に広がる。干支の姿では変形を半分に。 */
   var soft=softness(S),formK=form==="normal"?1:0.5;
-  var sx=1+((S.stretch-50)/50*0.17+(soft-50)/50*0.05)*formK;
-  var sy=1+(-(S.stretch-50)/50*0.075+(soft-50)/50*0.035)*formK;
-  sx=Math.max(0.87,Math.min(1.24,sx));sy=Math.max(0.89,Math.min(1.09,sy));
+  var sx=1+((S.stretch-50)/50*0.15+(soft-50)/50*0.05)*formK;
+  var sy=1+(-(S.stretch-50)/50*0.05+(soft-50)/50*0.035)*formK;
+  if(S.stretch>=90)sx+=(S.stretch-90)/100*0.14*formK;
+  if(S.hard>=75){sx-=0.02*formK;sy+=0.02*formK;}
+  if(S.size>=330){var heavy=Math.min(0.13,0.04+(S.size-330)/900);sx+=heavy*formK;sy-=heavy*0.35*formK;}
+  sx=Math.max(0.87,Math.min(1.32,sx));sy=Math.max(0.87,Math.min(1.09,sy));
   var svgEl=$("blobSvg");
   svgEl.style.transform="scale("+sx.toFixed(3)+","+sy.toFixed(3)+")";
-  var bright=(0.93+S.clean/100*0.15-S.turb/100*0.09).toFixed(3);
-  var sat=(1.06-S.turb/100*0.45+(cb.rainbow>=5?0.12:0)).toFixed(3);
+  /* 濁っても色が分かる範囲でくすませる */
+  var bright=(0.95+S.clean/100*0.13-S.turb/100*0.07).toFixed(3);
+  var sat=(1.08-S.turb/100*0.38+(cb.kind==="rainbow"?0.10:0)).toFixed(3);
   svgEl.style.filter="brightness("+bright+") saturate("+sat+")";
 }
 /* キラキラ演出（成長・段階アップ・変身・レアな出来事） */
@@ -1805,9 +2012,23 @@ function render(){
   $("sizeVal").textContent=Math.round(S.size)+"g";
   var stIdx=sizeStageIdx(S.size),st=SIZE_STAGES[stIdx];
   $("sizeCmp").textContent=st.emoji+" "+st.label;
-  $("sizeNext").textContent=stIdx<SIZE_STAGES.length-1
-    ?"あと"+Math.max(1,Math.ceil(SIZE_STAGES[stIdx+1].g-S.size))+"gで "+SIZE_STAGES[stIdx+1].emoji+" "+SIZE_STAGES[stIdx+1].label
-    :"🍉 すいか級の大きさ！";
+  /* 次のサイズまでの進捗（例：🍊 みかんサイズまで 64g / 75g あと11g！） */
+  var progFill=$("sizeProgFill");
+  if(stIdx<SIZE_STAGES.length-1){
+    var nextSt=SIZE_STAGES[stIdx+1];
+    var pct=Math.max(0,Math.min(100,S.size/nextSt.g*100));
+    $("sizeProgLabel").textContent=nextSt.emoji+" "+nextSt.label.replace("くらい","")+"サイズまで";
+    $("sizeProgNums").textContent=Math.round(S.size)+"g / "+nextSt.g+"g";
+    $("sizeProgNext").textContent="あと"+Math.max(1,Math.ceil(nextSt.g-S.size))+"g！";
+    progFill.className="";progFill.style.width=pct.toFixed(1)+"%";
+    $("sizeProgTrack").setAttribute("aria-valuenow",Math.round(pct));
+  }else{
+    $("sizeProgLabel").textContent="🍉 すいか級達成！";
+    $("sizeProgNums").textContent=Math.round(S.size)+"g";
+    $("sizeProgNext").textContent="最大サイズ級！";
+    progFill.className="max";progFill.style.width="100%";
+    $("sizeProgTrack").setAttribute("aria-valuenow","100");
+  }
   var fd=FORM_BY_ID[formOf(S)];
   $("formName").textContent=formLabel(fd);
   var stage=stageOfTurn(turn);
@@ -1830,11 +2051,12 @@ function render(){
   $("valTurb").textContent=Math.round(S.turb)+" "+(S.turb>=70?"濁り強！":S.turb>50?"濁り注意":"すっきり");
   // 配合チップ＋虹色ヒント
   var sh=shares(S),html="";
-  Object.keys(sh).filter(function(id){return sh[id]>=0.02;})
-    .sort(function(a,b){return sh[b]-sh[a];})
-    .forEach(function(id){
+  var compIds=Object.keys(sh).filter(function(id){return sh[id]>=0.02;})
+    .sort(function(a,b){return sh[b]-sh[a];});
+  compIds.slice(0,6).forEach(function(id){
       html+='<span class="compChip"><i style="background:'+COLOR_BY_ID[id].hex+'"></i>'+COLOR_BY_ID[id].name+" "+Math.round(sh[id]*100)+"%</span>";
     });
+  if(compIds.length>6)html+='<span class="compChip">他'+(compIds.length-6)+"色</span>";
   var hint="",bi=bonus.info;
   if(bonus.kind!=="none"&&bonus.factor<0.99)hint="🌫️ 濁りで色ボーナスが弱まってる（こねる・ちぎるで回復）";
   else if(bonus.kind!=="none")hint=bonus.name+"中！（濁り50以下で満額）";
@@ -1866,10 +2088,10 @@ function render(){
 function dailyLabel(){
   var d=todayJST().split("-");return Number(d[1])+"/"+Number(d[2]);
 }
-function floatText(txt,color){
+function floatText(txt,color,top){
   var el=document.createElement("div");
   el.className="floatTxt";el.textContent=txt;el.style.color=color||"var(--accent)";
-  el.style.left=(38+Math.random()*24)+"%";el.style.top="30%";
+  el.style.left=(38+Math.random()*24)+"%";el.style.top=top||"30%";
   $("stage").appendChild(el);
   setTimeout(function(){el.remove();},1200);
 }
@@ -1883,7 +2105,7 @@ function showScoreDelta(before,after){
 var toastTimer=null;
 function toast(txt){
   var t=$("toast");t.textContent=txt;t.className="show";
-  clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.className="";},1900);
+  clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.className="";},950);
 }
 
 /* ============ ゲーム進行 ============ */
@@ -1903,6 +2125,7 @@ function startGame(m){
   S=newState();turn=1;rerolls=2;cuts=1;playing=true;runRiskWins=0;rankSubmitted=false;lastFinish=null;var ni=$("nameInput");if(ni&&ni.value.trim())setPetName(ni.value);
   runForms=[];prevForm=formOf(S);recordForm(prevForm);maxStageIdx=sizeStageIdx(S.size);
   prevStageN=1;lastMiniScene=null;lastRegistration=null;
+  stagnantTurns=0;transientExpr=null;clearTimeout(transientTimer);
   $("startOverlay").classList.remove("show");
   $("endOverlay").classList.remove("show");
   $("scoreDelta").textContent="";
@@ -1920,9 +2143,11 @@ function nextTurn(){
   var stage=stageOfTurn(turn);
   if(stage.n>prevStageN){
     prevStageN=stage.n;
-    toast("🌱 STAGE "+stage.n+" "+stage.name+"になった！");
-    sndEvent();spawnSparkles(8);
-    $("log").textContent+=" 🌱 "+stage.name+"（"+stage.range+"）："+stage.msg;
+    toast("🌱 STAGE UP！ STAGE "+stage.n+" "+stage.name+"になった！");
+    sndEvent();spawnSparkles(10);floatText("🌱 STAGE UP！","var(--accent)","12%");
+    var jw=$("blobWrap");jw.classList.remove("jump");void jw.offsetWidth;jw.classList.add("jump");
+    setTimeout(function(){jw.classList.remove("jump");},700);
+    $("log").textContent+=" 🌱 "+stage.name+"になった！";
   }
   if(isEventTurn){sndEvent();toast("🎉 イベント発生！");}
   else if(isMiniTurn){sndEvent();toast("🌱 育成イベント！");spawnSparkles(5);}
@@ -1937,10 +2162,10 @@ function buildHint(predState){
   var ci=cur.info,pi=pred.info;
   if(pi.rainbow>ci.rainbow&&pi.rainbow<5)return "🌈 虹色まであと"+(5-pi.rainbow)+"色";
   if(pi.maxShare>ci.maxShare+0.02&&pi.maxShare>=0.50&&pi.maxShare<0.70)
-    return "🎯 単色に近づく（支配色"+Math.round(pi.maxShare*100)+"%）";
+    return "🎯 単色に近づく<br>支配色"+Math.round(pi.maxShare*100)+"%";
   if(pi.pair&&ci.pair&&pi.pair.combined>ci.pair.combined+0.03&&pi.pair.combined>=0.45&&
      Math.min(pi.pair.a,pi.pair.b)>=0.12&&pi.pair.ratio>=0.35&&pred.kind!=="complementary")
-    return "⚖️ 補色ペアに近づく（"+COLOR_BY_ID[pi.pair.ids[0]].name+Math.round(pi.pair.a*100)+"%+"+COLOR_BY_ID[pi.pair.ids[1]].name+Math.round(pi.pair.b*100)+"%）";
+    return "⚖️ 補色ペアに近づく<br>"+COLOR_BY_ID[pi.pair.ids[0]].name+Math.round(pi.pair.a*100)+"%+"+COLOR_BY_ID[pi.pair.ids[1]].name+Math.round(pi.pair.b*100)+"%";
   if(cur.kind!=="none"&&pred.kind==="none")return "⚠️ "+cur.name+"が外れる";
   return "";
 }
@@ -1963,9 +2188,9 @@ function renderCands(){
     var deltaHtml;
     if(c.kind==="risk"){
       var predR=score(predState)-cur,effRate=effectiveRiskRate(S,c);
-      deltaHtml='<span class="delta down">⚠️ 成功率'+Math.round(effRate*100)+"%"+
-        (effRate<c.rate-0.005?"（かたさ補正後）":"")+
-        "・報酬 ×"+(c.rewardMult||1).toFixed(1)+"・失敗で"+(RISK_DEFS[c.subtype].gameOver?"終了":"大幅減")+"</span>"+
+      deltaHtml='<span class="delta riskRate">⚠️ 成功率 '+Math.round(effRate*100)+"%</span>"+
+        '<span class="delta down">報酬 ×'+(c.rewardMult||1).toFixed(1)+"<br>失敗で"+(RISK_DEFS[c.subtype].gameOver?"終了":"大幅減")+
+        (effRate<c.rate-0.005?"（補正後）":"")+"</span>"+
         '<span class="delta up">成功時 スコア +'+fmt(predR)+tfTxt+"</span>";
     }else if(c.kind==="rest"||c.kind==="schoolRest"||c.kind==="evSleep"||(c.kind==="mini"&&c.choiceId==="growRest")){
       deltaHtml='<span class="delta up">次 ×2'+tfTxt+"</span>";
@@ -1976,15 +2201,20 @@ function renderCands(){
     var bh=buildHint(predState);
     if(bh)deltaHtml+='<span class="delta build">'+bh+"</span>";
     if(c.kind==="mini"&&(c.choiceId==="glitterMix"||c.choiceId==="colorMix"))
-      deltaHtml+='<span class="delta build">✨ レア進化の可能性アップ</span>';
+      deltaHtml+='<span class="delta build">✨ レア進化率アップ</span>';
     if(c.kind==="mini"&&c.choiceId==="glitterKeep")
-      deltaHtml+='<span class="delta build">🎒 次の育成イベントが強化される</span>';
-    /* スコアの増減は説明より上（タイトルの直下）に置いて、まず目に入るようにする */
-    btn.innerHTML='<span class="candTop"><span class="icon'+(info.dot?" colorDot":"")+'"'+(info.dot?' style="background:'+info.dot+'"':"")+">"+info.icon+"</span>"+
-      '<span class="title">'+info.title+"</span></span>"+
-      '<span class="deltaRow">'+deltaHtml+"</span>"+
+      deltaHtml+='<span class="delta build">🎒 次の育成イベント強化</span>';
+    /* 種類タグ（色だけでなく文字でも区別）。スコア増減はタイトルの直下／
+       スマホ縦並びでは右側に置いて、まず目に入るようにする */
+    var tag=c.kind==="risk"?'<span class="candTag risk">⚠️ ハイリスク</span>'
+      :c.mini?'<span class="candTag event">🌱 育成イベント</span>'
+      :c.event?'<span class="candTag event">🎉 イベント</span>'
+      :BAD_KINDS.indexOf(c.kind)>=0?'<span class="candTag bad">😖 微妙かも</span>':"";
+    btn.innerHTML='<span class="candMain"><span class="candTop"><span class="icon'+(info.dot?" colorDot":"")+'"'+(info.dot?' style="background:'+info.dot+'"':"")+">"+info.icon+"</span>"+
+      '<span class="title">'+info.title+"</span>"+tag+"</span>"+
       (c.event?'<span class="story">'+c.story+"</span>":"")+
-      '<span class="desc">'+info.desc+"</span>";
+      '<span class="desc">'+info.desc+"</span></span>"+
+      '<span class="deltaRow">'+deltaHtml+"</span>";
     btn.addEventListener("click",function(){choose(c);});
     box.appendChild(btn);
   });
@@ -1992,13 +2222,17 @@ function renderCands(){
 function choose(c){
   if(!playing)return;
   var before=score(S),beforeSize=S.size;
+  var beforeBonus=colorBonus(S),beforeStretch=S.stretch,beforeClean=S.clean;
   var res=applyCandidate(S,c,false);
   S=res.state;
   var after=score(S);
+  /* 成長が停滞したら眠そうな顔に（2ターン連続で小さく・スコアも伸びないとき） */
+  if(S.size-beforeSize<=0&&after<=before)stagnantTurns++;else stagnantTurns=0;
   var deltaTxt=showScoreDelta(before,after);
   $("log").textContent=res.msg;
   var wrap=$("blobWrap");
-  wrap.classList.remove("squash","stretchy","pop");void wrap.offsetWidth;wrap.classList.add(res.anim);
+  wrap.classList.remove("squash","stretchy","pop","jump");void wrap.offsetWidth;wrap.classList.add(res.anim);
+  setTimeout(function(){wrap.classList.remove("squash","stretchy","pop");},700);
   if(c.event||c.kind==="add"||c.kind==="friendAdd")sndPop();
   else if(res.anim==="stretchy")sndStretch();
   else sndSquish();
@@ -2006,9 +2240,10 @@ function choose(c){
   if(c.kind==="mini"&&(c.choiceId==="glitterMix"||c.choiceId==="colorMix"))spawnSparkles(9);
   else if(S.size-beforeSize>=14||(S.clean>=88&&after>before))spawnSparkles(5);
   var dSize=Math.round(S.size-beforeSize);
-  if(dSize!==0)floatText((dSize>0?"+":"")+dSize+"g",dSize>0?"var(--good)":"var(--bad)");
-  floatText((after>=before?"+":"")+fmt(after-before)+"点",after>=before?"var(--accent)":"var(--bad)");
+  if(dSize!==0)floatText((dSize>0?"+":"")+dSize+"g",dSize>0?"var(--good)":"var(--bad)","40%");
+  floatText((after>=before?"+":"")+fmt(after-before)+"点",after>=before?"var(--accent)":"var(--bad)","26%");
   if(res.gameOver){
+    setTransientExpr("sad",2200);
     $("log").textContent+="（スコア "+deltaTxt+" → "+fmt(after)+"点）";
     beep(520,110,0.55,"sawtooth",0.08);
     toast("💀 ゲームオーバー");
@@ -2020,8 +2255,22 @@ function choose(c){
   var tf=checkFormChange(true);checkAchievements();
   if(tf)spawnSparkles(10);
   if(tf)$("log").textContent=res.msg+" "+FORM_BY_ID[tf].emoji+" "+FORM_BY_ID[tf].name+"に変身した！";
-  var stUp=checkSizeStage(tf?1500:0);
-  if(stUp)$("log").textContent+=" "+stUp.emoji+" "+stUp.label+"の大きさになった！";
+  var stUp=checkSizeStage(tf?1000:0);
+  if(stUp)$("log").textContent+=" 🎉 サイズアップ！ "+stUp.emoji+" "+stUp.label+"の大きさになった！";
+  /* 色ビルド成立・強化の演出（虹色は特に目立たせる） */
+  var newBonus=colorBonus(S);
+  if(newBonus.kind!=="none"&&newBonus.mult>1.02&&(newBonus.kind!==beforeBonus.kind||newBonus.mult>beforeBonus.mult+0.04)){
+    var buildMsg=newBonus.name+(newBonus.kind!==beforeBonus.kind?"成立！":"強化！")+" ×"+newBonus.mult.toFixed(2);
+    $("log").textContent+=" "+buildMsg;
+    floatText(buildMsg,newBonus.kind==="rainbow"?"#9b6dd6":"var(--accent)","12%");
+    spawnSparkles(newBonus.kind==="rainbow"?14:7);
+    if(newBonus.kind==="rainbow")sndEvent();
+  }
+  /* 一時的な表情：サイズアップ・大成長はびっくり、失敗はしょんぼり、のびたら得意げ */
+  if(stUp||dSize>=20)setTransientExpr("surprise");
+  else if(after<before-Math.max(60,before*0.06))setTransientExpr("sad");
+  else if(S.stretch-beforeStretch>=10)setTransientExpr("doya");
+  else if(S.clean-beforeClean>=10)setTransientExpr("sparkle");
   /* 点数の変化は候補のすぐ上のメッセージにも残す（スクロールしなくても見える） */
   $("log").textContent+="（スコア "+deltaTxt+" → "+fmt(after)+"点）";
   endTurn();
@@ -2194,6 +2443,7 @@ $("cutBtn").addEventListener("click",function(){
   var deltaTxtC=showScoreDelta(before,score(S));
   $("log").textContent+="（スコア "+deltaTxtC+" → "+fmt(score(S))+"点）";
   var wrap=$("blobWrap");wrap.classList.remove("squash");void wrap.offsetWidth;wrap.classList.add("squash");
+  setTimeout(function(){wrap.classList.remove("squash");},700);
   sndSquish();
   floatText(deltaTxtC,"var(--accent)");
   renderCands();render();
@@ -2555,17 +2805,24 @@ function linkedPayload(payload,mode,date){
   return body;
 }
 /* rank_key で upsert：同じ端末・同じモードの行があれば上書きされる。
-   SQL未実行（列や一意インデックスが無い）ときは段階的に通常insertへフォールバックする */
+   ただし現在のDB権限（selectは表示列だけ。client_id/rank_keyは読めない）では
+   on_conflict=rank_key の upsert が 401 permission denied になる
+   （競合判定に rank_key の SELECT 権限が要るため）。その場合も登録自体は
+   諦めず、通常insert（rank_key付き）へフォールバックする。ベスト更新と
+   名前変更は端末に残した行idへの PATCH で行うので、記録は1件に保たれる。
+   SQL未実行（列や一意インデックスが無い）ときも同じく段階的に落とす。
+   サーバーが応答したエラー（statusあり）はその送信が確定していないので
+   次の方式で送り直してよい。通信エラー（statusなし）は二重登録を避けて止める */
 function upsertScoreCascade(payload,mode,date){
   var linked=linkedPayload(payload,mode,date);
   return postScore(linked,true)
     .then(function(rows){return{rows:rows,linked:true};})
     .catch(function(err){
-      if(!err||err.status!==400)throw err;
+      if(!err||typeof err.status!=="number")throw err;
       return postScore(linked,false)
         .then(function(rows){return{rows:rows,linked:true};})
         .catch(function(err2){
-          if(!err2||err2.status!==400)throw err2;
+          if(!err2||typeof err2.status!=="number")throw err2;
           return postScore(legacyPayload(payload),false)
             .then(function(rows){return{rows:rows,linked:false};});
         });
