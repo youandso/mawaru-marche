@@ -5,7 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
-<title>ねりけし育成 試作版</title>
+<title>ねりけし育成</title>
+<meta name="description" content="消しカス1gから育てる、学校あるある育成ゲーム。30ターンの3択で大きさ・色・形が変わり、進化タイプ20種を目指します。">
+<meta property="og:title" content="ねりけし育成">
+<meta property="og:description" content="消しカス1gから育てる、学校あるある育成ゲーム。30ターンの3択で大きさ・色・形が変わり、進化タイプ20種を目指します。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://youandso.github.io/mawaru-marche/nerikeshi/">
+<meta property="og:image" content="https://youandso.github.io/mawaru-marche/nerikeshi/ogp.png">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ねりけし育成">
+<meta name="twitter:description" content="消しカス1gから育てる、学校あるある育成ゲーム。30ターンの3択で大きさ・色・形が変わり、進化タイプ20種を目指します。">
+<meta name="twitter:image" content="https://youandso.github.io/mawaru-marche/nerikeshi/ogp.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet">
@@ -78,8 +89,8 @@
   @media (prefers-reduced-motion: reduce){ #rainbowRing{animation:none;} }
   #blobWrap{position:relative;transition:width .6s cubic-bezier(.34,1.4,.64,1),height .6s cubic-bezier(.34,1.4,.64,1),margin-top .6s ease;z-index:2;}
   /* 消しカス時代：まわりに散らばった小さなかけら（育つと消える）。
-     小さいうちは中心を少し下げて、左上の名前プレート・右上のバッジの下に隠れないようにする（renderBlobで位置を調整） */
-  #crumbField{position:absolute;left:50%;top:calc(50% + 18px);width:0;height:0;pointer-events:none;transition:opacity .6s,top .6s ease;z-index:1;}
+     文字はステージの外（下の情報バー）に出したので、ねりけしは常に中央 */
+  #crumbField{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none;transition:opacity .6s;z-index:1;}
   #crumbField i{position:absolute;border-radius:45% 55% 60% 40%;background:#cfc8bd;border:1px solid rgba(120,105,85,.35);display:block;}
   #crumbField i:nth-child(2n){background:#f3d9e2;}
   #crumbField i:nth-child(3n){background:#d3e6f5;}
@@ -90,26 +101,14 @@
   @keyframes squash{0%{transform:scale(1,1)}30%{transform:scale(1.18,.78)}60%{transform:scale(.92,1.1)}100%{transform:scale(1,1)}}
   @keyframes stretchy{0%{transform:scale(1,1)}35%{transform:scale(1.45,.72)}70%{transform:scale(.9,1.12)}100%{transform:scale(1,1)}}
   @keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.14)}100%{transform:scale(1)}}
-  #namePlate{
-    position:absolute;left:8px;top:8px;z-index:4;max-width:54%;white-space:nowrap;overflow:hidden;
-    background:var(--card);border:2px solid var(--line);
-    border-radius:12px;padding:3px 8px;font-weight:800;font-size:12px;box-shadow:var(--shadow);line-height:1.22;
-  }
-  #namePlate .g{color:var(--accent);font-family:"Zen Maru Gothic";font-size:15px;}
-  #sizeCmp{font-size:11.5px;}
-  #sizeNext{font-size:9.5px;color:var(--sub);font-weight:700;}
+  #sizeCmp{font-size:11.5px;white-space:nowrap;}
+  #sizeNext{color:var(--sub);font-weight:700;}
   .guideRing{
     position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;
     border:1.5px dashed rgba(140,110,60,.38);pointer-events:none;
   }
-  /* ラベルは輪の斜め下〜横に置く（真上だと名前プレート／バッジに被って上端で切れるため） */
-  .guideRing span{
-    position:absolute;transform:translate(-50%,-50%);white-space:nowrap;
-    font-size:9px;font-weight:800;color:rgba(120,95,50,.75);background:var(--mat);padding:0 4px;border-radius:99px;
-  }
   @media (prefers-color-scheme: dark){
     .guideRing{border-color:rgba(220,190,120,.32);}
-    .guideRing span{color:rgba(230,205,150,.8);}
   }
   #ruler{
     position:absolute;left:0;right:0;bottom:0;height:17px;pointer-events:none;
@@ -119,22 +118,19 @@
       linear-gradient(180deg,transparent,rgba(255,255,255,.28));
     border-top:1px solid rgba(140,110,60,.25);
   }
-  #ruler span{position:absolute;bottom:1px;font-size:8.5px;font-weight:800;color:rgba(120,95,50,.8);transform:translateX(2px);}
-  @media (prefers-color-scheme: dark){ #ruler span{color:rgba(230,205,150,.85);} }
   #bonusBadge{
-    position:absolute;right:8px;top:8px;z-index:4;max-width:44%;text-align:center;
     background:linear-gradient(90deg,#f04e5f,#f7c948,#43b581,#4a7de2,#9b6dd6);
-    color:#fff;border-radius:999px;padding:4px 9px;font-weight:800;font-size:11.5px;box-shadow:var(--shadow);
+    color:#fff;border-radius:999px;padding:3px 9px;font-weight:800;font-size:11px;white-space:nowrap;
     display:none;text-shadow:0 1px 2px rgba(0,0,0,.35);
   }
-  #bonusBadge.show{display:block;}
+  #bonusBadge.show{display:inline-flex;align-items:center;}
   #bonusBadge.pure{background:var(--accent2);color:#5a3a00;text-shadow:none;}
   #bonusBadge.none{background:var(--chip);color:var(--sub);text-shadow:none;border:1.5px solid var(--line);}
   #buffBadge{
-    position:absolute;right:10px;bottom:24px;background:var(--accent);color:#fff;border-radius:999px;
-    padding:5px 11px;font-weight:800;font-size:12px;display:none;box-shadow:var(--shadow);
+    background:var(--accent);color:#fff;border-radius:999px;white-space:nowrap;
+    padding:3px 9px;font-weight:800;font-size:11px;display:none;
   }
-  #buffBadge.show{display:block;}
+  #buffBadge.show{display:inline-flex;align-items:center;}
   .floatTxt{
     position:absolute;font-family:"Zen Maru Gothic";font-weight:900;font-size:19px;pointer-events:none;
     animation:floatUp 1.15s ease-out forwards;text-shadow:0 2px 0 rgba(255,255,255,.8);z-index:5;white-space:nowrap;
@@ -234,11 +230,19 @@
     opacity:0;pointer-events:none;transition:all .3s;z-index:60;box-shadow:0 10px 30px rgba(0,0,0,.3);white-space:nowrap;
   }
   #toast.show{opacity:1;transform:translate(-50%,0);}
-  /* form bar + dex */
-  #formBar{display:flex;align-items:center;gap:8px;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:5px 6px 5px 12px;box-shadow:var(--shadow);font-weight:800;font-size:13px;}
-  #formBar .fname{font-family:"Zen Maru Gothic";font-weight:900;font-size:15.5px;white-space:nowrap;}
-  #formBar .fbonus{color:var(--accent);font-size:11px;white-space:nowrap;}
-  #dexBtn{margin-left:auto;border:2px solid var(--line);background:var(--chip);border-radius:999px;padding:5px 12px;font-weight:800;font-size:12px;color:var(--ink);min-height:34px;white-space:nowrap;}
+  /* 情報バー：名前・大きさ・段階・形態・色ボーナスはステージの下に置き、
+     ねりけしの上に文字を重ねない。図鑑ボタンは一番下のボタン列へ */
+  #formBar{display:flex;flex-direction:column;gap:2px;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:6px 11px;box-shadow:var(--shadow);font-weight:800;font-size:13px;}
+  .infoRow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;row-gap:2px;}
+  .infoRow.sub{font-size:11px;}
+  #petName{font-family:"Zen Maru Gothic";font-weight:900;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
+  .infoSize{white-space:nowrap;flex:none;}
+  .infoSize .g{color:var(--accent);font-family:"Zen Maru Gothic";font-weight:900;font-size:16px;}
+  .infoMeta{min-width:0;}
+  .infoForm{min-width:0;}
+  .infoBadges{display:inline-flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;margin-left:auto;}
+  #formBar .fname{font-family:"Zen Maru Gothic";font-weight:900;font-size:14.5px;white-space:nowrap;}
+  #formBar .fbonus{color:var(--accent);font-size:11px;}
   #dexBtn:active{transform:scale(.96);}
   .dexGrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin:14px 0;}
   .dexCell{background:var(--chip);border:2px solid var(--line);border-radius:14px;padding:9px 5px 7px;}
@@ -286,12 +290,71 @@
   .tutDots{font-size:18px;letter-spacing:6px;color:var(--accent)}
   #tutBody{font-size:15px;font-weight:700;line-height:1.8;min-height:150px;display:flex;flex-direction:column;justify-content:center}
   #tutBody .big{font-size:52px;line-height:1.2}
+  /* v2.0: 成長段階・表情・進化・図鑑 */
+  #blobSvg{transition:transform .55s cubic-bezier(.34,1.3,.64,1),filter .55s ease;transform-origin:50% 55%;}
+  #stageChip{background:var(--chip);border:1.5px solid var(--line);flex:none;margin-left:auto;
+    border-radius:999px;padding:2px 9px;font-weight:900;font-size:10.5px;white-space:nowrap;}
+  #stageChip b{color:var(--accent);}
+  .sparkle{position:absolute;z-index:6;pointer-events:none;font-size:18px;animation:sparkPop .9s ease-out forwards;text-shadow:0 0 8px #ffd94d;}
+  @keyframes sparkPop{0%{opacity:0;transform:translate(-50%,0) scale(.4) rotate(0deg)}35%{opacity:1;transform:translate(-50%,-14px) scale(1.25) rotate(25deg)}100%{opacity:0;transform:translate(-50%,-38px) scale(.8) rotate(55deg)}}
+  .cand.mini{border-color:#f78fb8;background:linear-gradient(180deg,var(--card),#fff0f6);}
+  @media (prefers-color-scheme: dark){.cand.mini{background:linear-gradient(180deg,var(--card),#3a2a34);}}
+  #endBlobWrap{width:168px;height:168px;margin:2px auto 0;position:relative;}
+  #endBlobWrap svg{width:100%;height:100%;overflow:visible;}
+  #endEvo{font-family:"Zen Maru Gothic";font-weight:900;font-size:25px;line-height:1.3;margin-top:2px;}
+  .rarity{display:inline-block;border-radius:999px;padding:2px 12px;font-size:14px;vertical-align:3px;margin-right:6px;color:#fff;background:#9aa0a6;}
+  .rarity.R{background:#43b581;} .rarity.SR{background:linear-gradient(90deg,#9b6dd6,#4a7de2);}
+  .rarity.SSR{background:linear-gradient(90deg,#f04e5f,#f7c948,#43b581,#4a7de2,#9b6dd6);box-shadow:0 3px 12px rgba(247,201,72,.65);}
+  #endTitle{font-weight:900;color:var(--accent);font-size:15px;margin-top:2px;}
+  #endDexBadge{display:inline-block;margin-top:8px;background:var(--chip);border:2px dashed var(--accent2);
+    border-radius:999px;padding:5px 14px;font-weight:900;font-size:13px;animation:dexPop .7s cubic-bezier(.34,1.6,.64,1);}
+  @keyframes dexPop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+  .dexTabs{display:flex;gap:6px;margin:12px 0 4px;}
+  .dexTabs button{flex:1;border:2px solid var(--line);background:var(--chip);border-radius:999px;font-weight:900;color:var(--sub);padding:8px 2px;font-size:12.5px;white-space:nowrap;}
+  .dexTabs button.on{background:var(--accent);color:#fff;border-color:var(--accent);}
+  .evoBlob{width:44px;height:44px;margin:0 auto;border-radius:48% 52% 55% 45%;display:flex;align-items:center;justify-content:center;font-size:24px;border:2px solid rgba(0,0,0,.12);}
+  .dexCell .dr{font-size:10px;font-weight:900;color:var(--accent);}
+  .histList{text-align:left;display:flex;flex-direction:column;gap:5px;margin:14px 0;max-height:52dvh;overflow-y:auto;}
+  .histRow{display:flex;gap:8px;align-items:center;background:var(--chip);border-radius:12px;padding:7px 11px;font-size:12.5px;font-weight:700;}
+  .histRow .who{flex:1;min-width:0;} .histRow .who small{display:block;color:var(--sub);font-size:10.5px;}
+  .histRow .pt{font-family:"Zen Maru Gothic";font-weight:900;color:var(--accent);white-space:nowrap;}
+  @media (prefers-reduced-motion: reduce){.sparkle,#endDexBadge{animation:none;}#blobSvg{transition:none;}}
+  /* 1画面レイアウト：点数の変化（候補カードのスコア増減・直前の増減）が
+     スクロールなしで見えるよう全体を詰め、候補では増減をタイトルの直下に置く。
+     下部バーのぶんは #app の高さから引いて、ページ全体がはみ出さないようにする */
+  #app{gap:5px;padding:6px 8px;min-height:calc(100dvh - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));}
+  header{gap:5px;}
+  .modes{padding:2px;} .modes button{min-height:32px;padding:4px 2px;}
+  #musicBtn,#soundBtn{width:38px;height:38px;min-height:38px;}
+  .statbox{padding:2px 8px;} #scoreVal{font-size:23px;} #turnBox .big{font-size:17px;}
+  .scoreLine{display:flex;align-items:baseline;justify-content:center;gap:6px;}
+  #scoreDelta{font-weight:900;font-size:12px;white-space:nowrap;}
+  #scoreDelta.up{color:var(--good);} #scoreDelta.down{color:var(--bad);}
+  #targetBar{padding:4px 10px;}
+  #stage{min-height:124px;max-height:340px;}
+  #formBar{padding:5px 10px;} #formBar .fname{font-size:14px;}
+  #stats{padding:5px 10px;gap:3px 10px;} .barRow{font-size:10.5px;}
+  #compRow{font-size:10.5px;}
+  .compChip{padding:1px 7px 1px 3px;} .compChip i{width:11px;height:11px;}
+  #log{min-height:0;padding:5px 10px;font-size:12.5px;line-height:1.45;}
+  #candHead{font-size:12.5px;}
+  #cands{gap:6px;}
+  .cand{padding:7px 6px;gap:3px;min-height:0;}
+  .candTop{display:flex;align-items:center;justify-content:center;gap:5px;min-height:30px;}
+  .cand .icon{width:30px;height:30px;font-size:18px;}
+  .cand .icon.colorDot{font-size:15px;}
+  .cand .title{font-size:13px;text-align:left;}
+  .deltaRow{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;}
+  .cand .delta{font-size:12px;font-weight:900;padding:3px 8px;}
+  .cand .delta.build{font-size:10px;padding:2px 7px;}
+  .cand .desc,.cand .story{font-size:10px;line-height:1.4;}
+  #tools button{min-height:36px;padding:6px 2px;font-size:12px;}
+  #subTools button{min-height:32px;padding:5px 1px;font-size:11px;}
   @media (max-width:380px){
     .cand .title{font-size:12.5px;} #scoreVal{font-size:22px;}
     #turnBox,#bestBox{min-width:72px;}
-    #namePlate{font-size:11px;padding:3px 7px;max-width:52%;}
-    #namePlate .g{font-size:14px;} #sizeCmp{font-size:10.5px;}
-    #bonusBadge{font-size:10.5px;padding:4px 7px;max-width:42%;}
+    #petName{font-size:13.5px;} .infoSize .g{font-size:15px;} #sizeCmp{font-size:10.5px;}
+    #bonusBadge,#buffBadge{font-size:10.5px;padding:3px 7px;}
   }
 </style>
 </head>
@@ -308,15 +371,15 @@
 
   <div id="status">
     <div class="statbox" id="turnBox"><span class="small" id="turnLabel">ターン</span><span class="big" id="turnVal">1 / 30</span></div>
-    <div class="statbox" id="scoreBox"><span class="small">スコア（大きさ×きれいさ×のび）</span><span id="scoreVal">0</span></div>
+    <div class="statbox" id="scoreBox"><span class="small">スコア（大きさ×きれいさ×のび）</span><span class="scoreLine"><span id="scoreVal">0</span><span id="scoreDelta" aria-label="直前のスコアの変化"></span></span></div>
     <div class="statbox" id="bestBox"><span class="small">ベスト</span><span class="big" id="bestVal">—</span></div>
   </div>
   <div id="targetBar"><span id="targetTxt"></span><div class="bar"><div id="targetFill" style="width:0%"></div></div></div>
 
   <div id="stage">
-    <div class="guideRing" style="width:182px;height:182px"><span style="left:14%;top:84%">🍈 メロン</span></div>
-    <div class="guideRing" style="width:148px;height:148px"><span style="left:80%;top:88%">🍎 りんご</span></div>
-    <div class="guideRing" style="width:123px;height:123px"><span style="left:100%;top:38%">🍊 みかん</span></div>
+    <div class="guideRing" style="width:182px;height:182px" aria-hidden="true"></div>
+    <div class="guideRing" style="width:148px;height:148px" aria-hidden="true"></div>
+    <div class="guideRing" style="width:123px;height:123px" aria-hidden="true"></div>
     <div id="rainbowRing"></div>
     <div id="crumbField" aria-hidden="true">
       <i style="left:-44px;top:-20px;width:9px;height:7px"></i><i style="left:32px;top:-26px;width:7px;height:6px"></i>
@@ -326,13 +389,14 @@
       <i style="left:0px;top:-34px;width:6px;height:5px"></i><i style="left:-10px;top:34px;width:8px;height:6px"></i>
     </div>
     <div id="blobWrap"><svg id="blobSvg" viewBox="0 0 200 200" aria-label="ねりけし"></svg></div>
-    <div id="namePlate"><span id="petName"></span><br><span id="colorName">しろ</span>のねりけし<br><span class="g" id="sizeVal">1g</span> <span id="sizeCmp">🧹 消しカスくらい</span><br><span id="sizeNext"></span></div>
-    <div id="ruler" aria-hidden="true"><span style="left:2px">0</span><span style="left:60px">5</span><span style="left:120px">10</span><span style="left:180px">15cm</span></div>
-    <div id="bonusBadge"></div>
-    <div id="buffBadge">🔥 次の効果 ×2</div>
+    <div id="ruler" aria-hidden="true"></div>
   </div>
 
-  <div id="formBar"><span class="fname" id="formName">🍡 ねりけし</span><span class="fbonus" id="formBonus"></span><button id="dexBtn">📖 図鑑 <span id="dexCnt">0/12</span></button></div>
+  <div id="formBar">
+    <div class="infoRow"><span id="petName"></span><span class="infoSize"><span class="g" id="sizeVal">1g</span> <span id="sizeCmp">🧹 消しカスくらい</span></span></div>
+    <div class="infoRow sub"><span class="infoMeta"><span id="colorName">しろ</span>のねりけし ・ <span id="sizeNext"></span></span><span id="stageChip"><b>STAGE 1</b> たまご期</span></div>
+    <div class="infoRow sub"><span class="infoForm"><span class="fname" id="formName">🍡 ねりけし</span> <span class="fbonus" id="formBonus"></span></span><span class="infoBadges"><span id="buffBadge">🔥 次の効果 ×2</span><span id="bonusBadge"></span></span></div>
+  </div>
 
   <div id="stats">
     <div class="barRow"><span class="lbl">✨きれい</span><div class="track"><div class="fill" id="barClean" style="background:#ffb03a"></div></div><span class="val" id="valClean"></span></div>
@@ -353,6 +417,7 @@
   <div id="subTools">
     <button id="rankBtn">🏆 ランキング</button>
     <button id="achBtn">🏅 実績・記録</button>
+    <button id="dexBtn">📖 図鑑 <span id="dexCnt">0/20</span></button>
     <button id="tutBtn">❓ あそびかた</button>
   </div>
 </div>
@@ -362,7 +427,7 @@
     <div style="font-size:44px;line-height:1">🍡</div>
     <h1>ねりけし育成</h1>
     <div style="font-size:19px;letter-spacing:2px;line-height:1.4">🐭🐮🐯🐰🐉🐍🐴🐑🐵🐔🐶🐗</div>
-    <div class="sub">消しカス1gから、大きく・きれいに・のびーるように育てよう。</div>
+    <div class="sub">世界にひとつだけのねりけしを育てよう！<br>消しカス1gから、大きく・きれいに・のびーるように育てよう。</div>
     <div class="nameRow"><input id="nameInput" maxlength="12" placeholder="ねりけしの名前（12文字まで）" aria-label="ねりけしの名前"><button id="randomNameBtn" type="button">🎲 おまかせ</button></div>
     <div class="modeCards" id="modeCards">
       <button class="modeCard on" data-mode="normal"><span class="mi">🎯</span><span><span class="mt">30ターン勝負</span><br><span class="md">30ターンでどこまで大きく育てられるか</span></span></button>
@@ -377,6 +442,10 @@
 <div class="overlay" id="endOverlay">
   <div class="sheet">
     <div class="sub" id="endMode"></div>
+    <div id="endBlobWrap" aria-label="完成したねりけし"></div>
+    <div id="endEvo"></div>
+    <div id="endTitle"></div>
+    <div><span id="endDexBadge">📖 図鑑に登録！</span></div>
     <h2 id="endRank">もちもちねりけし</h2>
     <div id="endForm"></div>
     <div id="endScore">0</div>
@@ -384,6 +453,8 @@
     <div class="breakGrid" id="breakGrid"></div>
     <div id="endComp" style="display:flex;flex-wrap:wrap;gap:4px;justify-content:center"></div>
     <div id="endForms"></div>
+    <div class="nameRow"><input id="endNameInput" maxlength="12" placeholder="完成したねりけしの名前（例：もちたろう）" aria-label="完成したねりけしの名前"><button id="endNameBtn" type="button">📖 名前を図鑑へ</button></div>
+    <div class="sub" id="endNameMsg"></div>
     <div class="nameRow"><input id="nickInput" maxlength="12" placeholder="ランキング用の名前（空欄ならゲスト）" aria-label="ランキング用の名前"><button id="rankSubmitBtn" type="button">✏️ 名前を変更</button></div>
     <div class="sub" id="rankSubmitMsg"></div>
     <button class="bigBtn" id="shareImgBtn">📸 結果画像をシェア</button>
@@ -404,9 +475,15 @@
 
 <div class="overlay" id="dexOverlay">
   <div class="sheet">
-    <h2>📖 干支ねりけし図鑑</h2>
+    <h2>📖 ねりけし図鑑</h2>
     <div class="sub" id="dexSub"></div>
+    <div class="dexTabs" id="dexTabs">
+      <button data-dtab="evo" class="on">✨ 進化タイプ</button>
+      <button data-dtab="zodiac">🐉 干支</button>
+      <button data-dtab="history">🌱 育成履歴</button>
+    </div>
     <div class="dexGrid" id="dexGrid"></div>
+    <div class="histList" id="histList" style="display:none"></div>
     <button class="bigBtn" id="dexCloseBtn">とじる</button>
   </div>
 </div>
@@ -502,6 +579,162 @@ var SIZE_STAGES=[
 function sizeStageIdx(size){var idx=0;SIZE_STAGES.forEach(function(st,i){if(size>=st.g)idx=i;});return idx;}
 function sizeStage(size){return SIZE_STAGES[sizeStageIdx(size)];}
 
+
+/* ============ v2.0 成長段階・進化タイプ・コレクション ============
+   既存ステータスとの対応：やわらかさ＝100−かたさ、濁り＝既存の濁り。
+   スコア計算・干支変身・候補の基本ルールは従来どおりで、進化タイプは
+   完成時の見た目・称号・図鑑のための追加レイヤー（スコア倍率は付けない）。 */
+var STAGES=[
+ {n:1,name:"たまご期",range:"1〜5ターン",msg:"まだ形が安定していない消しカス時代"},
+ {n:2,name:"成長期",range:"6〜12ターン",msg:"少しずつ丸くなって、色や質感に個性が出てきた"},
+ {n:3,name:"成熟期",range:"13〜20ターン",msg:"独特な形や模様が出てきた"},
+ {n:4,name:"進化期",range:"21〜29ターン",msg:"進化の気配…！ 育て方で完成形が変わる"},
+ {n:5,name:"完成",range:"30ターン",msg:"世界にひとつだけのねりけしが完成！"}
+];
+function stageOfTurn(t){return t<=5?STAGES[0]:t<=12?STAGES[1]:t<=20?STAGES[2]:t<=29?STAGES[3]:STAGES[4];}
+function softness(s){return Math.max(0,Math.min(100,100-s.hard));}
+/* 進化タイプ20種。条件は図鑑ではぼかして表示し、完全公開しない */
+var EVOLUTIONS=[
+ {id:"legendKasu",name:"伝説の消しカス",family:"ひみつ系",icon:"🥚",hint:"小さいまま極めた先に…？"},
+ {id:"aurora",name:"オーロラねりけし",family:"虹色系",icon:"🌌",hint:"虹色で、きれいさも、のびも極めた姿"},
+ {id:"rainbow",name:"虹色ねりけし",family:"虹色系",icon:"🌈",hint:"たくさんの色を集めた姿"},
+ {id:"mega",name:"メガねりけし",family:"巨大系",icon:"🍉",hint:"すいか級まで育てた姿"},
+ {id:"giant",name:"巨大ねりけし",family:"巨大系",icon:"🍈",hint:"とにかく大きく育てた姿"},
+ {id:"kachikachi",name:"かちかちねりけし",family:"巨大系",icon:"🧱",hint:"大きくて、かたく育った姿"},
+ {id:"gomimaziri",name:"ゴミ混入ねりけし",family:"カラフル系",icon:"🗑️",hint:"濁りきっても愛着が湧く姿"},
+ {id:"shiromochi",name:"しろもちねりけし",family:"ピカピカ系",icon:"🤍",hint:"白く、きれいに育てた姿"},
+ {id:"marble",name:"マーブルねりけし",family:"カラフル系",icon:"🌀",hint:"色がほどよく混ざり合った姿"},
+ {id:"colorful",name:"カラフルねりけし",family:"カラフル系",icon:"🎨",hint:"いろんな色が集まった姿"},
+ {id:"hitoiro",name:"ひと色ねりけし",family:"ピカピカ系",icon:"🎯",hint:"ひとつの色を貫いた姿"},
+ {id:"nebaneba",name:"ねばねばねりけし",family:"のびのび系",icon:"🍯",hint:"やわらかくて、よくのびる姿"},
+ {id:"nobinobi",name:"のびのびねりけし",family:"のびのび系",icon:"🍡",hint:"のびを極めた姿"},
+ {id:"pikapika",name:"ピカピカねりけし",family:"ピカピカ系",icon:"✨",hint:"きれいさを極めた姿"},
+ {id:"tsuyatsuya",name:"つやつやねりけし",family:"ピカピカ系",icon:"🫧",hint:"きれいで、やわらかい姿"},
+ {id:"mochimochi",name:"もちもちねりけし",family:"もちもち系",icon:"🍮",hint:"やわらかさを極めた姿"},
+ {id:"fuwamochi",name:"ふわもちねりけし",family:"もちもち系",icon:"☁️",hint:"やわらかく、きれいに育った姿"},
+ {id:"marumaru",name:"まるまるねりけし",family:"もちもち系",icon:"⚪",hint:"まるく整えて育てた姿"},
+ {id:"chibikko",name:"ちびっこねりけし",family:"もちもち系",icon:"🐣",hint:"小さいまま完成した姿"},
+ {id:"genki",name:"げんきねりけし",family:"バランス系",icon:"🌱",hint:"バランスよく育った姿"}
+];
+var EVO_BY_ID={};EVOLUTIONS.forEach(function(e){EVO_BY_ID[e.id]=e;});
+function evolutionOf(s){
+  var sh=shares(s),bonus=colorBonus(s),soft=softness(s);
+  var many=Object.keys(sh).filter(function(id){return sh[id]>=0.10;}).length;
+  if(s.size<=48&&s.clean>=90&&s.stretch>=90)return EVO_BY_ID.legendKasu;
+  if(bonus.rainbow>=6&&s.size>=230&&s.clean>=92&&s.stretch>=92&&s.turb<=30)return EVO_BY_ID.aurora;
+  if(bonus.rainbow>=5)return EVO_BY_ID.rainbow;
+  if(s.size>=330)return EVO_BY_ID.mega;
+  if(s.size>=262&&s.hard>=78)return EVO_BY_ID.kachikachi;
+  if(s.size>=262)return EVO_BY_ID.giant;
+  if(s.turb>=82)return EVO_BY_ID.gomimaziri;
+  if((sh.white||0)>=0.72&&s.clean>=88)return EVO_BY_ID.shiromochi;
+  if(many>=4&&s.turb>=34)return EVO_BY_ID.marble;
+  if(many>=4)return EVO_BY_ID.colorful;
+  if(bonus.info.maxShare>=0.84)return EVO_BY_ID.hitoiro;
+  if(s.stretch>=92&&soft>=68)return EVO_BY_ID.nebaneba;
+  if(s.stretch>=88)return EVO_BY_ID.nobinobi;
+  if(s.clean>=93)return EVO_BY_ID.pikapika;
+  if(s.clean>=84&&soft>=62)return EVO_BY_ID.tsuyatsuya;
+  if(soft>=76)return EVO_BY_ID.mochimochi;
+  if(soft>=62&&s.clean>=74)return EVO_BY_ID.fuwamochi;
+  if(s.clean>=78&&s.stretch<=56&&soft>=52)return EVO_BY_ID.marumaru;
+  if(s.size<92)return EVO_BY_ID.chibikko;
+  return EVO_BY_ID.genki;
+}
+/* 育成中の進化傾向（進化期のヒント用。確定ではない） */
+function evolutionTendency(s){
+  var sh=shares(s),many=Object.keys(sh).filter(function(id){return sh[id]>=0.10;}).length;
+  var fams=[
+    ["もちもち系",softness(s)],["のびのび系",s.stretch],["ピカピカ系",s.clean],
+    ["カラフル系",many*17+s.turb*0.25],["巨大系",Math.min(100,s.size/2.8)],
+    ["虹色系",(s.clean+s.stretch+softness(s))/3+(many>=4?14:0)]
+  ].sort(function(a,b){return b[1]-a[1];});
+  return fams[0][0];
+}
+/* レア度：スコア・形態・色ビルド・極めたステータスで決まり、ラメ等の
+   evoLuck で一段階アップ抽選がある（低確率のレア進化） */
+function rarityOf(s,roll){
+  var sc=score(s),pts=0,form=formOf(s),bonus=colorBonus(s);
+  if(sc>=15500)pts+=3;else if(sc>=13200)pts+=2;else if(sc>=10500)pts+=1;
+  if(form==="tatsu")pts+=3;else if(form!=="normal")pts+=1;
+  if(bonus.mult>=1.27)pts+=1;
+  if(Math.max(s.clean,s.stretch,softness(s))>=97)pts+=1;
+  if(s.size>=300)pts+=1;
+  var tiers=["N","R","SR","SSR"];
+  var idx=pts>=7?3:pts>=5?2:pts>=3?1:0;
+  if(evolutionOf(s).id==="legendKasu"||evolutionOf(s).id==="aurora")idx=Math.max(idx,2);
+  var luck=s.evoLuck||0;
+  if(idx<3&&luck>0&&roll!=null&&roll<Math.min(0.45,luck*0.13))idx++;
+  return tiers[idx];
+}
+function titleOf(s,evo,rarity){
+  var bonus=colorBonus(s);
+  if(evo.id==="legendKasu")return "伝説の消しカス";
+  if(bonus.rainbow>=5&&rarity==="SSR")return "虹色の奇跡";
+  if(s.size>=300)return "巨大化の天才";
+  if(s.turb>=82)return "ゴミ混入マスター";
+  if(softness(s)>=88)return "世界一もちもち";
+  if(s.clean>=96)return "ねりけし界のアイドル";
+  if(s.stretch>=96&&s.clean>=88)return "練りすぎ職人";
+  if(formOf(s)==="tatsu")return "りゅうを宿した育成家";
+  if(rarity==="SSR")return "奇跡の育成家";
+  if(s.size>=240)return "メロン級の育成家";
+  return evo.family.replace("系","")+"の育成家";
+}
+/* 表情：ステータス・形態・状態に連動 */
+function expressionOf(s){
+  var bonus=colorBonus(s);
+  if(formOf(s)==="tatsu"||(bonus.rainbow>=5&&s.clean>=90))return{id:"rare",label:"⭐ 特別な顔"};
+  if(s.turb>=70||s.hard>=80)return{id:"troubled",label:"😖 困った顔"};
+  if(s.buff>1)return{id:"sleepy",label:"💤 ねむそう"};
+  if(s.size>=240&&s.clean>=68)return{id:"doya",label:"😏 ドヤ顔"};
+  if(s.clean>=80)return{id:"happy",label:"😊 嬉しそう"};
+  if(softness(s)>=76)return{id:"puni",label:"🥰 ぷにぷに顔"};
+  if(s.stretch>=88)return{id:"happy",label:"😊 嬉しそう"};
+  return{id:"normal",label:"🙂 にこにこ"};
+}
+/* 進化図鑑・育成履歴の保存（既存の干支図鑑・ベスト等のキーはそのまま） */
+var EVO_KEY="nerikeshi-evo-v2";
+var evoStore={types:{},history:[],total:0};
+try{
+  var savedEvo=JSON.parse(localStorage.getItem(EVO_KEY)||"{}");
+  if(savedEvo&&typeof savedEvo==="object"){
+    if(savedEvo.types)evoStore.types=savedEvo.types;
+    if(Array.isArray(savedEvo.history))evoStore.history=savedEvo.history;
+    if(typeof savedEvo.total==="number")evoStore.total=savedEvo.total;
+  }
+}catch(e){}
+function saveEvoStore(){try{localStorage.setItem(EVO_KEY,JSON.stringify(evoStore));}catch(e){}}
+function evoCount(){return Object.keys(evoStore.types).filter(function(id){return EVO_BY_ID[id];}).length;}
+var lastRegistration=null;
+function registerEvolution(evo,rarity,title,sc,gameOver){
+  var entry={date:todayJST(),name:displayName(),evoId:evo.id,rarity:rarity,title:title,
+    score:sc,size:Math.round(S.size),mode:mode,gameOver:!!gameOver,form:formOf(S)};
+  evoStore.history.unshift(entry);
+  if(evoStore.history.length>30)evoStore.history.length=30;
+  var isNew=false,count=0;
+  evoStore.total++; /* 育成回数は没収で終わった回も含む。進化図鑑への登録は完走時のみ */
+  if(!gameOver){
+    var rec=evoStore.types[evo.id];
+    if(!rec){rec={count:0,bestScore:0,bestSize:0};evoStore.types[evo.id]=rec;isNew=true;}
+    rec.count++;count=rec.count;
+    if(sc>rec.bestScore)rec.bestScore=sc;
+    if(Math.round(S.size)>rec.bestSize)rec.bestSize=Math.round(S.size);
+    rec.lastName=displayName();rec.rarity=rarity;rec.title=title;rec.date=entry.date;
+    rec.rgb=displayRgb(S);rec.form=formOf(S);
+    rec.stats={size:Math.round(S.size),clean:Math.round(S.clean),stretch:Math.round(S.stretch),
+      soft:Math.round(softness(S)),turb:Math.round(S.turb)};
+    var order=["N","R","SR","SSR"];
+    if(!rec.bestRarity||order.indexOf(rarity)>order.indexOf(rec.bestRarity))rec.bestRarity=rarity;
+  }
+  saveEvoStore();
+  lastRegistration={evoId:evo.id,isNew:isNew,count:count,gameOver:!!gameOver,entry:entry};
+  if(evoCount()>=6)unlockAch("evo6");
+  if(evoCount()>=20)unlockAch("evo20");
+  if(rarity==="SSR"&&!gameOver)unlockAch("ssr");
+  return lastRegistration;
+}
+
 /* ============ RNG ============ */
 function hashStr(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
 function mulberry32(seed){var a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
@@ -549,7 +782,10 @@ var ACHIEVEMENTS=[
  {id:"riskwin",icon:"🎲",title:"大勝負に勝った",desc:"ハイリスク候補に成功する"},
  {id:"risk3",icon:"🔥",title:"攻めの育成家",desc:"1ゲームでハイリスクに3回成功"},
  {id:"safe",icon:"🛡️",title:"没収ゼロ完走",desc:"ゲームオーバーせず30ターン完走"},
- {id:"score10k",icon:"🏆",title:"1万点突破",desc:"スコア10,000点以上で終了"}
+ {id:"score10k",icon:"🏆",title:"1万点突破",desc:"スコア10,000点以上で終了"},
+ {id:"evo6",icon:"✨",title:"進化コレクター",desc:"進化タイプを6種類集める"},
+ {id:"evo20",icon:"👑",title:"ねりけし図鑑マスター",desc:"進化タイプ20種類すべて集める"},
+ {id:"ssr",icon:"🌈",title:"SSR進化",desc:"レア度SSRのねりけしを完成させる"}
 ];
 var achToastQueue=[],achToastBusy=false;
 function unlockAch(id){
@@ -603,7 +839,7 @@ function saveBest(){try{localStorage.setItem(BEST_KEY,JSON.stringify(best));}cat
 
 function newState(){
   /* 消しカス（1g）の小さなかけらからスタート */
-  return {size:1,clean:72,stretch:42,hard:48,turb:8,comp:{white:1},buff:1,kneadBoost:0,marble:0};
+  return {size:1,clean:72,stretch:42,hard:48,turb:8,comp:{white:1},buff:1,kneadBoost:0,marble:0,evoLuck:0,glitterKept:false};
 }
 function clone(s){var n={};for(var k in s)n[k]=s[k];n.comp={};for(var c in s.comp)n.comp[c]=s.comp[c];return n;}
 function clamp(v){return Math.max(0,Math.min(100,v));}
@@ -949,6 +1185,59 @@ function applyCandidate(orig,c,expected){
       c.colors.forEach(function(col,i){s.comp[col]=(s.comp[col]||0)+amt2*(i===0?0.5:0.25);});
       s.size+=amt2;s.turb=clamp(s.turb+16);s.clean=clamp(s.clean-8);addStretch(s,8*m);s.marble=1;
       msg="消しカスを全部集めて混ぜた！ 大きいけど、色は…";anim="pop";break;}
+    case "mini":{ /* v2.0 育成イベント（7ターンごと・連続しない） */
+      var mm=m*(c.miniBoost||1);
+      if(c.miniBoost>1)s.glitterKept=false; /* 取っておいたラメを使う */
+      switch(c.choiceId){
+        case "colorKeep":
+          scaleComp(s,s.size+4*mm);addStretch(s,7*mm);s.turb=clamp(s.turb+10);s.marble=1;
+          msg="色が混ざったまま練った。模様ができて、のびもアップ！";anim="stretchy";break;
+        case "colorWhite":
+          s.clean=clamp(s.clean+9*mm);s.turb=clamp(s.turb-7*mm);
+          msg="白い部分を残して練った。きれいな色合いになった！";break;
+        case "colorMix":
+          addColor(s,c.color,11*mm,0.8);s.evoLuck=(s.evoLuck||0)+1;s.marble=1;
+          msg="全部混ぜてみた！ 何色になるか分からないけど、進化の可能性が上がった気がする…";anim="pop";break;
+        case "dryWater":
+          s.hard=clamp(s.hard-12*mm);s.stretch=clamp(s.stretch+3*mm);s.clean=clamp(s.clean+3);
+          msg="水分を補給した。やわらかく、ぷにぷにに戻った！";break;
+        case "dryKnead":
+          scaleComp(s,s.size+6*mm);s.hard=clamp(s.hard+6);s.stretch=clamp(s.stretch+3*mm);
+          msg="乾燥したまま練った。大きくなったけど、少し硬い…";break;
+        case "dryRest":
+          s.clean=clamp(s.clean+8*mm);s.hard=clamp(s.hard-7*mm);
+          msg="少し休ませた。落ち着いて、きれいになった。";break;
+        case "glitterMix":
+          s.clean=clamp(s.clean+6*mm);s.turb=clamp(s.turb-6*mm);s.evoLuck=(s.evoLuck||0)+2;
+          msg="謎のラメを混ぜた！ きらきらして、レア進化の可能性が上がった！";anim="pop";break;
+        case "glitterKeep":
+          s.clean=clamp(s.clean+4);s.glitterKept=true;
+          msg="ラメを取っておいた。次の育成イベントで効果がアップするよ。";anim="pop";break;
+        case "glitterShow":
+          s.clean=clamp(s.clean+9*mm);s.stretch=clamp(s.stretch+5*mm);
+          msg="みんなにラメを見せた！ ほめられて、きれいさアップ。";anim="pop";break;
+        case "mochiKnead":
+          s.clean=clamp(s.clean+8*mm);s.stretch=clamp(s.stretch+6*mm);s.turb=clamp(s.turb-7*mm);
+          s.marble=Math.max(0,s.marble-0.3);
+          msg="もちもちのうちにこねた。よく混ざって気持ちいい！";break;
+        case "mochiStretch":
+          addStretch(s,11*mm);s.hard=clamp(s.hard+3);
+          msg="やわらかいうちにのばした。びよーんとよくのびる！";anim="stretchy";break;
+        case "mochiRound":
+          s.clean=clamp(s.clean+11*mm);s.hard=clamp(s.hard-7*mm);s.turb=clamp(s.turb-5*mm);
+          msg="まるくまるく整えた。つるんときれいな形に！";break;
+        case "growAdd":
+          addColor(s,c.color,13*mm,0.6);
+          msg="勢いに乗って材料を足した。どーんと大きくなった！";anim="pop";break;
+        case "growShape":
+          s.clean=clamp(s.clean+10*mm);s.stretch=clamp(s.stretch+5*mm);s.turb=clamp(s.turb-5*mm);
+          scaleComp(s,Math.max(1,s.size-2));
+          msg="大きくなった分、形を整えた。きれいな姿になった！";break;
+        case "growRest":
+          s.buff=2;s.hard=clamp(s.hard-10);
+          msg="ぐんと育ったあとはひと休み。次の効果が2倍になる！";anim="pop";break;
+      }
+      break;}
     case "risk":{
       var rd=RISK_DEFS[c.subtype];
       var success=expected||c.roll<effectiveRiskRate(orig,c); /* 予測では成功時の姿を見せる。成功率はかたさ補正後 */
@@ -1106,6 +1395,45 @@ function genEvents(r){
   return out;
 }
 
+
+/* v2.0 育成イベント：7ターンごと（7・14・21・28…）。10ターンごとの
+   学校イベントとは重ならず、同じ場面が連続しない。数値は既存候補と
+   同程度に抑え、基本ルール・スコア計算は変えない。 */
+var MINI_SCENES=[
+ {id:"color",icon:"🎨",title:"色が混ざった！",story:"練っていたら、色が混ざって模様ができてきた。どうする？",choices:[
+   {id:"colorKeep",title:"そのまま練る",desc:"のび +7・大きさ +4g<br>濁り +10・模様ができる"},
+   {id:"colorWhite",title:"白い部分を残す",desc:"きれいさ +9<br>濁り -7"},
+   {id:"colorMix",title:"全部混ぜる",desc:"材料 +11g<br>✨ 進化の可能性アップ"}]},
+ {id:"dry",icon:"🏜️",title:"乾燥してきた！",story:"ねりけしが少し乾いて、硬くなってきた気がする。",choices:[
+   {id:"dryWater",title:"水分を補給",desc:"やわらかさ +12<br>のび +3"},
+   {id:"dryKnead",title:"そのまま練る",desc:"大きさ +6g<br>かたさ +6"},
+   {id:"dryRest",title:"少し休ませる",desc:"きれいさ +8<br>やわらかさ +7"}]},
+ {id:"glitter",icon:"✨",title:"謎のラメを発見！",story:"机のすみに、きらきら光る謎のラメが落ちていた。",choices:[
+   {id:"glitterMix",title:"混ぜる",desc:"きれいさ +6・濁り -6<br>✨ レア進化の可能性アップ"},
+   {id:"glitterKeep",title:"取っておく",desc:"きれいさ +4<br>🎒 次の育成イベント効果アップ"},
+   {id:"glitterShow",title:"みんなに見せる",desc:"きれいさ +9<br>のび +5"}]},
+ {id:"mochi",icon:"🍮",title:"もちもちしてきた！",story:"今日は手ざわりが最高。もちもち、ぷにぷにしている。",choices:[
+   {id:"mochiKnead",title:"こねる",desc:"きれいさ +8・のび +6<br>濁り -7"},
+   {id:"mochiStretch",title:"のばす",desc:"のび +11<br>ちぎれる心配なし"},
+   {id:"mochiRound",title:"まるめる",desc:"きれいさ +11<br>やわらかさ +7・濁り -5"}]},
+ {id:"grow",icon:"🌱",title:"急に大きくなった気がする",story:"昨日よりぐんと育ったみたい。成長の勢いをどう使う？",choices:[
+   {id:"growAdd",title:"材料を足す",desc:"材料 +13g<br>色が混ざる"},
+   {id:"growShape",title:"形を整える",desc:"きれいさ +10・のび +5<br>濁り -5・少し小さく"},
+   {id:"growRest",title:"ひと休みさせる",desc:"次の効果が2倍<br>やわらかさ +10"}]}
+];
+var lastMiniScene=null;
+function genMiniEvents(r){
+  var pool=MINI_SCENES.filter(function(sc){return sc.id!==lastMiniScene;});
+  var scene=pool[Math.floor(r()*pool.length)];
+  var boost=(S&&S.glitterKept)?1.5:1;
+  return scene.choices.map(function(ch){
+    return {kind:"mini",event:true,mini:true,sceneId:scene.id,choiceId:ch.id,
+      icon:scene.icon,title:ch.title,sceneTitle:scene.title,story:scene.story,
+      desc:ch.desc+(boost>1?"<br>✨ ラメの力で効果アップ中！":""),
+      roll:r(),color:pickColor(r),miniBoost:boost};
+  });
+}
+
 /* ============ 候補カード表示 ============ */
 function candInfo(c){
   var col=c.color?COLOR_BY_ID[c.color]:null;
@@ -1135,6 +1463,7 @@ function candInfo(c){
     case "floorDrop":return{icon:"😱",title:"床に落とした",desc:"大きさ -6%・のび +6<br>きれいさ -16・濁り +10"};
     case "sunMelt":return{icon:"☀️",title:"日なたでとけかけ",desc:"のび +16・かたさ -18<br>大きさ -5%"};
     case "friendSqueeze":return{icon:"✊",title:"友達にぎゅっとされた",desc:"かたさ +10・のび -10<br>きれいさ -8"};
+    case "mini":return{icon:c.icon,title:c.title,desc:c.desc};
     case "risk":{var rd=RISK_DEFS[c.subtype];
       var effR=effectiveRiskRate(S,c);var danger=effR<0.65?"🔥大勝負！":(effR>=0.85?"わりと安全":"");
       return{icon:rd.icon,title:(c.event?c.title:rd.title)+(danger?" "+danger:""),
@@ -1359,7 +1688,25 @@ function renderBlob(){
       break;
   }
   var lx=100-eyeDX,rx=100+eyeDX,mouth,eyes,my=eyeY+22;
-  if(S.turb>=70){ /* ぐったり */
+  var expr=expressionOf(S);
+  function starEye(cx,cy){var pts="";for(var i=0;i<10;i++){var a=-Math.PI/2+i*Math.PI/5,r=i%2?3.4:8;
+    pts+=(cx+Math.cos(a)*r).toFixed(1)+","+(cy+Math.sin(a)*r).toFixed(1)+" ";}
+    return '<polygon points="'+pts+'" fill="#f7a81b" stroke="#c97e0a" stroke-width="1.2"/>';}
+  if(expr.id==="rare"){ /* レア進化・虹色の特別な顔 */
+    mouth='<path d="M84 '+my+' Q100 '+(my+17)+' 116 '+my+' Q100 '+(my+7)+' 84 '+my+'" fill="#8a4a44"/>';
+    eyes=starEye(lx,eyeY)+starEye(rx,eyeY);
+  }else if(expr.id==="troubled"&&S.turb<70){ /* 乾燥・かたさで困った顔 */
+    mouth='<path d="M88 '+(my+5)+' Q94 '+(my)+' 100 '+(my+5)+' Q106 '+(my+10)+' 112 '+(my+5)+'" stroke="#4a3f3a" stroke-width="3.5" fill="none" stroke-linecap="round"/>';
+    eyes='<path d="M'+(lx-8)+' '+(eyeY-11)+' L'+(lx+7)+' '+(eyeY-6)+' M'+(rx+8)+' '+(eyeY-11)+' L'+(rx-7)+' '+(eyeY-6)+'" stroke="#4a3f3a" stroke-width="3.5" stroke-linecap="round"/>'+
+         '<circle cx="'+lx+'" cy="'+eyeY+'" r="5" fill="#4a3f3a"/><circle cx="'+rx+'" cy="'+eyeY+'" r="5" fill="#4a3f3a"/>';
+  }else if(expr.id==="doya"){ /* 大きく育ったドヤ顔 */
+    mouth='<path d="M90 '+(my+3)+' Q104 '+(my+10)+' 114 '+(my-1)+'" stroke="#4a3f3a" stroke-width="4" fill="none" stroke-linecap="round"/>';
+    eyes='<path d="M'+(lx-8)+' '+(eyeY-5)+' Q'+lx+' '+(eyeY+1)+' '+(lx+8)+' '+(eyeY-5)+' M'+(rx-8)+' '+(eyeY-5)+' Q'+rx+' '+(eyeY+1)+' '+(rx+8)+' '+(eyeY-5)+'" stroke="#4a3f3a" stroke-width="4" fill="none" stroke-linecap="round"/>'+
+         '<circle cx="'+lx+'" cy="'+(eyeY+2)+'" r="3.6" fill="#4a3f3a"/><circle cx="'+rx+'" cy="'+(eyeY+2)+'" r="3.6" fill="#4a3f3a"/>';
+  }else if(expr.id==="puni"){ /* やわらかいぷにぷに顔 */
+    mouth='<ellipse cx="100" cy="'+(my+4)+'" rx="5" ry="6.5" fill="#c96a7a"/>';
+    eyes='<path d="M'+(lx-8)+' '+(eyeY+3)+' Q'+lx+' '+(eyeY-7)+' '+(lx+8)+' '+(eyeY+3)+' M'+(rx-8)+' '+(eyeY+3)+' Q'+rx+' '+(eyeY-7)+' '+(rx+8)+' '+(eyeY+3)+'" stroke="#4a3f3a" stroke-width="4" fill="none" stroke-linecap="round"/>';
+  }else if(S.turb>=70){ /* ぐったり */
     mouth='<path d="M88 '+(my+6)+' Q100 '+(my-2)+' 112 '+(my+6)+'" stroke="#4a3f3a" stroke-width="3.5" fill="none" stroke-linecap="round"/>';
     eyes='<path d="M'+(lx-5)+' '+(eyeY-2)+' l10 6 M'+(lx+5)+' '+(eyeY-2)+' l-10 6" stroke="#4a3f3a" stroke-width="3.5" stroke-linecap="round"/>'+
          '<path d="M'+(rx-5)+' '+(eyeY-2)+' l10 6 M'+(rx+5)+' '+(eyeY-2)+' l-10 6" stroke="#4a3f3a" stroke-width="3.5" stroke-linecap="round"/>';
@@ -1367,7 +1714,7 @@ function renderBlob(){
     mouth='<ellipse cx="100" cy="'+(my+4)+'" rx="6" ry="7.5" fill="#4a3f3a"/>';
     eyes='<path d="M'+(lx-7)+' '+eyeY+' Q'+lx+' '+(eyeY+5)+' '+(lx+7)+' '+eyeY+'" stroke="#4a3f3a" stroke-width="3.5" fill="none" stroke-linecap="round"/>'+
          '<path d="M'+(rx-7)+' '+eyeY+' Q'+rx+' '+(eyeY+5)+' '+(rx+7)+' '+eyeY+'" stroke="#4a3f3a" stroke-width="3.5" stroke-linecap="round"/>';
-  }else if(S.clean>=80){ /* きらきら */
+  }else if(expr.id==="happy"){ /* 嬉しそう */
     mouth='<path d="M86 '+my+' Q100 '+(my+14)+' 114 '+my+'" stroke="#4a3f3a" stroke-width="4" fill="none" stroke-linecap="round"/>';
     eyes='<circle cx="'+lx+'" cy="'+eyeY+'" r="6" fill="#4a3f3a"/><circle cx="'+rx+'" cy="'+eyeY+'" r="6" fill="#4a3f3a"/>'+
          '<circle cx="'+(lx+2.5)+'" cy="'+(eyeY-2.5)+'" r="2.2" fill="#fff"/><circle cx="'+(rx+2.5)+'" cy="'+(eyeY-2.5)+'" r="2.2" fill="#fff"/>';
@@ -1377,6 +1724,24 @@ function renderBlob(){
          '<circle cx="'+(lx+2)+'" cy="'+(eyeY-2)+'" r="1.8" fill="#fff"/><circle cx="'+(rx+2)+'" cy="'+(eyeY-2)+'" r="1.8" fill="#fff"/>';
   }
   if(mouthOverride!==null)mouth=mouthOverride;
+  /* v2.0 外見連動：きれいさ→ツヤ、濁り→くすみ模様（斑点）、混ざり→マーブル模様 */
+  var gloss=(0.10+S.clean/100*0.38).toFixed(2);
+  var appearance="";
+  if(S.marble>0.05){
+    var mo=(S.marble*0.32).toFixed(2);
+    appearance+=P("M28,84 Q66,58 104,84 Q142,110 176,82","none","rgba(255,255,255,"+mo+")",13)+
+      P("M24,126 Q62,102 100,126 Q138,150 178,122","none","rgba(0,0,0,"+(S.marble*0.13).toFixed(2)+")",11)+
+      P("M52,44 Q92,70 132,46","none","rgba(255,255,255,"+(S.marble*0.24).toFixed(2)+")",9);
+  }
+  if(S.turb>24){
+    var spots=[[52,66,5],[78,46,4],[126,52,6],[152,84,4],[60,140,6],[96,158,4],[140,142,5],[44,104,4],
+      [164,118,5],[88,74,3.4],[116,96,4.4],[70,112,3.6],[148,60,3.4],[104,132,3.2],[58,86,3],[134,164,4]];
+    var nSpots=Math.min(spots.length,Math.round((S.turb-24)/76*spots.length));
+    for(var si=0;si<nSpots;si++)appearance+=C(spots[si][0],spots[si][1],spots[si][2],"rgba(88,76,64,0.34)");
+  }
+  if(S.clean>=85)appearance+='<path d="M150 44 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3 Z" fill="#ffd94d" opacity="0.9"/>'+
+    '<path d="M44 130 l2.2 6 6 2.2 -6 2.2 -2.2 6 -2.2 -6 -6 -2.2 6 -2.2 Z" fill="#ffd94d" opacity="0.75"/>';
+  var cheekOp=(0.22+S.clean/100*0.38).toFixed(2);
   $("blobSvg").innerHTML=
     '<ellipse cx="100" cy="190" rx="64" ry="9" fill="rgba(60,50,30,0.18)"/>'+behind+
     '<defs><linearGradient id="blobGrad" x1="0" y1="0" x2="1" y2="1">'+
@@ -1384,27 +1749,51 @@ function renderBlob(){
     '<stop offset="1" stop-color="'+gradEnd+'"/></linearGradient>'+
     '<clipPath id="blobClip"><path d="'+bodyD+'"/></clipPath></defs>'+
     '<path d="'+bodyD+'" fill="url(#blobGrad)" stroke="rgba(0,0,0,0.14)" stroke-width="2.5"/>'+
-    '<g clip-path="url(#blobClip)">'+pattern+
-    '<ellipse cx="70" cy="'+(form==="hebi"?34:58)+'" rx="36" ry="17" fill="#ffffff" opacity="0.30" transform="rotate(-24 70 '+(form==="hebi"?34:58)+')"/></g>'+
+    '<g clip-path="url(#blobClip)">'+pattern+appearance+
+    '<ellipse cx="70" cy="'+(form==="hebi"?34:58)+'" rx="36" ry="17" fill="#ffffff" opacity="'+gloss+'" transform="rotate(-24 70 '+(form==="hebi"?34:58)+')"/>'+
+    '<ellipse cx="132" cy="150" rx="26" ry="10" fill="#ffffff" opacity="'+(gloss*0.45).toFixed(2)+'" transform="rotate(-24 132 150)"/></g>'+
     facePlate+
-    '<ellipse cx="'+(100-cheekDX)+'" cy="'+(eyeY+18)+'" rx="11" ry="6.5" fill="#f78fb8" opacity="0.5"/>'+
-    '<ellipse cx="'+(100+cheekDX)+'" cy="'+(eyeY+18)+'" rx="11" ry="6.5" fill="#f78fb8" opacity="0.5"/>'+
+    '<ellipse cx="'+(100-cheekDX)+'" cy="'+(eyeY+18)+'" rx="11" ry="6.5" fill="#f78fb8" opacity="'+cheekOp+'"/>'+
+    '<ellipse cx="'+(100+cheekDX)+'" cy="'+(eyeY+18)+'" rx="11" ry="6.5" fill="#f78fb8" opacity="'+cheekOp+'"/>'+
     eyes+front+mouth;
   /* 体積の立方根で直径を決める：消しカス1gで約29px（点に近い小ささ）、あめ玉5gで約50px、メロン級240gで約182px */
   var d=Math.max(29,Math.min(212,50*Math.cbrt(S.size/5)));
+  /* ステージからはみ出して切れないよう、ステージの実寸でも上限をかける */
+  var stageEl=$("stage");
+  var maxD=Math.max(88,Math.min((stageEl.clientHeight||220)-14,(stageEl.clientWidth||360)-28));
+  d=Math.min(d,maxD);
   var wrap=$("blobWrap");wrap.style.width=d+"px";wrap.style.height=d+"px";
-  /* 小さいうちは本体とかけらを少し下にずらし、名前プレート／バッジの下に隠れないようにする。
-     育つにつれて（〜16g）少しずつ中心へ戻る。狭い画面ではプレートが中心に寄るぶん多めにずらす */
-  var stageW=$("stage").clientWidth||360;
-  var shift=Math.max(0,Math.min(1,(16-S.size)/15))*(stageW<340?26:18);
-  wrap.style.marginTop=(shift*2)+"px";
+  wrap.style.marginTop="0px";
   /* 消しカス時代のかけらは、あめ玉サイズ（5g）に近づくにつれて集まって消える */
   var crumbs=$("crumbField");
-  crumbs.style.top="calc(50% + "+shift.toFixed(1)+"px)";
   crumbs.style.opacity=S.size<6?Math.max(0,Math.min(1,(6-S.size)/5)).toFixed(2):"0";
   var ring=$("rainbowRing");
   ring.style.width=(d+34)+"px";ring.style.height=(d+34)+"px";
   var cb=colorBonus(S);ring.className=(cb.rainbow>=5&&cb.factor>0.3)?"on":"";
+  /* v2.0 形の連動：のび→横長、やわらかさ→丸くぷにぷに、きれいさ→明るく、濁り→くすむ。
+     干支の姿では変形を半分にしてシルエットを崩さない。CSS transitionで滑らかに変わる。 */
+  var soft=softness(S),formK=form==="normal"?1:0.5;
+  var sx=1+((S.stretch-50)/50*0.17+(soft-50)/50*0.05)*formK;
+  var sy=1+(-(S.stretch-50)/50*0.075+(soft-50)/50*0.035)*formK;
+  sx=Math.max(0.87,Math.min(1.24,sx));sy=Math.max(0.89,Math.min(1.09,sy));
+  var svgEl=$("blobSvg");
+  svgEl.style.transform="scale("+sx.toFixed(3)+","+sy.toFixed(3)+")";
+  var bright=(0.93+S.clean/100*0.15-S.turb/100*0.09).toFixed(3);
+  var sat=(1.06-S.turb/100*0.45+(cb.rainbow>=5?0.12:0)).toFixed(3);
+  svgEl.style.filter="brightness("+bright+") saturate("+sat+")";
+}
+/* キラキラ演出（成長・段階アップ・変身・レアな出来事） */
+function spawnSparkles(n){
+  var stage=$("stage");if(!stage)return;
+  for(var i=0;i<(n||6);i++){
+    var el=document.createElement("span");
+    el.className="sparkle";el.textContent=i%3===0?"⭐":"✨";
+    el.style.left=(22+Math.random()*56)+"%";
+    el.style.top=(18+Math.random()*52)+"%";
+    el.style.animationDelay=(Math.random()*0.25)+"s";
+    stage.appendChild(el);
+    (function(e){setTimeout(function(){e.remove();},1250);})(el);
+  }
 }
 function render(){
   var sc=score(S),bonus=colorBonus(S);
@@ -1421,18 +1810,22 @@ function render(){
     :"🍉 すいか級の大きさ！";
   var fd=FORM_BY_ID[formOf(S)];
   $("formName").textContent=formLabel(fd);
-  $("formBonus").textContent=fd.id==="normal"?"干支条件は図鑑で":fd.bonus+" ×"+fd.mult.toFixed(2);
-  $("dexCnt").textContent=Object.keys(dexSet).length+"/12";
+  var stage=stageOfTurn(turn);
+  $("stageChip").innerHTML="<b>STAGE "+stage.n+"</b> "+stage.name+" ・ "+expressionOf(S).label;
+  $("formBonus").textContent=fd.id!=="normal"?fd.bonus+" ×"+fd.mult.toFixed(2)
+    :(turn>=13?"✨ "+evolutionTendency(S)+"に育ってるかも":"干支・進化条件は下の図鑑で");
+  $("dexCnt").textContent=evoCount()+"/20";
   var badge=$("bonusBadge");
   if(bonus.label){badge.textContent=bonus.label;badge.className="show"+(bonus.kind==="pure"?" pure":"");}
   else{badge.textContent="🧩 ビルドなし ×1.00";badge.className="show none";}
   $("buffBadge").className=S.buff>1?"show":"";
   if(S.kneadBoost>0){$("buffBadge").textContent="👐 こね効果1.5倍（あと"+S.kneadBoost+"）"+(S.buff>1?"・次の効果×2":"");$("buffBadge").className="show";}
   else $("buffBadge").textContent="🔥 次の効果 ×2";
+  if(S.glitterKept&&S.buff<=1&&!(S.kneadBoost>0)){$("buffBadge").textContent="✨ ラメを持ってる";$("buffBadge").className="show";}
   $("barClean").style.width=S.clean+"%";$("valClean").textContent=Math.round(S.clean)+" ×"+(0.5+S.clean/100).toFixed(2);
   $("barStretch").style.width=S.stretch+"%";$("valStretch").textContent=Math.round(S.stretch)+" ×"+(0.5+S.stretch/100).toFixed(2);
   $("barHard").style.width=S.hard+"%";
-  $("valHard").textContent=Math.round(S.hard)+" "+(S.hard<30?"やわ":S.hard>72?"かたい！":S.hard>55?"かため":"ふつう");
+  $("valHard").textContent=Math.round(S.hard)+" "+(S.hard<30?"やわ":S.hard>72?"かたい！":S.hard>55?"かため":"ふつう")+"・やわらかさ"+Math.round(softness(S));
   $("barTurb").style.width=S.turb+"%";
   $("valTurb").textContent=Math.round(S.turb)+" "+(S.turb>=70?"濁り強！":S.turb>50?"濁り注意":"すっきり");
   // 配合チップ＋虹色ヒント
@@ -1480,6 +1873,13 @@ function floatText(txt,color){
   $("stage").appendChild(el);
   setTimeout(function(){el.remove();},1200);
 }
+/* 直前のスコア増減をスコアの横に残す（浮かぶ文字が消えても見えるように） */
+function showScoreDelta(before,after){
+  var d=after-before,el=$("scoreDelta");
+  el.textContent=(d>0?"+":d<0?"":"±")+fmt(d)+"点";
+  el.className=d>=0?"up":"down";
+  return el.textContent;
+}
 var toastTimer=null;
 function toast(txt){
   var t=$("toast");t.textContent=txt;t.className="show";
@@ -1487,7 +1887,7 @@ function toast(txt){
 }
 
 /* ============ ゲーム進行 ============ */
-var currentCands=[],isEventTurn=false;
+var currentCands=[],isEventTurn=false,isMiniTurn=false,prevStageN=1;
 function clearFloats(){
   document.querySelectorAll(".floatTxt").forEach(function(el){el.remove();});
   clearTimeout(toastTimer);$("toast").className="";
@@ -1502,8 +1902,10 @@ function startGame(m){
   else rng=mulberry32((Date.now()^Math.floor(Math.random()*1e9))>>>0);
   S=newState();turn=1;rerolls=2;cuts=1;playing=true;runRiskWins=0;rankSubmitted=false;lastFinish=null;var ni=$("nameInput");if(ni&&ni.value.trim())setPetName(ni.value);
   runForms=[];prevForm=formOf(S);recordForm(prevForm);maxStageIdx=sizeStageIdx(S.size);
+  prevStageN=1;lastMiniScene=null;lastRegistration=null;
   $("startOverlay").classList.remove("show");
   $("endOverlay").classList.remove("show");
+  $("scoreDelta").textContent="";
   $("log").textContent=m==="daily"?"デイリーチャレンジ！ 今日はみんな同じ候補だよ。":
     m==="threshold"?"🧹 消しカス1gからスタート！ 5ターンごとの目標をクリアし続けよう！":"🧹 消しカス1gからスタート！ 大きく・きれいに・のびーるように育てよう！";
   playFinished=false;
@@ -1512,9 +1914,18 @@ function startGame(m){
 }
 function nextTurn(){
   isEventTurn=(turn%10===0&&turn!==30); /* 30ターン目はイベントなし（閾値モードの40・50…はあり） */
-  currentCands=isEventTurn?genEvents(rng):genCandidates(rng);
+  isMiniTurn=!isEventTurn&&turn%7===0; /* v2.0 育成イベント：7ターンごと、学校イベントと重ならない */
+  currentCands=isEventTurn?genEvents(rng):isMiniTurn?genMiniEvents(rng):genCandidates(rng);
   renderCands();render();
+  var stage=stageOfTurn(turn);
+  if(stage.n>prevStageN){
+    prevStageN=stage.n;
+    toast("🌱 STAGE "+stage.n+" "+stage.name+"になった！");
+    sndEvent();spawnSparkles(8);
+    $("log").textContent+=" 🌱 "+stage.name+"（"+stage.range+"）："+stage.msg;
+  }
   if(isEventTurn){sndEvent();toast("🎉 イベント発生！");}
+  else if(isMiniTurn){sndEvent();toast("🌱 育成イベント！");spawnSparkles(5);}
 }
 /* 候補カードへの影響予測：色ビルド */
 function buildHint(predState){
@@ -1535,15 +1946,17 @@ function buildHint(predState){
 }
 function renderCands(){
   var allMediocre=!isEventTurn&&currentCands.every(function(c){return MEDIOCRE_KINDS.indexOf(c.kind)>=0;});
-  $("candTitle").textContent=isEventTurn?"🎉 イベント！ どうする？":
+  $("candTitle").textContent=isMiniTurn&&currentCands[0]?"🌱 "+currentCands[0].sceneTitle+" どうする？":
+    isEventTurn?"🎉 イベント！ どうする？":
     allMediocre?"😖 全部微妙…！ 一番マシなのを選ぼう（候補更新もあり）":"どうする？ 3つから1つ選んでね";
-  $("candHint").textContent=isEventTurn?"":(((turn+1)%10===0&&(turn+1)!==30)?"次はイベント！":"");
+  $("candHint").textContent=(isEventTurn||isMiniTurn)?"":
+    (((turn+1)%10===0&&(turn+1)!==30)?"次はイベント！":((turn+1)%7===0?"次は育成イベント！":""));
   var box=$("cands");box.innerHTML="";
   var cur=score(S);
   currentCands.forEach(function(c){
     var info=candInfo(c);
     var btn=document.createElement("button");
-    btn.className="cand"+(c.event?" event":"")+(c.kind==="risk"?" risk":(BAD_KINDS.indexOf(c.kind)>=0?" bad":""));
+    btn.className="cand"+(c.mini?" mini event":c.event?" event":"")+(c.kind==="risk"?" risk":(BAD_KINDS.indexOf(c.kind)>=0?" bad":""));
     var predState=applyCandidate(S,c,true).state;
     var predForm=formOf(predState),tf=(predForm!=="normal"&&predForm!==formOf(S))?FORM_BY_ID[predForm]:null;
     var tfTxt=tf?"<br>"+tf.emoji+" "+tf.name+"に変身！":"";
@@ -1554,7 +1967,7 @@ function renderCands(){
         (effRate<c.rate-0.005?"（かたさ補正後）":"")+
         "・報酬 ×"+(c.rewardMult||1).toFixed(1)+"・失敗で"+(RISK_DEFS[c.subtype].gameOver?"終了":"大幅減")+"</span>"+
         '<span class="delta up">成功時 スコア +'+fmt(predR)+tfTxt+"</span>";
-    }else if(c.kind==="rest"||c.kind==="schoolRest"||c.kind==="evSleep"){
+    }else if(c.kind==="rest"||c.kind==="schoolRest"||c.kind==="evSleep"||(c.kind==="mini"&&c.choiceId==="growRest")){
       deltaHtml='<span class="delta up">次 ×2'+tfTxt+"</span>";
     }else{
       var pred=score(predState)-cur;
@@ -1562,10 +1975,16 @@ function renderCands(){
     }
     var bh=buildHint(predState);
     if(bh)deltaHtml+='<span class="delta build">'+bh+"</span>";
-    btn.innerHTML='<span class="icon'+(info.dot?" colorDot":"")+'"'+(info.dot?' style="background:'+info.dot+'"':"")+">"+info.icon+"</span>"+
-      '<span class="title">'+info.title+"</span>"+
+    if(c.kind==="mini"&&(c.choiceId==="glitterMix"||c.choiceId==="colorMix"))
+      deltaHtml+='<span class="delta build">✨ レア進化の可能性アップ</span>';
+    if(c.kind==="mini"&&c.choiceId==="glitterKeep")
+      deltaHtml+='<span class="delta build">🎒 次の育成イベントが強化される</span>';
+    /* スコアの増減は説明より上（タイトルの直下）に置いて、まず目に入るようにする */
+    btn.innerHTML='<span class="candTop"><span class="icon'+(info.dot?" colorDot":"")+'"'+(info.dot?' style="background:'+info.dot+'"':"")+">"+info.icon+"</span>"+
+      '<span class="title">'+info.title+"</span></span>"+
+      '<span class="deltaRow">'+deltaHtml+"</span>"+
       (c.event?'<span class="story">'+c.story+"</span>":"")+
-      '<span class="desc">'+info.desc+"</span>"+deltaHtml;
+      '<span class="desc">'+info.desc+"</span>";
     btn.addEventListener("click",function(){choose(c);});
     box.appendChild(btn);
   });
@@ -1576,16 +1995,21 @@ function choose(c){
   var res=applyCandidate(S,c,false);
   S=res.state;
   var after=score(S);
+  var deltaTxt=showScoreDelta(before,after);
   $("log").textContent=res.msg;
   var wrap=$("blobWrap");
   wrap.classList.remove("squash","stretchy","pop");void wrap.offsetWidth;wrap.classList.add(res.anim);
   if(c.event||c.kind==="add"||c.kind==="friendAdd")sndPop();
   else if(res.anim==="stretchy")sndStretch();
   else sndSquish();
+  if(c.kind==="mini")lastMiniScene=c.sceneId;
+  if(c.kind==="mini"&&(c.choiceId==="glitterMix"||c.choiceId==="colorMix"))spawnSparkles(9);
+  else if(S.size-beforeSize>=14||(S.clean>=88&&after>before))spawnSparkles(5);
   var dSize=Math.round(S.size-beforeSize);
   if(dSize!==0)floatText((dSize>0?"+":"")+dSize+"g",dSize>0?"var(--good)":"var(--bad)");
   floatText((after>=before?"+":"")+fmt(after-before)+"点",after>=before?"var(--accent)":"var(--bad)");
   if(res.gameOver){
+    $("log").textContent+="（スコア "+deltaTxt+" → "+fmt(after)+"点）";
     beep(520,110,0.55,"sawtooth",0.08);
     toast("💀 ゲームオーバー");
     render();
@@ -1594,9 +2018,12 @@ function choose(c){
   }
   if(c.kind==="risk")runRiskWins++;
   var tf=checkFormChange(true);checkAchievements();
+  if(tf)spawnSparkles(10);
   if(tf)$("log").textContent=res.msg+" "+FORM_BY_ID[tf].emoji+" "+FORM_BY_ID[tf].name+"に変身した！";
   var stUp=checkSizeStage(tf?1500:0);
   if(stUp)$("log").textContent+=" "+stUp.emoji+" "+stUp.label+"の大きさになった！";
+  /* 点数の変化は候補のすぐ上のメッセージにも残す（スクロールしなくても見える） */
+  $("log").textContent+="（スコア "+deltaTxt+" → "+fmt(after)+"点）";
   endTurn();
 }
 function endTurn(){
@@ -1621,13 +2048,25 @@ function finish(cleared,msg,gameOver){
   checkAchievements();
   var sc=score(S),bonus=colorBonus(S),fd=FORM_BY_ID[formOf(S)];
   recordForm(fd.id);
+  /* v2.0 完成判定：進化タイプ・レア度・称号を決めて図鑑へ登録 */
+  var evo=evolutionOf(S),rarity=rarityOf(S,rng()),evoTitle=titleOf(S,evo,rarity);
+  var reg=registerEvolution(evo,rarity,evoTitle,sc,gameOver);
   if(sc>best[mode]){best[mode]=sc;saveBest();}
   var modeName=mode==="normal"?"30ターン勝負":mode==="threshold"?"5ターン閾値（"+turn+"ターン生存）":"デイリーチャレンジ "+dailyLabel();
   $("endMode").textContent=modeName+(gameOver?"・💀 ゲームオーバー":"");
   $("endRank").textContent=rankOf(sc);
   $("endForm").textContent="「"+displayName()+"」"+formLabel(fd);
+  $("endEvo").innerHTML='<span class="rarity '+rarity+'">'+rarity+"</span>"+evo.icon+" "+evo.name;
+  $("endTitle").textContent="称号「"+evoTitle+"」・"+evo.family;
+  $("endDexBadge").textContent=gameOver?"📖 没収されたので図鑑には登録されなかった…"
+    :reg.isNew?"📖 図鑑に新登録！ "+evoCount()+" / 20 種類"
+    :"📖 図鑑に登録！（この進化 "+reg.count+" 回目）"+evoCount()+" / 20 種類";
+  if(!gameOver&&evoCount()>=20)$("endDexBadge").textContent="👑 進化図鑑コンプリート！ 称号「ねりけし図鑑マスター」";
+  $("endNameInput").value=petName;
+  $("endNameMsg").textContent="名前を付けると図鑑の記録にも残るよ（例：もちたろう・ねりねり丸・ぷにぷに1号）";
   lastFinish={score:sc,mode:mode,form:fd.id,size:Math.round(S.size),
-    stretch:Math.round(S.stretch),clean:Math.round(S.clean),rank:rankOf(sc),gameOver:!!gameOver,date:todayJST()};
+    stretch:Math.round(S.stretch),clean:Math.round(S.clean),rank:rankOf(sc),gameOver:!!gameOver,date:todayJST(),
+    evoId:evo.id,rarity:rarity,title:evoTitle};
   rankSubmitted=false;
   $("rankSubmitMsg").textContent="🏆 ランキングに自動登録中…";$("rankSubmitBtn").disabled=false;
   autoRegisterRanking();
@@ -1640,10 +2079,10 @@ function finish(cleared,msg,gameOver){
     "<div>色<b>"+colorName(S)+"</b></div>"+
     "<div>きれいさ<b>"+Math.round(S.clean)+"（×"+(0.5+S.clean/100).toFixed(2)+"）</b></div>"+
     "<div>のび<b>"+Math.round(S.stretch)+"（×"+(0.5+S.stretch/100).toFixed(2)+"）</b></div>"+
-    "<div>かたさ<b>"+Math.round(S.hard)+"（"+(S.hard<30?"やわらかい":S.hard>72?"かたい":S.hard>55?"かため":"ふつう")+"）</b></div>"+
+    "<div>やわらかさ<b>"+Math.round(softness(S))+"（かたさ"+Math.round(S.hard)+"）</b></div>"+
     "<div>濁り・ビルド<b>"+Math.round(S.turb)+"・"+(bonus.label||"ビルドなし ×1.00")+"</b></div>"+
-    "<div>形態<b>"+fd.emoji+" "+fd.name+"（"+fd.bonus+" ×"+fd.mult.toFixed(2)+"）</b></div>"+
-    "<div>図鑑<b>"+Object.keys(dexSet).length+" / 12 形態</b></div>";
+    "<div>進化タイプ<b>"+evo.icon+" "+evo.name+"（"+rarity+"）</b></div>"+
+    "<div>形態・図鑑<b>"+fd.emoji+" "+fd.name+"・進化"+evoCount()+"/20・干支"+Object.keys(dexSet).length+"/12</b></div>";
   var compHtml="";
   Object.keys(sh).filter(function(id){return sh[id]>=0.02;})
     .sort(function(a,b){return sh[b]-sh[a];})
@@ -1655,9 +2094,15 @@ function finish(cleared,msg,gameOver){
     return '<span class="formChip">'+FORM_BY_ID[id].emoji+" "+FORM_BY_ID[id].name+"</span>";
   }).join(""):"<span>この回は干支に変身しなかった（条件は図鑑で）</span>";
   lastResultText="🍡 ねりけし育成「"+displayName()+"」（"+modeName+(gameOver?"・💀ゲームオーバー":"")+"）\n"+rankOf(sc)+" "+fmt(sc)+"点\n"+
-    formLabel(fd)+"・大きさ"+Math.round(S.size)+"g（"+sizeStage(S.size).emoji+" "+sizeStage(S.size).label+"）・"+colorName(S)+"・きれいさ"+Math.round(S.clean)+"・のび"+Math.round(S.stretch)+
-    "\n図鑑 "+Object.keys(dexSet).length+"/12"+(gameOver?"\n"+msg:"");
+    "【"+rarity+"】"+evo.icon+" "+evo.name+"・称号「"+evoTitle+"」\n"+
+    formLabel(fd)+"・大きさ"+Math.round(S.size)+"g（"+sizeStage(S.size).emoji+" "+sizeStage(S.size).label+"）・"+colorName(S)+"・きれいさ"+Math.round(S.clean)+"・のび"+Math.round(S.stretch)+"・やわらかさ"+Math.round(softness(S))+
+    "\n進化図鑑 "+evoCount()+"/20・干支図鑑 "+Object.keys(dexSet).length+"/12"+(gameOver?"\n"+msg:"");
   render();
+  /* 完成した姿を大きく表示（進化・変身後の外見そのまま） */
+  var endSvg=$("blobSvg").cloneNode(true);
+  endSvg.removeAttribute("style");endSvg.removeAttribute("id");
+  $("endBlobWrap").innerHTML="";$("endBlobWrap").appendChild(endSvg);
+  if(!gameOver)spawnSparkles(rarity==="SSR"?14:8);
   // スコアカウントアップ
   var el=$("endScore"),start=null;
   function step(ts){
@@ -1712,10 +2157,26 @@ $("copyBtn").addEventListener("click",function(){
     navigator.clipboard.writeText(lastResultText).then(done).catch(done);
   }else done();
 });
+$("endNameBtn").addEventListener("click",function(){
+  var oldName=displayName();
+  setPetName($("endNameInput").value);
+  $("nameInput").value=petName;
+  if(lastRegistration){
+    lastRegistration.entry.name=displayName();
+    var rec=evoStore.types[lastRegistration.evoId];
+    if(rec&&!lastRegistration.gameOver)rec.lastName=displayName();
+    saveEvoStore();
+  }
+  $("endForm").textContent="「"+displayName()+"」"+formLabel(FORM_BY_ID[formOf(S)]);
+  if(lastResultText&&oldName!==displayName())
+    lastResultText=lastResultText.split("「"+oldName+"」").join("「"+displayName()+"」");
+  $("endNameMsg").textContent="📖 「"+displayName()+"」を図鑑に保存したよ！";
+  sndPop();render();
+});
 $("rerollBtn").addEventListener("click",function(){
   if(!playing||rerolls<=0)return;
   rerolls--;
-  currentCands=isEventTurn?genEvents(rng):genCandidates(rng);
+  currentCands=isEventTurn?genEvents(rng):isMiniTurn?genMiniEvents(rng):genCandidates(rng);
   $("log").textContent="候補を更新した！";
   sndPop();renderCands();render();
 });
@@ -1730,23 +2191,65 @@ $("cutBtn").addEventListener("click",function(){
   $("log").textContent="濁りカット！ 濁った部分を切り取ってすっきり。";
   var tfC=checkFormChange(true);
   if(tfC)$("log").textContent+=" "+FORM_BY_ID[tfC].emoji+" "+FORM_BY_ID[tfC].name+"に変身した！";
+  var deltaTxtC=showScoreDelta(before,score(S));
+  $("log").textContent+="（スコア "+deltaTxtC+" → "+fmt(score(S))+"点）";
   var wrap=$("blobWrap");wrap.classList.remove("squash");void wrap.offsetWidth;wrap.classList.add("squash");
   sndSquish();
-  floatText((score(S)>=before?"+":"")+fmt(score(S)-before)+"点","var(--accent)");
+  floatText(deltaTxtC,"var(--accent)");
   renderCands();render();
 });
 /* 図鑑 */
+var dexTab="evo";
 function renderDex(){
-  var cur=formOf(S),n=Object.keys(dexSet).length;
-  $("dexSub").textContent="出会った形態 "+n+" / 12"+(n>=12?"　🎉 コンプリート！":"　条件をねらって変身させよう");
-  $("dexGrid").innerHTML=FORMS.map(function(f){
-    var got=!!dexSet[f.id];
-    return '<div class="dexCell'+(got?"":" locked")+(f.id===cur?" current":"")+'">'+
-      '<div class="de">'+f.emoji+"</div>"+
-      '<div class="dn">'+f.name+"ねりけし"+(got?"":"（未発見）")+"</div>"+
-      '<div class="dh">'+f.hint+"<br>"+f.bonus+" ×"+f.mult.toFixed(2)+"</div></div>";
+  document.querySelectorAll("#dexTabs button").forEach(function(b){
+    b.classList.toggle("on",b.dataset.dtab===dexTab);});
+  var grid=$("dexGrid"),hist=$("histList");
+  if(dexTab==="history"){
+    grid.style.display="none";hist.style.display="flex";
+    $("dexSub").textContent="育成回数 "+evoStore.total+" 回・最近の記録（最大30件）";
+    hist.innerHTML=evoStore.history.length?evoStore.history.map(function(h){
+      var e=EVO_BY_ID[h.evoId]||{icon:"🍡",name:"ねりけし"};
+      var modeName=h.mode==="normal"?"30ターン":h.mode==="threshold"?"5ターン閾値":"デイリー";
+      return '<div class="histRow"><span style="font-size:24px">'+e.icon+'</span><span class="who">'+
+        esc(h.name||"ねりけし")+"【"+esc(h.rarity||"N")+"】"+esc(e.name)+
+        "<small>"+esc(h.date||"")+"・"+modeName+(h.gameOver?"・💀没収":"")+"・称号「"+esc(h.title||"")+"」</small></span>"+
+        '<span class="pt">'+fmt(h.score||0)+"点<br><small>"+Math.round(h.size||0)+"g</small></span></div>";
+    }).join(""):'<div class="sub">まだ記録がないよ。30ターン育てきると、ここに残るよ。</div>';
+    return;
+  }
+  grid.style.display="grid";hist.style.display="none";
+  if(dexTab==="zodiac"){
+    var cur=formOf(S),n=Object.keys(dexSet).length;
+    $("dexSub").textContent="干支ねりけし "+n+" / 12"+(n>=12?"　🎉 コンプリート！":"　条件をねらって変身させよう");
+    grid.innerHTML=FORMS.map(function(f){
+      var got=!!dexSet[f.id];
+      return '<div class="dexCell'+(got?"":" locked")+(f.id===cur?" current":"")+'">'+
+        '<div class="de">'+f.emoji+"</div>"+
+        '<div class="dn">'+f.name+"ねりけし"+(got?"":"（未発見）")+"</div>"+
+        '<div class="dh">'+f.hint+"<br>"+f.bonus+" ×"+f.mult.toFixed(2)+"</div></div>";
+    }).join("");
+    return;
+  }
+  /* 進化タイプ20種：完成時の外見（色）・名前・ベスト記録を保存表示 */
+  var en=evoCount(),curEvo=playing?evolutionOf(S).id:null;
+  $("dexSub").textContent="進化タイプ "+en+" / 20"+(en>=20?"　👑 コンプリート！ 称号「ねりけし図鑑マスター」":"　育て方で完成形が変わるよ（条件はヒントだけ）");
+  grid.innerHTML=EVOLUTIONS.map(function(e){
+    var rec=evoStore.types[e.id],got=!!rec;
+    var bg=got&&rec.rgb?"radial-gradient(circle at 35% 30%,#ffffff88,transparent 45%),rgb("+rec.rgb.join(",")+")":"var(--chip)";
+    var detail=got
+      ?esc(rec.lastName||"")+"・"+rec.count+"回<br>ベスト "+fmt(rec.bestScore||0)+"点・最大"+Math.round(rec.bestSize||0)+"g"+
+        (rec.stats?"<br>きれい"+rec.stats.clean+"・のび"+rec.stats.stretch+"・やわ"+rec.stats.soft:"")
+      :e.hint;
+    return '<div class="dexCell'+(got?"":" locked")+(e.id===curEvo?" current":"")+'">'+
+      '<div class="evoBlob" style="background:'+bg+'">'+(got?e.icon:"？")+"</div>"+
+      '<div class="dn">'+(got?e.name:"？？？")+"</div>"+
+      '<div class="dr">'+e.family+(got?"・最高 "+esc(rec.bestRarity||rec.rarity||"N"):"")+"</div>"+
+      '<div class="dh">'+detail+"</div></div>";
   }).join("");
 }
+document.querySelectorAll("#dexTabs button").forEach(function(b){
+  b.addEventListener("click",function(){dexTab=b.dataset.dtab;sndPop();renderDex();});
+});
 $("dexBtn").addEventListener("click",function(){sndPop();renderDex();$("dexOverlay").classList.add("show");});
 $("dexCloseBtn").addEventListener("click",function(){$("dexOverlay").classList.remove("show");});
 $("dexOverlay").addEventListener("click",function(e){if(e.target===$("dexOverlay"))$("dexOverlay").classList.remove("show");});
@@ -2196,11 +2699,14 @@ function shareImage(){
   var fd=FORM_BY_ID[formOf(S)],st=sizeStage(S.size);
   function drawTexts(){
     x.fillStyle="#2c3a3a";x.font="900 64px 'Zen Maru Gothic',sans-serif";
-    x.fillText("「"+displayName()+"」",540,760);
-    x.font="800 42px 'M PLUS Rounded 1c',sans-serif";x.fillStyle="#6b7f7d";
-    x.fillText(formLabel(fd)+"・"+colorName(S)+"・"+Math.round(S.size)+"g（"+st.emoji+" "+st.label+"）",540,822);
-    x.fillStyle="#ff7a66";x.font="900 96px 'Zen Maru Gothic',sans-serif";
-    x.fillText(fmt(score(S))+"点",540,935);
+    x.fillText("「"+displayName()+"」",540,745);
+    x.font="900 46px 'Zen Maru Gothic',sans-serif";x.fillStyle="#9b6dd6";
+    var evoS=lastFinish&&lastFinish.evoId?EVO_BY_ID[lastFinish.evoId]:evolutionOf(S);
+    x.fillText("【"+(lastFinish?lastFinish.rarity:"N")+"】"+evoS.icon+" "+evoS.name,540,800);
+    x.font="800 40px 'M PLUS Rounded 1c',sans-serif";x.fillStyle="#6b7f7d";
+    x.fillText(formLabel(fd)+"・"+colorName(S)+"・"+Math.round(S.size)+"g（"+st.emoji+" "+st.label+"）",540,852);
+    x.fillStyle="#ff7a66";x.font="900 88px 'Zen Maru Gothic',sans-serif";
+    x.fillText(fmt(score(S))+"点",540,945);
     x.fillStyle="#2c3a3a";x.font="900 46px 'Zen Maru Gothic',sans-serif";
     x.fillText(rankOf(score(S)),540,1010);
     cv.toBlob(function(blob){
@@ -2217,6 +2723,7 @@ function shareImage(){
     },"image/png");
   }
   var svg=$("blobSvg").cloneNode(true);
+  svg.removeAttribute("style");svg.removeAttribute("id");
   svg.setAttribute("xmlns","http://www.w3.org/2000/svg");
   svg.setAttribute("width","560");svg.setAttribute("height","560");
   var url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)],{type:"image/svg+xml"}));
@@ -2230,7 +2737,7 @@ $("shareImgBtn").addEventListener("click",shareImage);
 /* ============ 実績・記録 ============ */
 function renderAch(){
   var n=Object.keys(achSet).length;
-  $("achSub").innerHTML="実績 "+n+" / "+ACHIEVEMENTS.length+"　・　図鑑 "+Object.keys(dexSet).length+" / 12<br>"+
+  $("achSub").innerHTML="実績 "+n+" / "+ACHIEVEMENTS.length+"　・　進化図鑑 "+evoCount()+" / 20　・　干支図鑑 "+Object.keys(dexSet).length+" / 12　・　育成 "+evoStore.total+" 回<br>"+
     "ベスト：30ターン "+(best.normal?fmt(best.normal):"—")+"点／閾値 "+(best.threshold?fmt(best.threshold):"—")+"点／デイリー "+(best.daily?fmt(best.daily):"—")+"点";
   $("achGrid").innerHTML=ACHIEVEMENTS.map(function(a){
     var got=!!achSet[a.id];
@@ -2250,7 +2757,8 @@ var TUT_STEPS=[
  {icon:"🧱",title:"かたさと濁り",body:"かたいとのびにくく、千切れやハイリスク失敗も増えるよ。手でもみほぐす・休ませる等でやわらかくしよう。<br>濁ると色ボーナスが弱まるので、こねる・ちぎるでケアしよう。"},
  {icon:"🐉",title:"干支変身",body:"条件をしっかり満たすと干支12種に変身！（めったに出ないよ）<br>図鑑を集めよう。"},
  {icon:"⚠️",title:"ハイリスクとバッド候補",body:"赤い点線の候補は成功率が低いほど報酬倍率アップ。でも失敗すると没収でゲームオーバーも…終盤ほど出やすく、攻め続けるとまず完走できないよ。<br>ほこり・インク等のバッド候補や、全部微妙なターンもある。候補更新の使いどころ！"},
- {icon:"🎉",title:"学校イベントとランキング",body:"10ターンごとに学校イベントの3択があるよ（30ターン目はなし）。<br>ランキングは大きさ級ごとに分けて競えるよ。"}
+ {icon:"🌱",title:"成長段階と進化",body:"たまご期→成長期→成熟期→進化期→完成の5段階で育つよ。<br>大きさ・きれいさ・のび・やわらかさ・濁りで見た目と表情が変わり、完成時に進化タイプ20種のどれかになるよ（レア度はN〜SSR）。名前を付けて図鑑に集めよう！"},
+ {icon:"🎉",title:"イベントとランキング",body:"7ターンごとに育成イベント（色が混ざった！乾燥してきた！謎のラメ等）、10ターンごとに学校イベントの3択があるよ（30ターン目はなし）。<br>ランキングは大きさ級ごとに分けて競えるよ。"}
 ];
 var tutIdx=0;
 function showTut(i){
