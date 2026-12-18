@@ -1605,7 +1605,10 @@ var pendingRetrying = false;
    revoke select on public.scores from anon;
    grant select (id, nickname, score, mode, series, created_at)
      on public.scores to anon;
-   SQL未実行の間は通常insertにフォールバックして自動登録自体は続け、
+   SQL実行後は rank_key の SELECT 権限が無いため upsert 自体は
+   401 になるが、通常insert（rank_key付き）にフォールバックして
+   自動登録を続け、ベスト更新・名前変更は行idへの PATCH で行う。
+   SQL未実行の間も同じく段階的に落として登録を続け、
    端末側で「ベスト更新のときだけ送る」ことで重複を抑える。 */
 var LS_RANK_RECORDS = "mawaru-marche-rank-records-v1";
 var LS_RANK_PENDING = "mawaru-marche-rank-pending-v1";
@@ -1738,23 +1741,32 @@ function insertScoreCascade(nickname, score, mode, seriesId, date){
   var base = { nickname: nickname, score: score, mode: mode, series: seriesId };
   var linked = { nickname: nickname, score: score, mode: mode, series: seriesId,
                  client_id: rankClientId(), rank_key: rankKeyFor(mode, date) };
-  /* rank_key で upsert：同じ端末・同じモードの行があれば上書きされる */
+  /* rank_key で upsert：同じ端末・同じモードの行があれば上書きされる。
+     ただし anon には rank_key の SELECT 権限が無いため、upsert は
+     401（permission denied）で失敗する。サーバーが応答したエラー
+     （httpStatus あり）はその送信が確定していないので、諦めず
+     通常insert（rank_key付き）へ段階的にフォールバックする。
+     ベスト更新と名前変更は端末に残した行idへの PATCH で行うので、
+     記録は1件に保たれる。通信エラー（httpStatus なし）は
+     二重登録を避けて止める。 */
   return supaScoreRequest("/rest/v1/scores?on_conflict=rank_key&" + SCORE_SELECT,
       "POST", linked, "resolution=merge-duplicates,return=representation")
     .then(function(rows){ return { rows: rows, linked: true }; })
     .catch(function(err){
-      if(!err || err.httpStatus !== 400) throw err;
-      /* client_id / rank_key 列や一意インデックスがまだ無いときの段階的フォールバック */
+      if(!err || typeof err.httpStatus !== "number") throw err;
       return supaScoreRequest("/rest/v1/scores?" + SCORE_SELECT,
           "POST", linked, "return=representation")
         .then(function(rows){ return { rows: rows, linked: true }; })
         .catch(function(err2){
-          if(!err2 || err2.httpStatus !== 400) throw err2;
+          /* 409 = 同じ rank_key の行が既にある。rank_key なしで
+             送り直すと重複行になるので、ここで止める */
+          if(!err2 || typeof err2.httpStatus !== "number"
+             || err2.httpStatus === 409) throw err2;
           return supaScoreRequest("/rest/v1/scores?" + SCORE_SELECT,
               "POST", base, "return=representation")
             .then(function(rows){ return { rows: rows, linked: false }; })
             .catch(function(err3){
-              if(!err3 || err3.httpStatus !== 400) throw err3;
+              if(!err3 || typeof err3.httpStatus !== "number") throw err3;
               return supaScoreRequest("/rest/v1/scores?select=id,nickname,score,mode,created_at",
                   "POST", { nickname: nickname, score: score, mode: mode },
                   "return=representation")
@@ -1795,7 +1807,14 @@ function submitRankBest(nickname, score, mode, seriesId, date){
   if(existing && existing.linked && existing.id !== null && existing.id !== undefined){
     return patchScore(existing.id,
       { nickname: nickname, score: score, series: seriesId })
-      .then(function(rows){ return done({ rows: rows, linked: true }); });
+      .then(function(rows){ return done({ rows: rows, linked: true }); })
+      .catch(function(err){
+        /* 行が消えている（empty）／サーバーが応答したエラーなら、
+           新しい行として登録し直す。通信エラーは PATCH が届いて
+           いるかもしれないので二重登録を避けて止める */
+        if(!err || (!err.empty && typeof err.httpStatus !== "number")) throw err;
+        return insertScoreCascade(nickname, score, mode, seriesId, date).then(done);
+      });
   }
   return insertScoreCascade(nickname, score, mode, seriesId, date).then(done);
 }
