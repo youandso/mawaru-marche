@@ -8876,5 +8876,41 @@ document.addEventListener("visibilitychange",function(){
 });
 window.addEventListener("beforeunload",function(){saveAutoNow()});
 </script>
+
+<script>
+/* アクセス記録（Supabase plays テーブルへ匿名送信・個人情報なし）。
+   game='gamedev' / event_type='start' をページ表示時に1回だけ送る。
+   DB側で game/mode の許可値を広げるSQLが未実行の間は insert が失敗するだけで、
+   ページ表示には影響しない（他ゲームの数字に混ざるフォールバックはしない）。 */
+(function(){
+  try{
+    var key="sb_publishable_0TPnTfNT8t_M4fg6hqkgQg_teb8Wn-z";
+    var clientId=null;
+    try{
+      clientId=localStorage.getItem("mawaru-marche-client-v1");
+      if(!clientId){
+        clientId=(window.crypto&&crypto.randomUUID)?crypto.randomUUID()
+          :Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)+Date.now().toString(36);
+        localStorage.setItem("mawaru-marche-client-v1",clientId);
+      }
+    }catch(e){ clientId="unknown"; }
+    fetch("https://quxbkjjljkdxdtseivbz.supabase.co/rest/v1/plays",{
+      method:"POST",
+      headers:{"apikey":key,"Authorization":"Bearer "+key,"Content-Type":"application/json","Prefer":"return=minimal"},
+      body:JSON.stringify({
+        game:"gamedev",
+        event_type:"start",
+        mode:"visit",
+        score:null,
+        turns:null,
+        lang:"ja",
+        client_id:clientId,
+        session_id:Math.random().toString(36).slice(2)+Date.now().toString(36)
+      }),
+      keepalive:true
+    }).then(function(){},function(){/* 失敗は無視 */});
+  }catch(e){/* 記録がなくてもページは表示される */}
+})();
+</script>
 </body>
 </html>
