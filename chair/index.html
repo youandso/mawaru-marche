@@ -144,15 +144,23 @@
   }
   .panel h1 .sub { display: block; font-size: .45em; color: #1e2a44; letter-spacing: .3em; margin-top: 2px; }
   .panel p { margin: 6px 0; font-size: clamp(13px, 2.4vw, 15px); line-height: 1.55; font-weight: 600; }
-  .rules {
-    display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 10px 0 4px;
+  .howto {
+    margin: 10px auto 2px; max-width: 440px; text-align: left;
+    background: #eef4ff; border: 2px solid #c7dbff; border-radius: 14px;
+    padding: 9px 14px 9px 10px;
+    display: flex; flex-direction: column; gap: 6px;
   }
-  .rule {
-    background: #eef4ff; border: 2px solid #c7dbff; border-radius: 12px;
-    padding: 7px 10px; font-size: 12.5px; font-weight: 800; line-height: 1.45;
-    flex: 1 1 140px; max-width: 175px;
+  .howto-row {
+    display: flex; align-items: center; gap: 9px;
+    font-size: clamp(13px, 2.6vw, 15.5px); font-weight: 800; line-height: 1.4; color: #1e2a44;
   }
-  .rule b { color: #b91c1c; }
+  .howto-row b { color: #b91c1c; }
+  .howto-no {
+    flex: none; width: 24px; height: 24px; border-radius: 50%;
+    background: linear-gradient(180deg, #f87171, #dc2626);
+    border: 2px solid #7f1d1d; color: #fff;
+    font-size: 13px; font-weight: 900; line-height: 20px; text-align: center;
+  }
   .big-btn {
     display: inline-block; margin-top: 12px;
     background: linear-gradient(180deg, #f87171, #dc2626 52%, #b91c1c);
@@ -262,7 +270,41 @@
     font-weight: 900; font-size: clamp(16px, 3vw, 21px);
     padding: 3px 20px; border-radius: 999px;
   }
-  #new-record { color: #b91c1c; font-weight: 900; font-size: 15px; min-height: 20px; }
+  #new-record { color: #b45309; font-weight: 900; font-size: 14.5px; min-height: 20px; }
+  #new-record.record-badge {
+    display: inline-block; margin: 2px 0;
+    background: linear-gradient(180deg, #fde68a, #facc15 55%, #f59e0b);
+    border: 2.5px solid #92600a; color: #7c2d12;
+    font-size: clamp(15px, 3vw, 19px); padding: 3px 18px; border-radius: 999px;
+    box-shadow: 0 4px 14px rgba(245,158,11,.5);
+    animation: record-pop .55s cubic-bezier(.2,1.8,.4,1) both, record-glow .7s ease-in-out .55s infinite alternate;
+  }
+  @keyframes record-pop {
+    0% { transform: scale(.3) rotate(-6deg); opacity: 0; }
+    60% { transform: scale(1.18) rotate(2deg); opacity: 1; }
+    100% { transform: scale(1) rotate(-1deg); opacity: 1; }
+  }
+  @keyframes record-glow {
+    from { box-shadow: 0 4px 10px rgba(245,158,11,.45); }
+    to { box-shadow: 0 4px 22px rgba(245,158,11,.9); }
+  }
+  #result-overlay .panel.pop { animation: result-pop .45s cubic-bezier(.2,1.5,.4,1) both; }
+  @keyframes result-pop {
+    0% { transform: scale(.82) translateY(26px); opacity: 0; }
+    60% { transform: scale(1.03) translateY(-4px); opacity: 1; }
+    100% { transform: scale(1) translateY(0); opacity: 1; }
+  }
+  #result-overlay .panel.pop #result-rank { animation: rank-stamp .5s cubic-bezier(.2,1.9,.4,1) .18s both; }
+  @keyframes rank-stamp {
+    0% { transform: scale(2.1) rotate(-14deg); opacity: 0; }
+    100% { transform: scale(1) rotate(-2deg); opacity: 1; }
+  }
+  #result-rank { transform: rotate(-2deg); }
+  .result-btns .big-btn { animation: retry-pulse .85s ease-in-out infinite alternate; }
+  @keyframes retry-pulse {
+    from { box-shadow: inset 0 2px 0 rgba(255,255,255,.45), 0 6px 14px rgba(185,28,28,.35); }
+    to { box-shadow: inset 0 2px 0 rgba(255,255,255,.45), 0 6px 26px rgba(220,38,38,.75), 0 0 0 4px rgba(248,113,113,.35); }
+  }
   #result-breakdown { font-size: 13px; font-weight: 800; color: #475569; margin-top: 2px; }
   #result-breakdown b { color: #1e2a44; font-variant-numeric: tabular-nums; }
   #result-next { font-size: 13px; font-weight: 900; color: #b45309; min-height: 18px; }
@@ -293,7 +335,8 @@
   #chase-meter { flex: 1; }
   .meter-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
   .meter-head .label { font-size: 10.5px; font-weight: 800; letter-spacing: .07em; color: #a9c2e8; white-space: nowrap; }
-  #speed-num { font-size: 27px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; transition: color .15s; text-shadow: 0 2px 8px rgba(0,0,0,.35); }
+  #speed-num { display: inline-block; font-size: 27px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; transition: color .15s, transform .18s; text-shadow: 0 2px 8px rgba(0,0,0,.35); }
+  #speed-num.fast { transform: scale(1.16) rotate(-2deg); text-shadow: 0 0 14px rgba(248,113,113,.9), 0 2px 8px rgba(0,0,0,.35); }
   #speed-num small { font-size: 12px; font-weight: 800; color: #a9c2e8; }
   #speed-zone { font-size: 12px; font-weight: 900; padding: 2px 9px; border-radius: 999px; background: #166534; white-space: nowrap; }
   .bar { height: 13px; border-radius: 7px; position: relative; margin-top: 5px; border: 1.5px solid rgba(255,255,255,.25); }
@@ -334,8 +377,9 @@
     .panel { padding: 13px 14px; }
     .panel h1 { font-size: 25px; }
     .panel p { font-size: 13.5px; margin: 4px 0; }
-    .rules { flex-wrap: nowrap; gap: 6px; margin: 8px 0 2px; }
-    .rule { flex: 1 1 0; max-width: none; font-size: 11px; padding: 6px 5px; line-height: 1.4; }
+    .howto { margin: 7px auto 0; padding: 7px 10px 7px 8px; gap: 4px; }
+    .howto-row { font-size: 13px; gap: 7px; }
+    .howto-no { width: 21px; height: 21px; font-size: 12px; line-height: 17px; }
     .big-btn { padding: 11px 26px; font-size: 19px; margin-top: 9px; }
     .mode-btns { flex-wrap: nowrap; gap: 8px; margin-top: 8px; }
     .mode-btns .big-btn { flex: 1 1 0; min-width: 0; margin-top: 0; padding: 10px 6px; font-size: 18px; }
@@ -414,13 +458,16 @@
     .panel { padding: 10px 16px; }
     .panel h1 { font-size: 24px; }
     .panel p { margin: 3px 0; }
-    .rules, .scoring-line { display: none; }
+    .howto { margin: 5px auto 0; padding: 5px 10px 5px 8px; gap: 3px; }
+    .howto-row { font-size: 12px; }
+    .howto-no { width: 19px; height: 19px; font-size: 11px; line-height: 15px; }
     .mode-btns { margin-top: 8px; }
     .big-btn { padding: 9px 26px; min-height: 46px; }
   }
   @media (prefers-reduced-motion: reduce) {
     #banner, #progress-fill, #brake { transition: none; }
-    #brake.hot { animation: none; }
+    #brake.hot, #new-record.record-badge, #result-overlay .panel.pop,
+    #result-overlay .panel.pop #result-rank, .result-btns .big-btn { animation: none; }
   }
 </style>
 </head>
@@ -443,14 +490,12 @@
 
     <div class="overlay" id="title-overlay">
       <div class="panel">
-        <h1>社長のイスが止まらない！<span class="sub">試 作 版</span></h1>
-        <p>座った瞬間、オフィスチェアが暴走！<br>ブレーキだけで障害物をかわし続けろ。</p>
-        <div class="rules">
-          <div class="rule">押した瞬間グッと<br><b>ブレーキ</b>。離すとすぐ加速！</div>
-          <div class="rule"><b>ギリギリ通過</b>で高得点。連続回避で<b>倍率UP</b>！</div>
-          <div class="rule">ブレーキしすぎると後ろの<b>社員にすぐ捕まる</b>よ</div>
+        <h1>社長のイスが止まらない！</h1>
+        <div class="howto" aria-label="あそびかた">
+          <div class="howto-row"><span class="howto-no">1</span><span><b>長押しでブレーキ</b>、離すと加速！<span class="pc-hint">（PCはスペース）</span></span></div>
+          <div class="howto-row"><span class="howto-no">2</span><span>看板より<b>遅く通過</b>。ギリギリほど高得点！</span></div>
+          <div class="howto-row"><span class="howto-no">3</span><span>遅いと<b>社員に捕まる</b>。速いほど高得点！</span></div>
         </div>
-        <p class="scoring-line">速く走るほど暴走ボーナス。60秒はラスト10秒2倍、エンドレスは1分超えで連続＆倍率UP！<span class="pc-hint">PCはスペースキー長押しでもブレーキ。</span></p>
         <div class="mode-btns">
           <button class="big-btn" id="start-btn">60秒モード<small>社長室を目指す</small></button>
           <button class="big-btn endless-btn" id="endless-btn">エンドレス<small>スコアを伸ばす</small></button>
@@ -526,7 +571,7 @@
     <div class="meter" id="speed-meter">
       <div class="meter-head">
         <span class="label" id="speed-label">速度</span>
-        <span id="speed-num"><span id="speed-value">35</span><small> km/h</small></span>
+        <span id="speed-num"><span id="speed-value">53</span><small> km/h</small></span>
         <span id="speed-zone">安全</span>
       </div>
       <div class="bar" id="speed-bar"><div id="speed-limit"></div><div id="speed-needle" style="left:29%"></div></div>
@@ -602,6 +647,10 @@
     normal: { score: 0, title: '' },
     endless: { score: 0, title: '' }
   };
+  var sessionBestSpeed = { normal: 0, endless: 0 };
+  var prevBestScore = 0, prevBestSpeed = 0;
+  var recordScoreShown = false, recordSpeedShown = false;
+  var resultCountRaf = 0;
   var bannerTimer = null, bannerMsLeft = 0, bannerShownAt = 0;
 
   var NAMES = { cardboard: '段ボール', plant: '観葉植物', papers: '書類の山', copier: 'コピー機', employee: '社員', coffee: 'コーヒー', water: 'ウォーターサーバー' };
@@ -629,6 +678,8 @@
 
   function rand(a, b) { return a + Math.random() * (b - a); }
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  /* 表示速度だけ1.5倍（内部の速度・判定・スコア・保存値は従来どおり） */
+  function dispSpeed(v) { return Math.round(v * 1.5); }
 
   /* ================= audio ================= */
   var audioCtx = null, masterGain = null, muted = false, squeakOsc = null, squeakGain = null;
@@ -777,7 +828,16 @@
       src.stop(now + dur + 0.02);
     },
     thud: function () { tone(96, .28, 'sine', .5, 38); noiseBurst(.18, .4, 420); },
-    thump: function () { tone(58, .15, 'sine', .4, 40); tone(52, .13, 'sine', .26, 38, .17); }
+    thump: function () { tone(58, .15, 'sine', .4, 40); tone(52, .13, 'sine', .26, 38, .17); },
+    record: function () {
+      [784, 988, 1175, 1568].forEach(function (f, i) { tone(f, .22, 'triangle', .2, null, i * .09); });
+      tone(2093, .4, 'triangle', .16, null, .38);
+    },
+    speedRecord: function () {
+      tone(880, .3, 'sawtooth', .06, 1760);
+      tone(1318, .18, 'triangle', .18, null, .12);
+      tone(1760, .3, 'triangle', .18, null, .24);
+    }
   };
 
   function vibrate(pattern, force) {
@@ -996,7 +1056,8 @@
       ? (t < 60 ? t / 60 : ((t - 60) % 30) / 30)
       : clamp(t / 60, 0, 1);
     hudSet('progress', Math.round(progress * 1000) / 10, function (v) { progressFill.style.width = v + '%'; });
-    hudSet('speed', Math.round(speed), function (v) { speedValue.textContent = v; });
+    hudSet('speed', dispSpeed(speed), function (v) { speedValue.textContent = v; });
+    hudSet('speedFast', state === 'playing' && speed >= 85, function (v) { speedNum.classList.toggle('fast', v); });
     hudSet('needle', Math.round(clamp(speed / 120 * 100, 0, 100) * 10) / 10, function (v) { speedNeedle.style.left = v + '%'; });
     var zone, bg;
     var rate = thrillRate(speed) * spurtMult();
@@ -1018,7 +1079,7 @@
       hudSet('limitDisplay', 'block', function (v) { speedLimitMark.style.display = v; });
       hudSet('limitLeft', clamp(nextOb.limit / 120 * 100, 0, 100), function (v) { speedLimitMark.style.left = v + '%'; });
       hudSet('limitSafe', speed <= nextOb.limit, function (v) { speedLimitMark.classList.toggle('safe', v); });
-      hudSet('speedLabel', '次の制限 ' + nextOb.limit, function (v) { speedLabel.textContent = v; });
+      hudSet('speedLabel', '次の制限 ' + dispSpeed(nextOb.limit), function (v) { speedLabel.textContent = v; });
       hudSet('speedColor', speed > nextOb.limit ? '#fca5a5' : '#ffffff', function (v) { speedNum.style.color = v; });
     } else {
       hudSet('limitDisplay', 'none', function (v) { speedLimitMark.style.display = v; });
@@ -1059,10 +1120,36 @@
     faultUntil = -1; faultAt = rand(26, 42);
     flags = { level: 1 }; cleared = false; endReason = ''; endAge = 0; endScroll = 0;
     crashRot = 0; crashX = 0; crashY = 0; crashSpin = 0;
+    prevBestScore = sessionBest[mode].score;
+    prevBestSpeed = sessionBestSpeed[mode] || 0;
+    recordScoreShown = false; recordSpeedShown = false;
+    if (resultCountRaf) { cancelAnimationFrame(resultCountRaf); resultCountRaf = 0; }
     brakeBtn.classList.remove('on', 'hot');
     brakeSmall.textContent = BRAKE_SMALL_DEFAULT;
     clearBrakeSources();
     updateHUD();
+  }
+  /* 自己ベスト／最高速度を抜いた瞬間に祝う（初回はマイルストーン演出に任せる） */
+  function checkScoreRecord() {
+    if (recordScoreShown || prevBestScore <= 0 || score <= prevBestScore) return;
+    recordScoreShown = true;
+    addFloat(PLAYER_X + 110, 168, '自己ベスト更新！！', '#fde047', 40);
+    burst(PLAYER_X + 110, 210, 34, ['#facc15', '#fb7185', '#38bdf8', '#4ade80', '#fff'], 'rect', 300);
+    burst(PLAYER_X + 110, 210, 10, ['#fde047', '#fbbf24'], 'star', 220);
+    say('自己ベストだー！', 1.6);
+    sfx.record();
+    impactFx({ flash: 0.2, flashColor: '#fef08a', zoom: 0.03 });
+    vibrate([25, 40, 25, 40, 60], true);
+  }
+  function checkSpeedRecord() {
+    if (recordSpeedShown || prevBestSpeed < 45 || speed <= prevBestSpeed) return;
+    recordSpeedShown = true;
+    addFloat(PLAYER_X + 110, 168, '最高速度更新！！', '#fb7185', 38);
+    burst(PLAYER_X + 90, 230, 22, ['#fb7185', '#facc15', '#fff'], 'circle', 260);
+    say('史上最速だー！', 1.6);
+    sfx.speedRecord();
+    impactFx({ flash: 0.16, flashColor: '#fecdd3', zoom: 0.035 });
+    vibrate([30, 40, 70], true);
   }
   function startGame(selectedMode) {
     if (selectedMode === 'normal' || selectedMode === 'endless') mode = selectedMode;
@@ -1110,7 +1197,7 @@
     state = kind;
     endReason = reason;
     endAge = 0;
-    endTimer = kind === 'clear' ? 1.9 : 2.0;
+    endTimer = kind === 'clear' ? 1.7 : kind === 'crash' ? 1.55 : 1.45;
     /* the world skids to a stop instead of freezing mid-run */
     endScroll = kind === 'clear' ? 150 : Math.min(340, scrollSpeed() * 0.62);
     clearBrakeSources();
@@ -1151,6 +1238,8 @@
         life: 1.6, maxLife: 1.6, grav: 960, drag: 0.15, floorBounce: 0.35
       });
       addFloat(PLAYER_X + 96, 205, 'ドーン！！', '#f87171', 46);
+      addFloat(PLAYER_X + 70, 150, 'イス、粉々！', '#fde047', 30);
+      burst(PLAYER_X + 40, FLOOR - 190, 12, ['#fde047', '#fbbf24'], 'star', 240);
       say(reason.indexOf('限界') >= 0 ? 'イスが限界だぁ！' : pick(['ぎゃあああ！', 'イスがぁぁ！', '会議に遅れるぅ！']), 2);
       impactFx({ hitStop: 0.16, flash: 0.34, flashColor: '#fecaca', zoom: 0.045, shake: 16 });
       vibrate([120, 60, 170], true);
@@ -1160,6 +1249,8 @@
       vibrate([80, 50, 90], true);
       say('つ、捕まった…', 2);
       addFloat(PLAYER_X + 84, 215, '確保！！', '#93c5fd', 44);
+      addFloat(PLAYER_X + 96, 158, '会議、確定！', '#fda4af', 30);
+      burst(PLAYER_X + 30, FLOOR - 150, 20, ['#ffffff', '#f8fafc', '#e2e8f0', '#fca5a5'], 'rect', 250);
       addFloat(Math.max(96, PLAYER_X - 150), 248, 'つかまえたー！', '#fda4af', 25);
       /* screech smoke and sparks as the chair is hauled to a stop */
       burst(PLAYER_X - 36, FLOOR - 6, 16, ['rgba(150,150,158,.8)', 'rgba(200,200,208,.8)'], 'circle', 150);
@@ -1169,11 +1260,14 @@
     updateHUD();
   }
   function showResult() {
+    if (state === 'result') return;
     state = 'result';
     var finalScore = Math.floor(score);
     var best = sessionBest[mode];
     var isRecord = finalScore > best.score;
+    var isSpeedRecord = prevBestSpeed >= 45 && Math.round(maxSpeed) > Math.round(prevBestSpeed);
     if (isRecord) { best.score = finalScore; best.title = rankOf(finalScore); }
+    if (maxSpeed > sessionBestSpeed[mode]) sessionBestSpeed[mode] = maxSpeed;
     var msgs = endReason === 'caught' ? [
       '会議室まで、イスごと護送されました。',
       '秘書のスケジュール帳に「社長確保」と記録されました。',
@@ -1195,9 +1289,37 @@
           : '')
         + (endReason === 'caught' ? '社員にイスを押さえられました。' : endReason)
         + ' ' + msgs[Math.floor(Math.random() * msgs.length)];
-    $('result-score').innerHTML = finalScore.toLocaleString('ja-JP') + '<small> 点</small>';
+    /* スコアはカウントアップで見せる（ボタンはすぐ押せる） */
+    if (resultCountRaf) cancelAnimationFrame(resultCountRaf);
+    if (reducedMotion || finalScore <= 0) {
+      $('result-score').innerHTML = finalScore.toLocaleString('ja-JP') + '<small> 点</small>';
+    } else {
+      var countStart = performance.now(), countDur = 650;
+      var countStep = function (now) {
+        var k = Math.min(1, (now - countStart) / countDur);
+        var shown = Math.round(finalScore * (1 - Math.pow(1 - k, 3)));
+        $('result-score').innerHTML = shown.toLocaleString('ja-JP') + '<small> 点</small>';
+        resultCountRaf = k < 1 ? requestAnimationFrame(countStep) : 0;
+      };
+      resultCountRaf = requestAnimationFrame(countStep);
+    }
     $('result-rank').textContent = rankOf(finalScore);
-    $('new-record').textContent = isRecord && finalScore > 0 ? '自己最高記録 更新！' : '';
+    var recordEl = $('new-record');
+    if (isRecord && finalScore > 0) {
+      recordEl.textContent = prevBestScore > 0
+        ? '🎉 自己ベスト更新！' + (isSpeedRecord ? ' 最高速度も更新！' : '')
+        : '🎉 初記録！' + dispSpeed(maxSpeed) + 'km/hまで暴走！';
+      recordEl.className = 'record-badge';
+    } else if (isSpeedRecord) {
+      recordEl.textContent = '🎉 最高速度更新！ ' + dispSpeed(prevBestSpeed) + '→' + dispSpeed(maxSpeed) + 'km/h';
+      recordEl.className = 'record-badge';
+    } else if (prevBestScore > finalScore) {
+      recordEl.textContent = '自己ベストまであと' + (prevBestScore - finalScore).toLocaleString('ja-JP') + '点！もう一回！';
+      recordEl.className = '';
+    } else {
+      recordEl.textContent = '';
+      recordEl.className = '';
+    }
     $('result-breakdown').innerHTML =
       '回避 <b>' + Math.round(scoreAvoid).toLocaleString('ja-JP') + '</b> ／ 暴走 <b>' +
       Math.round(scoreThrill).toLocaleString('ja-JP') + '</b> ／ ボーナス <b>' +
@@ -1209,9 +1331,25 @@
       : '最高ランク達成！';
     $('r-time').textContent = fmtElapsed(mode === 'endless' ? t : Math.min(t, 60));
     $('r-avoid').textContent = avoidCount + '回';
-    $('r-maxspeed').textContent = Math.round(maxSpeed) + 'km/h';
+    $('r-maxspeed').textContent = dispSpeed(maxSpeed) + 'km/h';
     $('r-best').textContent = best.score.toLocaleString('ja-JP') + '点';
-    $('result-overlay').classList.remove('hidden');
+    var resultOverlay = $('result-overlay');
+    resultOverlay.classList.remove('hidden');
+    var resultPanel = resultOverlay.querySelector('.panel');
+    resultPanel.classList.remove('pop');
+    void resultPanel.offsetWidth; // restart the entrance animation
+    resultPanel.classList.add('pop');
+    /* 結果画面でも紙吹雪／書類が舞う。記録更新・クリアは派手に */
+    if (cleared || isRecord || isSpeedRecord) {
+      burst(W * 0.22, 130, 46, ['#facc15', '#fb7185', '#38bdf8', '#4ade80', '#fff'], 'rect', 320);
+      burst(W * 0.78, 130, 46, ['#facc15', '#fb7185', '#38bdf8', '#4ade80', '#fff'], 'rect', 320);
+      burst(W * 0.5, 90, 14, ['#fde047', '#fbbf24'], 'star', 240);
+      if (!cleared) sfx.record();
+    } else if (endReason === 'caught') {
+      burst(PLAYER_X + 40, FLOOR - 170, 18, ['#ffffff', '#e2e8f0', '#fca5a5'], 'rect', 220);
+    } else {
+      burst(PLAYER_X + 40, FLOOR - 180, 10, ['#fde047', '#fbbf24'], 'star', 200);
+    }
     /* オンラインランキングへ自動登録（ゲスト名義でもOK、端末ベストのみ） */
     syncNickInputs();
     autoRegisterRanking({
@@ -1361,7 +1499,14 @@
         say(pick(margin <= 2 ? ['完璧だ！', '見たか！', '紙一重！'] : ['ひゅー！', '今のは危なかった！', '見たか！']), 1.1);
         sfx.near(); sfx.whoosh(margin <= 2 ? 0.38 : 0.3);
         if (margin <= 2) tone(1560, .22, 'triangle', .18, 2090, .08);
-        burst(PLAYER_X + 55, FLOOR - 30, margin <= 2 ? 20 : 12, ['#fde047', '#fff'], 'circle', 190);
+        burst(PLAYER_X + 55, FLOOR - 30, margin <= 2 ? 26 : 15, ['#fde047', '#fff'], 'circle', 210);
+        if (margin <= 2) burst(PLAYER_X + 55, FLOOR - 110, 9, ['#fde047', '#fbbf24'], 'star', 200);
+        particles.push({
+          x: PLAYER_X + 48, y: FLOOR - 96, vx: 40, vy: 0,
+          rot: 0, vr: 0, size: 14, grow: margin <= 2 ? 460 : 340,
+          color: margin <= 2 ? '#fde047' : '#fef3c7', kind: 'ring',
+          life: 0.3, maxLife: 0.3, grav: 0, drag: 0
+        });
         flinchUntil = animT + 0.3; recoil = -6;
         /* No hit-stop on a successful pass: near-freezing the world
            for a few frames right as the obstacle is cleared felt like
@@ -1387,7 +1532,7 @@
     vibrate([55, 35, 70], true);
 
     if (over > 15) {
-      finishGame('crash', NAMES[ob.type] + 'に時速' + Math.round(speed) + 'kmで激突！');
+      finishGame('crash', NAMES[ob.type] + 'に時速' + dispSpeed(speed) + 'kmで激突！');
       return;
     }
     hearts--;
@@ -1448,7 +1593,7 @@
     recoil -= recoil * Math.min(1, dt * 7);
     brakeKick -= brakeKick * Math.min(1, dt * 9);
     /* chair pitch reacts to braking / speed */
-    var leanTarget = (braking && state === 'playing') ? -0.075 : clamp((speed - 62) / 750, 0, 0.04);
+    var leanTarget = (braking && state === 'playing') ? -0.085 : clamp((speed - 58) / 520, 0, 0.085);
     brakeLean += (leanTarget - brakeLean) * Math.min(1, dt * 11);
     // particles & floats always
     for (var i = particles.length - 1; i >= 0; i--) {
@@ -1563,6 +1708,16 @@
     }
     speed = clamp(speed, 12, 120);
     maxSpeed = Math.max(maxSpeed, speed);
+    checkSpeedRecord();
+    if (speed > 62 && !reducedMotion && Math.random() < dt * (speed - 60) * 0.55) {
+      particles.push({
+        x: W + 40, y: rand(70, FLOOR - 30),
+        vx: -(520 + speed * 6.5), vy: 0,
+        rot: 0, vr: 0, size: rand(46, 96),
+        color: 'rgba(255,255,255,.75)', kind: 'streak',
+        life: 0.4, maxLife: 0.4, grav: 0, drag: 0
+      });
+    }
     setSqueak(braking && speed > 18);
     if (squeakOsc) squeakOsc.frequency.value = 900 + speed * 9 + (brakeHold < 0.16 ? 260 : 0) + Math.sin(animT * 47) * 36;
 
@@ -1631,7 +1786,8 @@
       var key = 'ms' + m;
       if (speed >= m && !flags[key]) {
         flags[key] = true;
-        addFloat(PLAYER_X + 96, 176, m + 'km/h突破！', m >= 100 ? '#fb7185' : '#fde047', m >= 100 ? 34 : 29);
+        addFloat(PLAYER_X + 96, 176, dispSpeed(m) + 'km/h突破！', m >= 100 ? '#fb7185' : '#fde047', m >= 100 ? 36 : 29);
+        if (m >= 100) say('止まらなーい！', 1.5);
         impactFx({ flash: 0.1, zoom: 0.016 });
         tone(660 + m * 4, .16, 'triangle', .16, 990 + m * 5);
         vibrate(16);
@@ -1660,6 +1816,7 @@
       if (ob.shattered || ob.x < -180 || ob.yOff > 220) obstacles.splice(k, 1);
     }
 
+    checkScoreRecord();
     if (mode !== 'endless' && t >= 60) { t = 60; finishGame('clear', ''); }
     updateHUD();
   }
@@ -2025,7 +2182,7 @@
 
   function drawSign(ob) {
     if (ob.judged || ob.knocked) return;
-    var label = '制限 ' + ob.limit;
+    var label = '制限 ' + dispSpeed(ob.limit);
     ctx.font = '900 21px ' + FONT;
     var w = ctx.measureText(label).width + 52;
     var x = ob.x - w / 2, y = FLOOR - 202;
@@ -2609,9 +2766,9 @@
 
   function drawPresident() {
     var fault = animT < faultUntil && state === 'playing';
-    var wobbleAmp = reducedMotion ? 0.01 : clamp((speed - 42) / 900, 0, 0.075) + (fault ? 0.05 : 0) + (braking ? 0.02 : 0);
-    var wobble = Math.sin(animT * (9 + speed * 0.12)) * wobbleAmp;
-    var bob = Math.sin(animT * (6 + speed * 0.1)) * (speed > 70 && !reducedMotion ? 3.2 : 1.4);
+    var wobbleAmp = reducedMotion ? 0.01 : clamp((speed - 40) / 620, 0, 0.115) + (fault ? 0.05 : 0) + (braking ? 0.02 : 0);
+    var wobble = Math.sin(animT * (9 + speed * 0.14)) * wobbleAmp;
+    var bob = Math.sin(animT * (6 + speed * 0.12)) * (reducedMotion ? 1.2 : speed > 88 ? 5.2 : speed > 70 ? 3.6 : 1.4);
     var px = PLAYER_X - recoil + ((state === 'clear' || (state === 'result' && cleared)) ? clearX : 0), py = FLOOR + bob;
     var flinchAmt = clamp((flinchUntil - animT) / 0.3, 0, 1);
     if (flinchAmt > 0 && state === 'playing') py += Math.sin(flinchAmt * Math.PI) * 7;
@@ -2620,16 +2777,25 @@
     if (state === 'caught') px += Math.sin(endAge * 17) * 4.5 * Math.exp(-endAge * 1.5);
 
     /* speed lines: more, longer and brighter the faster it goes */
-    if (state === 'playing' && speed > 52 && !reducedMotion) {
+    if (state === 'playing' && speed > 44 && !reducedMotion) {
       ctx.lineCap = 'round';
-      var lineCount = Math.round(clamp(4 + (speed - 52) / 7, 4, 13));
-      var lineAlpha = clamp((speed - 52) / 85, 0, 0.75);
+      var lineCount = Math.round(clamp(4 + (speed - 44) / 4.5, 4, 19));
+      var lineAlpha = clamp((speed - 44) / 72, 0, 0.85);
       for (var i = 0; i < lineCount; i++) {
         var ly = 150 + (i % 7) * 44 + Math.floor(i / 7) * 22 + Math.sin(animT * 17 + i * 2.4) * 7;
         var lx = px - 80 - ((worldX * 2.6 + i * 149) % 380);
         ctx.strokeStyle = 'rgba(255,255,255,' + (lineAlpha * (1 - (i % 5) * 0.11)).toFixed(2) + ')';
         ctx.lineWidth = 2.6 + (i % 3);
-        ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx + 34 + speed * 0.95, ly); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx + 30 + speed * 1.35, ly); ctx.stroke();
+      }
+    }
+    if (state === 'playing' && speed > 66 && !reducedMotion) {
+      for (var gi = 2; gi >= 1; gi--) {
+        var gx = px - gi * (16 + (speed - 66) * 0.55), ga = 0.13 - gi * 0.04;
+        ctx.fillStyle = 'rgba(43,58,92,' + ga.toFixed(3) + ')';
+        rr(gx - 62, py - 186, 40, 124, 18); ctx.fill();
+        rr(gx - 56, py - 80, 104, 27, 12); ctx.fill();
+        ctx.beginPath(); ctx.arc(gx + 2, py - 174, 30, 0, Math.PI * 2); ctx.fill();
       }
     }
     if (state !== 'crash' || crashY > 20) softShadow(px - 2, FLOOR + 6, 78, 11, 0.32);
@@ -3039,18 +3205,35 @@
 
   function draw() {
     ctx.save();
-    if (zoomPulse > 0.0005 && !reducedMotion) {
-      var zx = PLAYER_X, zy = FLOOR - 110, z = 1 + zoomPulse;
+    var speedZoom = (state === 'playing' && !reducedMotion) ? clamp((speed - 74) / 46, 0, 1) * 0.04 : 0;
+    if ((zoomPulse > 0.0005 || speedZoom > 0.0005) && !reducedMotion) {
+      var zx = PLAYER_X, zy = FLOOR - 110, z = 1 + zoomPulse + speedZoom;
       ctx.translate(zx, zy); ctx.scale(z, z); ctx.translate(-zx, -zy);
     }
     if (shake > 0.2) {
       ctx.translate(rand(-shake, shake) * 0.55, rand(-shake, shake) * 0.4);
+    }
+    if (state === 'playing' && speed > 86 && !reducedMotion) {
+      var jitter = clamp((speed - 86) / 26, 0, 1) * 2.1;
+      ctx.translate(rand(-jitter, jitter), rand(-jitter, jitter) * 0.7);
     }
     drawOffice();
     drawGoalDoor();
     drawPursuers();
     for (var i = 0; i < obstacles.length; i++) drawObstacle(obstacles[i]);
     drawPresident();
+    /* foreground wind streaks whip past the camera at high speed */
+    if (state === 'playing' && speed > 76 && !reducedMotion) {
+      ctx.lineCap = 'round';
+      var fgAlpha = clamp((speed - 76) / 40, 0, 1) * 0.5;
+      for (var fi = 0; fi < 7; fi++) {
+        var fy = 36 + fi * 74 + Math.sin(fi * 12.9) * 18;
+        var fx2 = W - ((worldX * 3.4 + fi * 271) % (W + 320)) + 160;
+        ctx.strokeStyle = 'rgba(255,255,255,' + (fgAlpha * (0.55 + (fi % 3) * 0.22)).toFixed(3) + ')';
+        ctx.lineWidth = 3 + (fi % 3) * 1.6;
+        ctx.beginPath(); ctx.moveTo(fx2, fy); ctx.lineTo(fx2 + 90 + speed * 1.5, fy); ctx.stroke();
+      }
+    }
     /* dizzy stars orbiting the crashed president's head */
     if (state === 'crash' && endAge > 0.55) {
       var starCx = PLAYER_X + crashX, starCy = FLOOR + crashY - 168;
@@ -3085,6 +3268,11 @@
         rr(-p.size, -p.size * 0.42, p.size * 0.85, p.size * 0.8, 5); ctx.stroke();
         rr(p.size * 0.15, -p.size * 0.42, p.size * 0.85, p.size * 0.8, 5); ctx.stroke();
         ctx.beginPath(); ctx.moveTo(-p.size * 0.15, -p.size * 0.15); ctx.lineTo(p.size * 0.15, -p.size * 0.15); ctx.stroke();
+      } else if (p.kind === 'streak') {
+        ctx.strokeStyle = p.color;
+        ctx.lineWidth = 3;
+        ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(-p.size / 2, 0); ctx.lineTo(p.size / 2, 0); ctx.stroke();
       } else if (p.kind === 'ring') {
         ctx.strokeStyle = p.color;
         ctx.lineWidth = 5;
@@ -3355,6 +3543,7 @@
       sessionBest[m].score = rec.score;
       sessionBest[m].title = rec.title || rankOf(rec.score, m);
     }
+    if (rec && rec.maxSpeed > sessionBestSpeed[m]) sessionBestSpeed[m] = rec.maxSpeed;
   });
   var fallbackClientId = null;
   function rankClientId() {
@@ -3644,7 +3833,7 @@
           (row.cleared ? '・クリア' : '') +
           '・' + fmtElapsed(Number(row.survive_sec) || 0) + '生存' +
           '・回避' + (row.avoid_count || 0) + '回' +
-          '・最高' + (row.max_speed || 0) + 'km/h';
+          '・最高' + dispSpeed(row.max_speed || 0) + 'km/h';
         return '<div class="rank-row' + (mine ? ' mine' : '') + '">' +
           '<span class="rank-no">' + medal + '</span>' +
           '<span class="rank-who">' + escHtml(row.nickname || 'ななし') +
@@ -3786,6 +3975,7 @@
   brakeBtn.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   canvas.addEventListener('pointerdown', function (e) {
     if (state === 'playing') { e.preventDefault(); initAudio(); brakeSourceDown('p' + e.pointerId); }
+    else if (state === 'crash' || state === 'caught' || state === 'clear') { e.preventDefault(); showResult(); }
   });
   /* releasing one finger must not cut the brake while another (or a
      key) is still holding it */
@@ -3805,6 +3995,7 @@
       if (!e.repeat) {
         initAudio();
         if (state === 'playing') brakeSourceDown('key:' + e.code);
+        else if (state === 'crash' || state === 'caught' || state === 'clear') showResult();
         else if (state === 'title' || state === 'result') startGame(mode);
       }
     }
