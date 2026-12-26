@@ -675,108 +675,6 @@
     box-shadow:0 0 24px rgba(212,175,55,.28);
     animation:screenIn .5s ease both;
   }
-  /* ---------- 連続日数のご褒美演出 ---------- */
-  .streak-strip{
-    margin:22px auto 0; max-width:520px; text-align:center;
-    background:linear-gradient(180deg, rgba(58,32,110,.55), rgba(24,12,52,.78));
-    border:1px solid rgba(212,175,55,.4); border-radius:16px; padding:14px 18px 13px;
-  }
-  .streak-strip .streak-head{font-size:14.5px; letter-spacing:.1em; line-height:1.85; color:var(--muted);}
-  .streak-strip .streak-head b{font-family:var(--old); font-weight:900; font-size:20px; color:var(--gold-l); letter-spacing:.06em;}
-  .streak-strip .streak-next{margin-top:3px; font-size:12.5px; letter-spacing:.06em; line-height:1.8; color:var(--faint);}
-  .streak-strip .streak-next b{color:var(--gold-l); font-weight:700;}
-  .streak-bar{
-    height:7px; margin:11px auto 2px; max-width:340px; border-radius:999px; overflow:hidden;
-    background:rgba(13,6,32,.75); border:1px solid rgba(212,175,55,.28);
-  }
-  .streak-bar i{
-    display:block; height:100%; border-radius:999px;
-    background:linear-gradient(90deg,#7c3aed,var(--violet) 45%,var(--gold) 82%,var(--gold-l));
-    box-shadow:0 0 12px rgba(212,175,55,.55); transition:width .6s ease;
-  }
-  .done-streak{margin:16px auto 0; max-width:420px;}
-  .done-streak .streak-head{font-size:14px; letter-spacing:.1em; line-height:1.85; color:var(--muted);}
-  .done-streak .streak-head b{font-family:var(--old); font-weight:900; font-size:19px; color:var(--gold-l);}
-  .done-streak .streak-next{margin-top:3px; font-size:12.5px; letter-spacing:.06em; line-height:1.8; color:var(--faint);}
-  .done-streak .streak-next b{color:var(--gold-l); font-weight:700;}
-  .done-streak.milestone .streak-head{color:var(--gold-l);}
-  /* result: quiet progress line on ordinary days */
-  .streak-note{
-    margin:18px auto 0; max-width:540px; text-align:center;
-    font-size:14px; letter-spacing:.08em; line-height:1.9; color:var(--muted);
-    background:rgba(24,12,52,.55); border:1px solid rgba(205,187,233,.24);
-    border-radius:16px; padding:11px 18px;
-  }
-  .streak-note b{color:var(--gold-l); font-weight:700;}
-  .streak-note .streak-next{margin-top:2px; font-size:12.5px; letter-spacing:.06em; color:var(--faint);}
-  /* result: the milestone celebration (3 / 7 / 14 / 30日… and every week) */
-  .streak-celebration{
-    position:relative; overflow:hidden;
-    margin:20px auto 0; max-width:560px; text-align:center;
-    background:
-      radial-gradient(ellipse 90% 130% at 50% -20%, rgba(246,226,160,.34), transparent 58%),
-      linear-gradient(180deg, rgba(96,58,166,.72), rgba(38,18,80,.92));
-    border:1px solid var(--gold); border-radius:20px; padding:24px 22px 20px;
-    box-shadow:0 0 34px rgba(212,175,55,.38), 0 18px 40px rgba(0,0,0,.45), inset 0 0 0 3px rgba(13,6,32,.55), inset 0 0 0 4px rgba(212,175,55,.4);
-    animation:streakIn .7s cubic-bezier(.2,.8,.25,1) both, streakGlow 2.8s ease-in-out .7s infinite;
-  }
-  @keyframes streakIn{from{opacity:0; transform:translateY(18px) scale(.96);}to{opacity:1; transform:none;}}
-  @keyframes streakGlow{
-    0%,100%{box-shadow:0 0 26px rgba(212,175,55,.3), 0 18px 40px rgba(0,0,0,.45), inset 0 0 0 3px rgba(13,6,32,.55), inset 0 0 0 4px rgba(212,175,55,.4);}
-    50%{box-shadow:0 0 46px rgba(212,175,55,.55), 0 18px 40px rgba(0,0,0,.45), inset 0 0 0 3px rgba(13,6,32,.55), inset 0 0 0 4px rgba(246,226,160,.65);}
-  }
-  .streak-celebration::before,.streak-celebration::after{
-    content:"✦"; position:absolute; top:14px; color:var(--gold-l); font-size:17px;
-    text-shadow:0 0 12px rgba(246,226,160,.95); animation:twinkle 2.2s ease-in-out infinite;
-  }
-  .streak-celebration::before{left:18px;}
-  .streak-celebration::after{right:18px; animation-delay:1.1s;}
-  .streak-celebration .streak-days{
-    font-family:var(--old); font-weight:900; font-size:clamp(27px,7vw,36px);
-    letter-spacing:.12em; line-height:1.35; color:#fff6d8;
-    text-shadow:0 0 20px rgba(212,175,55,.75), 0 2px 8px rgba(0,0,0,.7);
-  }
-  .streak-celebration .streak-title{
-    margin-top:5px; font-size:15px; font-weight:700; letter-spacing:.34em; text-indent:.34em; color:var(--gold-l);
-  }
-  .streak-celebration .streak-message{
-    margin:13px auto 0; max-width:460px; font-size:15px; line-height:2.05; color:var(--ink);
-  }
-  .streak-celebration .streak-next{margin-top:12px; font-size:12.5px; letter-spacing:.08em; line-height:1.8; color:var(--muted);}
-  .streak-celebration .streak-next b{color:var(--gold-l); font-weight:700;}
-  .streak-celebration .streak-bar{margin-top:13px;}
-  .streak-sparkles{position:absolute; inset:0; pointer-events:none;}
-  .streak-sparkles i{
-    position:absolute; border-radius:50%; background:#fff3cf; opacity:0;
-    box-shadow:0 0 9px 2px rgba(246,226,160,.85);
-    animation:streakSparkle 2.6s ease-in-out infinite;
-  }
-  .streak-sparkles i:nth-child(3n){background:#d8b4fe; box-shadow:0 0 9px 2px rgba(167,139,250,.85);}
-  @keyframes streakSparkle{
-    0%{transform:translateY(10px) scale(.5); opacity:0;}
-    30%{opacity:1;}
-    100%{transform:translateY(-34px) scale(1.1); opacity:0;}
-  }
-  /* history modal: streak summary + milestone seals */
-  .history-streak{
-    margin-top:18px; text-align:center; background:var(--panel);
-    border:1px solid rgba(212,175,55,.32); border-radius:16px; padding:16px 18px 14px;
-  }
-  .history-streak .streak-head{font-size:14px; letter-spacing:.1em; line-height:1.9; color:var(--muted);}
-  .history-streak .streak-head b{font-family:var(--old); font-weight:900; font-size:22px; color:var(--gold-l);}
-  .history-streak .streak-next{margin-top:3px; font-size:12.5px; letter-spacing:.06em; line-height:1.8; color:var(--faint);}
-  .history-streak .streak-next b{color:var(--gold-l); font-weight:700;}
-  .streak-chips{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; margin-top:13px;}
-  .streak-chip{
-    font-size:11px; letter-spacing:.02em; line-height:1.5; white-space:nowrap; text-align:center;
-    color:var(--faint); border:1px solid rgba(205,187,233,.24); border-radius:999px;
-    padding:5px 6px; background:rgba(13,6,32,.5); overflow:hidden; text-overflow:ellipsis;
-  }
-  .streak-chip.got{
-    color:#2a1a04; font-weight:700; border-color:#fff2c4;
-    background:linear-gradient(180deg,var(--gold-l),var(--gold));
-    box-shadow:0 0 14px rgba(212,175,55,.45);
-  }
   .codex-detail{margin-top:18px; background:var(--panel2); border:1px solid rgba(212,175,55,.35); border-radius:16px; padding:20px; display:none;}
   .codex-detail.show{display:block; animation:screenIn .35s ease both;}
   .codex-detail-flex{display:flex; gap:22px; align-items:flex-start;}
@@ -822,8 +720,6 @@
   .done-actions{display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:18px;}
   .done-actions .primary{width:auto; margin:0; font-size:16px; padding:13px 28px;}
   .done-actions .ghost{padding:12px 22px; font-size:14.5px;}
-  .history-stats{text-align:center; color:var(--muted); font-size:13.5px; letter-spacing:.14em; margin:18px 0 -4px;}
-  .history-stats b{color:var(--gold-l); font-weight:700;}
   button.history-item{width:100%; font-family:var(--serif); color:var(--ink); text-align:left; cursor:pointer; transition:border-color .18s ease, background .18s ease;}
   button.history-item:hover,button.history-item:focus-visible{border-color:rgba(212,175,55,.6); background:rgba(58,32,110,.55);}
   .history-item .hchev{color:var(--faint); font-size:15px; flex:none;}
@@ -886,8 +782,6 @@
     .door-leaf{transition-duration:.25s;}
     .light-burst{display:none;}
     .trio.emerging .card3d,.trio.emerging .pos{animation-duration:.2s;}
-    .streak-celebration,.streak-celebration::before,.streak-celebration::after{animation:none !important;}
-    .streak-sparkles{display:none;}
   }
 </style>
 </head>
@@ -915,7 +809,6 @@
       今日、星々が選んだ3枚のカードが、あなたを待っています。心に問いを浮かべ、直感で1枚を選んでください。
     </p>
 
-    <div class="streak-strip" id="streakStrip" hidden></div>
 
     <div id="entryBlock">
       <p class="theme-label">今日は何を占いますか</p>
@@ -958,7 +851,6 @@
       </div>
     </div>
 
-    <div id="streakNote" hidden></div>
     <div class="collection-note" id="collectionNote" hidden></div>
 
     <div class="reading">
@@ -1787,17 +1679,6 @@ function sndReveal(major){
   }
 }
 
-/* streak milestone: a rising constellation of chimes, grander at 30日+ */
-function sndStreak(days){
-  var notes = days >= 30
-    ? [392,523.25,659.25,783.99,1046.5,1318.5,1568,2093]
-    : days >= 7
-      ? [523.25,659.25,783.99,1046.5,1318.5,1568]
-      : [659.25,880,1046.5,1318.5];
-  tone(261.63, 0, 2.6, .055, "triangle");
-  notes.forEach(function(f,i){ tone(f, .08 + i*.15, 1.9, .042); });
-  tone(2093, .08 + notes.length*.15, 2.2, .03);
-}
 
 /* ============================== state & screens ============================== */
 var state = { theme: THEMES[0], today: jstDate(), three: null, chosen: null, busy:false };
@@ -1858,120 +1739,6 @@ function saveHistory(list){
     memoryHistory = list; /* keep the limit for this session at least */
   }
 }
-/* ============================== 連続日数のご褒美 ==============================
-   Derived purely from the reading history, so no extra storage is needed
-   and past results can show the streak as it stood on that day.
-   Milestones: 3 / 7 / 14 / 21 / 30 / 50 / 100 / 150日, plus every whole
-   week (28日, 35日, …) with a rotating word from the stars. */
-var STREAK_MILESTONES = [
-  {days:3,   title:"三日月のしるし",
-   message:"三日月が少しずつ満ちていくように、あなたの願いも形になり始めています。星々は、続ける人のそばで輝きます。"},
-  {days:7,   title:"一週間の星座",
-   message:"7つの星がつながり、小さな星座になりました。毎日の積み重ねが、運命の道筋を描いています。"},
-  {days:14,  title:"半月の約束",
-   message:"半月が満ちるまでの二週間。あなたと星々の約束は、静かに深まっています。"},
-  {days:21,  title:"三週間の軌跡",
-   message:"三週間の軌跡が、夜空に一本の光の線を引いています。振り返れば、それはもう立派な星座です。"},
-  {days:30,  title:"ひと月の満月",
-   message:"ひと月を巡り、月は満ちました。毎日扉を開いたあなたに、星々から特別な光が届いています。"},
-  {days:50,  title:"星屑の回廊",
-   message:"50の夜を越え、星屑の回廊を歩いてきました。その一歩一歩が、運命を味方につけています。"},
-  {days:100, title:"百夜のアルカナ",
-   message:"百の夜、百のアルカナ。あなたはもう、星々の常連です。扉の向こうの光が、いつもあなたを待っています。"},
-  {days:150, title:"百五十夜の天球",
-   message:"150の夜を重ねた天球が、静かに回り続けています。続ける力こそ、最も強い魔法です。"}
-];
-var STREAK_WEEKLY_WORDS = [
-  "また一週間、星々と歩みを共にしました。その軌跡は、夜空に確かな光を刻んでいます。",
-  "週を重ねるたび、あなたと星々の絆は深まっています。今日の光も、明日の道しるべになります。",
-  "続けてきた日々が、運命の扉を少しずつ開いています。星々はあなたの歩みを見守っています。"
-];
-function shiftDateKey(key, deltaDays){
-  var dt = parseDateKey(key);
-  var d = new Date(Date.UTC(dt.y, dt.m - 1, dt.d) + deltaDays * 86400000);
-  return d.getUTCFullYear() + "-" + String(d.getUTCMonth() + 1).padStart(2,"0")
-    + "-" + String(d.getUTCDate()).padStart(2,"0");
-}
-/* consecutive days ending on dateKey (0 when that day has no reading) */
-function streakEndingOn(dateKey, list){
-  var have = {};
-  (list || loadHistory()).forEach(function(e){ have[e.date] = true; });
-  var streak = 0, cursor = dateKey;
-  while(have[cursor]){
-    streak++;
-    cursor = shiftDateKey(cursor, -1);
-  }
-  return streak;
-}
-/* today's streak, or yesterday's while today is still unread */
-function currentStreak(list){
-  list = list || loadHistory();
-  var today = jstDate().key;
-  var streak = streakEndingOn(today, list);
-  return streak || streakEndingOn(shiftDateKey(today, -1), list);
-}
-function bestStreak(list){
-  var dates = (list || loadHistory()).map(function(e){ return e.date; }).sort();
-  var best = 0, run = 0, prev = null;
-  dates.forEach(function(key){
-    run = (prev && shiftDateKey(prev, 1) === key) ? run + 1 : 1;
-    if(run > best) best = run;
-    prev = key;
-  });
-  return best;
-}
-/* the milestone a streak lands on today, or null on an ordinary day */
-function streakMilestone(days){
-  for(var i=0;i<STREAK_MILESTONES.length;i++){
-    if(STREAK_MILESTONES[i].days === days) return STREAK_MILESTONES[i];
-  }
-  if(days >= 28 && days % 7 === 0){
-    var weeks = days / 7;
-    return {days:days, title:weeks + "週間の星座",
-      message:STREAK_WEEKLY_WORDS[weeks % STREAK_WEEKLY_WORDS.length]};
-  }
-  return null;
-}
-function nextStreakMilestone(days){
-  var next = (Math.floor(days / 7) + 1) * 7;
-  STREAK_MILESTONES.forEach(function(m){
-    if(m.days > days && m.days < next) next = m.days;
-  });
-  if(next < 3) next = 3;
-  return streakMilestone(next) || {days:next, title:next + "日連続", message:""};
-}
-/* progress through the current stretch, from the last milestone to the next */
-function streakProgress(days){
-  var prev = 0;
-  STREAK_MILESTONES.forEach(function(m){ if(m.days <= days && m.days > prev) prev = m.days; });
-  if(days >= 7) prev = Math.max(prev, Math.floor(days / 7) * 7);
-  var next = nextStreakMilestone(days).days;
-  var ratio = next > prev ? (days - prev) / (next - prev) : 1;
-  return Math.max(0, Math.min(1, ratio));
-}
-function streakBarHTML(days){
-  var pct = Math.round(streakProgress(days) * 100);
-  var next = nextStreakMilestone(days);
-  return '<div class="streak-bar" role="progressbar" aria-label="次の節目「'
-    + next.days + '日連続」までの進み具合" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'
-    + pct + '"><i style="width:' + pct + '%"></i></div>';
-}
-function streakNextHTML(days){
-  var next = nextStreakMilestone(days);
-  return '次の節目は <b>' + next.days + "日連続</b>「" + next.title + "」まであと <b>"
-    + (next.days - days) + "日</b>";
-}
-function streakSparklesHTML(n){
-  var html = '<div class="streak-sparkles" aria-hidden="true">';
-  for(var i=0;i<n;i++){
-    var size = (2.4 + Math.random()*3.4).toFixed(1);
-    html += '<i style="left:' + (Math.random()*96 + 2).toFixed(1) + '%;top:'
-      + (Math.random()*82 + 10).toFixed(1) + '%;width:' + size + 'px;height:' + size
-      + 'px;animation-delay:' + (Math.random()*2.6).toFixed(2) + 's"></i>';
-  }
-  return html + "</div>";
-}
-
 /* ============================== 図鑑のコレクション記録 ==============================
    Which cards have ever been drawn, kept separately from the history so
    the collection survives the history's 180-entry cap:
@@ -2069,7 +1836,6 @@ function recordReading(dt, theme, card, pos){
   list.sort(function(a,b){ return a.date < b.date ? 1 : -1; });
   saveHistory(list.slice(0, HISTORY_MAX));
   entry.isNewCard = isNewCard; /* transient: for the result banner only */
-  entry.streak = streakEndingOn(dt.key, list.slice(0, HISTORY_MAX));
   return entry;
 }
 function showEntryResult(entry){
@@ -2098,39 +1864,19 @@ function refreshHome(){
   $("dateLine").innerHTML = "<b>" + dateLabel(state.today) + "</b> の占い";
   updateCodexButtons();
   var entry = entryFor(state.today.key);
-  var panel = $("donePanel"), entryBlock = $("entryBlock"), strip = $("streakStrip");
+  var panel = $("donePanel"), entryBlock = $("entryBlock");
   if(!entry){
     panel.hidden = true;
     entryBlock.hidden = false;
     $("homeLead").textContent = "今日、星々が選んだ3枚のカードが、あなたを待っています。心に問いを浮かべ、直感で1枚を選んでください。";
-    /* yesterday's streak is still alive until midnight: show what today earns */
-    var alive = currentStreak();
-    if(alive >= 1){
-      var reaching = streakMilestone(alive + 1);
-      strip.hidden = false;
-      strip.innerHTML =
-        '<div class="streak-head">☾ 連続 <b>' + alive + "日</b> ― 今日占うと <b>" + (alive + 1) + "日連続</b>です</div>"
-        + '<div class="streak-next">'
-        + (reaching
-            ? "今日で節目の <b>" + reaching.days + "日連続</b>「" + reaching.title + "」に届きます"
-            : streakNextHTML(alive))
-        + "</div>" + streakBarHTML(alive);
-    }else{
-      strip.hidden = true;
-      strip.innerHTML = "";
-    }
     return;
   }
-  strip.hidden = true;
-  strip.innerHTML = "";
   $("homeLead").textContent = "今日の運命は、もう定まっています。星々の導きを胸に、良い一日をお過ごしください。";
   var card = cardById(entry.cardId), th = themeById(entry.theme);
   var ti = THEMES.indexOf(th);
   entryBlock.hidden = true;
   panel.hidden = false;
-  var streak = streakEndingOn(entry.date);
-  var milestone = streakMilestone(streak);
-  var sig = entry.date + entry.cardId + entry.theme + streak + minutesToMidnightJST();
+  var sig = entry.date + entry.cardId + entry.theme + minutesToMidnightJST();
   if(panel.dataset.sig === sig) return; /* avoid rebuilding on every tick */
   panel.dataset.sig = sig;
   panel.innerHTML =
@@ -2138,15 +1884,6 @@ function refreshHome(){
     + '<div class="done-main"><img class="done-thumb" src="' + motifSrc(card) + '" alt="" />'
     + '<div><div class="done-name">' + card.name + '</div>'
     + '<div class="done-meta">' + th.name + '　<span class="hs">' + starPlain(card.stars[ti]) + "</span></div></div></div>"
-    + '<div class="done-streak' + (milestone ? " milestone" : "") + '">'
-    +   '<div class="streak-head">'
-    +   (milestone
-        ? "✦ <b>" + streak + "日連続</b>達成「" + milestone.title + "」✦"
-        : "☾ 連続 <b>" + streak + "日目</b>")
-    +   "</div>"
-    +   '<div class="streak-next">' + streakNextHTML(streak) + "。明日も扉を開いてください</div>"
-    +   streakBarHTML(streak)
-    + "</div>"
     + '<p class="done-next">選んだ1枚が、今日のあなたの運命です。<br />' + nextReadingLabel() + "</p>"
     + '<div class="done-actions"><button class="primary" id="doneResultBtn" type="button">今日の結果を見る</button>'
     + '<button class="ghost" id="doneHistoryBtn" type="button">☾ 占いの記録</button></div>';
@@ -2299,18 +2036,6 @@ function lightBurstHTML(n){
   }
   return html + "</div>";
 }
-/* streak milestone celebration over the result screen */
-function celebrateStreak(days){
-  sndStreak(days);
-  var oldBurst = $("lightBurst");
-  if(oldBurst) oldBurst.remove();
-  document.body.insertAdjacentHTML("beforeend",
-    lightBurstHTML(days >= 30 ? 120 : days >= 7 ? 88 : 56));
-  setTimeout(function(){
-    var b = $("lightBurst");
-    if(b) b.remove();
-  }, 3400);
-}
 var POS_LABELS = ["左のカード","真ん中のカード","右のカード"];
 
 async function startRitual(){
@@ -2438,7 +2163,7 @@ async function chooseCard(i){
   slots[i].insertAdjacentHTML("beforeend", burstHTML(card.major ? 40 : 26, 165));
   msg.innerHTML = (card.major ? "大アルカナ" : "小アルカナ") + " ― 「" + card.name + "」";
   await wait(1900);
-  showResult(card, {isNewCard:!!entry.isNewCard, fresh:true, streak:entry.streak});
+  showResult(card, {isNewCard:!!entry.isNewCard, fresh:true});
   state.busy = false;
 }
 /* ============================== result ============================== */
@@ -2447,9 +2172,6 @@ var lastResult = null;
 function showResult(card, view){
   var th = (view && view.theme) || state.theme, ti = THEMES.indexOf(th);
   var dt = (view && view.dt) || state.today;
-  /* the streak as it stood on this result's day (past results included) */
-  var streakDays = (view && view.streak) || streakEndingOn(dt.key);
-  var milestone = streakMilestone(streakDays);
   $("resultDate").textContent = dateLabel(dt) + " ― " + th.name + "の占い";
   $("resultCard").innerHTML =
     '<div class="card3d flipped '+(card.major?"glow-major":"glow-minor")+'" aria-hidden="true">'+cardHTML(card)+"</div>"
@@ -2493,35 +2215,9 @@ function showResult(card, view){
   lastResult = {card:card, theme:th, ti:ti, dt:dt, color:color, item:item, place:place, time:time, num:num, reading:reading};
   lastShareText = "【運命のアルカナ〜今日の占い〜】\n"
     + dateLabel(dt) + "の" + th.name + "は「" + card.name + "」" + starPlain(card.stars[ti]) + "\n"
-    + (milestone
-        ? "✦" + streakDays + "日連続達成「" + milestone.title + "」✦\n"
-        : streakDays >= 2 ? "☾連続" + streakDays + "日目\n" : "")
     + reading.closing + "\n"
     + "ラッキーカラーは" + color[0] + "、ラッキーナンバーは" + num + "でした。\n#運命のアルカナ";
   $("xShare").href = "https://x.com/intent/tweet?text=" + encodeURIComponent(lastShareText);
-
-  var streakNote = $("streakNote");
-  if(milestone){
-    streakNote.className = "streak-celebration";
-    streakNote.hidden = false;
-    streakNote.innerHTML = streakSparklesHTML(streakDays >= 30 ? 30 : 20)
-      + '<div class="streak-days">✦ ' + streakDays + "日連続達成 ✦</div>"
-      + '<div class="streak-title">' + milestone.title + "</div>"
-      + '<p class="streak-message">' + milestone.message + "</p>"
-      + '<div class="streak-next">' + streakNextHTML(streakDays) + "。明日も扉を開いてください</div>";
-  }else if(streakDays >= 1){
-    streakNote.className = "streak-note";
-    streakNote.hidden = false;
-    streakNote.innerHTML = (streakDays === 1
-        ? "☾ 今日から連続の始まりです ― 明日も占うと <b>2日連続</b>"
-        : "☾ 連続 <b>" + streakDays + "日目</b>")
-      + '<div class="streak-next">' + streakNextHTML(streakDays) + "</div>"
-      + streakBarHTML(streakDays);
-  }else{
-    streakNote.className = "";
-    streakNote.hidden = true;
-    streakNote.innerHTML = "";
-  }
 
   var stats = updateCodexButtons();
   var note = $("collectionNote");
@@ -2541,9 +2237,6 @@ function showResult(card, view){
     : dateLabel(dt) + "の記録です。占いは1日1回、毎日0時に新しい3枚へ変わります。";
   showScreen("screen-result");
   $("resultName").focus({preventScroll:true});
-  /* the full celebration plays once, right after the card is picked;
-     revisiting the result later keeps the banner without the fanfare */
-  if(view && view.fresh && milestone) celebrateStreak(streakDays);
 }
 $("copyBtn").addEventListener("click", function(){
   function done(){ toast("結果をコピーしました"); }
@@ -2982,39 +2675,13 @@ function openCodex(){
     });
   });
 }
-function historyStreak(list){ return currentStreak(list); }
 function openHistory(){
   var list = loadHistory();
   var html;
   if(!list.length){
     html = '<p class="empty-note">まだ占いの記録がありません。<br />今日の3枚から、運命の1枚を選んでみてください。</p>';
   }else{
-    var streak = historyStreak(list);
-    var best = bestStreak(list);
-    var readToday = !!entryFor(jstDate().key);
-    var chips = STREAK_MILESTONES.map(function(m){
-      var got = best >= m.days;
-      return '<span class="streak-chip' + (got ? " got" : "") + '">'
-        + (got ? "✦ " : "") + m.days + "日「" + m.title + "」</span>";
-    }).join("");
-    html = '<div class="history-streak">'
-      + '<div class="streak-head">'
-      + (streak >= 1
-          ? "☾ 連続 <b>" + streak + "日</b>"
-          : "☾ 連続はお休み中です")
-      + "　・　これまで <b>" + list.length + "回</b>"
-      + (best > streak ? "　・　最長 <b>" + best + "日</b>" : "")
-      + "</div>"
-      + '<div class="streak-next">'
-      + (streak >= 1 && !readToday
-          ? "今日占うと <b>" + (streak + 1) + "日連続</b>です。　" + streakNextHTML(streak)
-          : streak >= 1
-            ? streakNextHTML(streak) + "。明日も扉を開いてください"
-            : "今日占うと、新しい連続の始まりです")
-      + "</div>"
-      + (streak >= 1 ? streakBarHTML(streak) : "")
-      + '<div class="streak-chips">' + chips + "</div></div>"
-      + '<div class="history-list">' + list.map(function(e){
+    html = '<div class="history-list">' + list.map(function(e){
         var card = cardById(e.cardId), th = themeById(e.theme);
         var ti = THEMES.indexOf(th), dt = parseDateKey(e.date);
         var isToday = e.date === jstDate().key;
