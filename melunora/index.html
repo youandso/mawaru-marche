@@ -1592,64 +1592,71 @@
       ctx.fillText("MELUNORA", RX + 84, 94);
       ls(ctx, 0);
 
-      var y = 140;
-      var tag = theme ? theme.name : (card.cat || "");
-      if (tag) {
-        ls(ctx, 6);
-        ctx.font = '600 25px "Shippori Mincho", serif';
-        var tagW = ctx.measureText(tag).width + 48;
-        rrPath(ctx, RX, y, tagW, 42, 21);
-        ctx.fillStyle = "rgba(30,10,32,.55)"; ctx.fill();
-        ctx.strokeStyle = "rgba(217,185,106,.55)"; ctx.lineWidth = 1.5; ctx.stroke();
-        ctx.fillStyle = "#e8c578"; ctx.textAlign = "center";
-        ctx.fillText(tag, RX + tagW / 2 + 3, y + 22);
-        ls(ctx, 0);
-        y += 42;
-      }
-
-      ls(ctx, 12);
-      ctx.font = '700 62px "Shippori Mincho", serif';
-      ctx.fillStyle = "#f6eedd"; ctx.textAlign = "left";
-      ctx.fillText(card.name, RX, y + 48);
-      ls(ctx, 0);
-      y += 92;
-
-      ls(ctx, 2);
-      ctx.font = '500 27px "Shippori Mincho", serif';
-      ctx.fillStyle = "rgba(243,234,216,.88)";
-      var symbolLines = wrapLines(ctx, "象徴　" + card.symbol, RW);
-      symbolLines.slice(0, 2).forEach(function (line, idx) {
-        ctx.fillText(line, RX, y + 20 + idx * 40);
-      });
-      ls(ctx, 0);
-      y += 20 + Math.min(symbolLines.length, 2) * 40 + 14;
-
-      sectionDivider(ctx, RX, RW, y);
-      y += 26;
-
+      /* 文字量を測って、右側ブロックを縦中央に置く */
       var lead = splitMessage(messageFor(card, theme)).lead;
-      var leadSize = 36, leadLh = 52;
+      var leadSize = 34, leadLh = 48;
       ls(ctx, 1);
       ctx.font = '600 ' + leadSize + 'px "Shippori Mincho", serif';
       var leadLines = wrapLines(ctx, lead, RW);
       if (leadLines.length > 3) {
-        leadSize = 32; leadLh = 47;
+        leadSize = 30; leadLh = 43;
         ctx.font = '600 ' + leadSize + 'px "Shippori Mincho", serif';
         leadLines = wrapLines(ctx, lead, RW);
       }
+      leadLines = leadLines.slice(0, 3);
+      ctx.font = '500 28px "Shippori Mincho", serif';
+      var lastLines = wrapLines(ctx, card.last, RW).slice(0, 2);
+      ls(ctx, 0);
+      var tag = theme ? theme.name : (card.cat || "");
+      var blockH = (tag ? 38 + 18 : 0) + 72 + 44 + 30 +
+        leadLines.length * leadLh + 18 + lastLines.length * 40;
+      var y = Math.max(128, 128 + (420 - blockH) / 2);
+
+      if (tag) {
+        ls(ctx, 6);
+        ctx.font = '600 24px "Shippori Mincho", serif';
+        var tagW = ctx.measureText(tag).width + 48;
+        rrPath(ctx, RX, y, tagW, 38, 19);
+        ctx.fillStyle = "rgba(30,10,32,.55)"; ctx.fill();
+        ctx.strokeStyle = "rgba(217,185,106,.55)"; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.fillStyle = "#e8c578"; ctx.textAlign = "center";
+        ctx.fillText(tag, RX + tagW / 2 + 3, y + 20);
+        ls(ctx, 0);
+        ctx.textAlign = "left";
+        y += 38 + 18;
+      }
+
+      ls(ctx, 12);
+      ctx.font = '700 58px "Shippori Mincho", serif';
+      ctx.fillStyle = "#f6eedd";
+      ctx.fillText(card.name, RX, y + 36);
+      ls(ctx, 0);
+      y += 72;
+
+      ls(ctx, 1);
+      ctx.font = '500 23px "Shippori Mincho", serif';
+      ctx.fillStyle = "rgba(243,234,216,.88)";
+      ctx.fillText("象徴　" + card.symbol, RX, y + 16);
+      ls(ctx, 0);
+      y += 44;
+
+      sectionDivider(ctx, RX, RW, y);
+      y += 30;
+
+      ls(ctx, 1);
+      ctx.font = '600 ' + leadSize + 'px "Shippori Mincho", serif';
       ctx.fillStyle = "#f8efdb";
-      leadLines.slice(0, 4).forEach(function (line, idx) {
+      leadLines.forEach(function (line, idx) {
         ctx.fillText(line, RX, y + leadLh / 2 + idx * leadLh);
       });
       ls(ctx, 0);
-      y += Math.min(leadLines.length, 4) * leadLh + 22;
+      y += leadLines.length * leadLh + 18;
 
       ls(ctx, 2);
-      ctx.font = '500 29px "Shippori Mincho", serif';
+      ctx.font = '500 28px "Shippori Mincho", serif';
       ctx.fillStyle = "#f6e3b4";
-      var lastLines = wrapLines(ctx, card.last, RW);
-      lastLines.slice(0, 2).forEach(function (line, idx) {
-        ctx.fillText(line, RX, y + 20 + idx * 42);
+      lastLines.forEach(function (line, idx) {
+        ctx.fillText(line, RX, y + 20 + idx * 40);
       });
       ls(ctx, 0);
 
