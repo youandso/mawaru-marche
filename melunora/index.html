@@ -727,7 +727,7 @@
           "Content-Type": "application/json",
           "Prefer": "return=minimal"
         },
-        body: JSON.stringify({ game: "melunora" }),
+        body: JSON.stringify({ game: "melunora", event_type: "start", mode: "visit" }),
         keepalive: true
       }).catch(function () {});
     } catch (e) {}
