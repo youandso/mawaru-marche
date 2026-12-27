@@ -1406,10 +1406,10 @@
   });
   updateSoundButton();
 
-  /* ---------- 共有画像 (1080×約2100 の縦長画像をCanvasで生成) ----------
-     結果画面と同じ情報量を入れる: MELUNORAロゴ・キャッチコピー・
-     カードイラスト・カード名・象徴・物語・あなたへのメッセージ・
-     意識したいこと・最後の一言。文章量に合わせて高さが伸びる。 */
+  /* ---------- 共有画像 (1200×630 の横長画像をCanvasで生成) ----------
+     X等の標準サイズ。重要なところだけ入れる: MELUNORAロゴ・
+     カードイラスト・カード名・象徴・メッセージの印象的な1文・
+     最後の一言・公開URL。物語・意識したいこと等の長文は入れない。 */
   var shareBlob = null, shareFileName = "melunora.png", shareText = "";
   function ls(ctx, v) { try { ctx.letterSpacing = v + "px"; } catch (e) {} }
   function wrapLines(ctx, text, maxWidth) {
@@ -1517,255 +1517,149 @@
       })
     ]).then(function (loaded) {
       var img = loaded[4];
-
-      /* ----- レイアウト計測（カード大きく上部中央、文字に強弱） ----- */
-      var W = 1080, MX = 84;
-      var PX = 72, PW = W - PX * 2, TX = PX + 46, TW = PW - 92;
-      var PILL_H = 50, DIV = 40;
-      var STORY = 34, STORY_LH = 54;
-      var LEAD = 46, LEAD_LH = 68, REST = 32, REST_LH = 50;
-      var MIND = 36, MIND_LH = 56, LAST = 40, LAST_LH = 60;
-      var mc = document.createElement("canvas").getContext("2d");
-      var msgParts = splitMessage(messageFor(card, theme));
-      mc.font = '500 ' + STORY + 'px "Shippori Mincho", serif'; ls(mc, 1);
-      var storyLines = wrapLines(mc, card.story, TW);
-      mc.font = '600 ' + LEAD + 'px "Shippori Mincho", serif'; ls(mc, 1);
-      var leadLines = wrapLines(mc, msgParts.lead, TW - 90);
-      mc.font = '500 ' + REST + 'px "Shippori Mincho", serif'; ls(mc, 1);
-      var restLines = msgParts.rest ? wrapLines(mc, msgParts.rest, TW - 90) : [];
-      mc.font = '500 ' + MIND + 'px "Shippori Mincho", serif'; ls(mc, 1);
-      var mindLines = wrapLines(mc, card.mind, TW - 40);
-      mc.font = '500 ' + LAST + 'px "Shippori Mincho", serif'; ls(mc, 2);
-      var lastLines = wrapLines(mc, card.last, TW - 130);
-      mc.font = '500 33px "Shippori Mincho", serif'; ls(mc, 2);
-      var symbolLines = wrapLines(mc, card.symbol, 640);
-
-      var headY = 326, cardW = 520, cardH = 650, cardX = (W - cardW) / 2;
-      var symbolBoxW = 760, symbolBoxH = 66 + symbolLines.length * 50;
-      var themeH = theme ? 52 : 0;
-      var headH = cardH + 44 + themeH + 96 + 34 + 58 + 34 + symbolBoxH;
-      var panelY = headY + headH + 42;
-      var storyH = PILL_H + 22 + storyLines.length * STORY_LH;
-      var msgBoxH = 64 + leadLines.length * LEAD_LH +
-        (restLines.length ? 18 + restLines.length * REST_LH : 0);
-      var msgH = PILL_H + 20 + msgBoxH;
-      var mindH = PILL_H + 22 + mindLines.length * MIND_LH;
-      var lastBoxH = 60 + lastLines.length * LAST_LH;
-      var lastH = PILL_H + 20 + lastBoxH;
-      var panelH = 44 + storyH + DIV + msgH + DIV + mindH + DIV + lastH + 46;
-      var H = panelY + panelH + (date ? 152 : 108);
-
+      var W = 1200, H = 630;
       var canvas = document.createElement("canvas");
       canvas.width = W; canvas.height = H;
       var ctx = canvas.getContext("2d");
       ctx.textBaseline = "middle";
 
       /* ----- 背景 ----- */
-      var bg = ctx.createLinearGradient(0, 0, 0, H);
-      bg.addColorStop(0, "#2b0a18"); bg.addColorStop(0.45, "#1c0714"); bg.addColorStop(1, "#14061f");
+      var bg = ctx.createLinearGradient(0, 0, W, H);
+      bg.addColorStop(0, "#2b0a18"); bg.addColorStop(0.5, "#1c0714"); bg.addColorStop(1, "#14061f");
       ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-      var glow = ctx.createRadialGradient(W / 2, -80, 60, W / 2, -80, 760);
+      var glow = ctx.createRadialGradient(260, 60, 40, 260, 60, 620);
       glow.addColorStop(0, "rgba(122,32,54,.55)"); glow.addColorStop(1, "rgba(122,32,54,0)");
       ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
-      var glow2 = ctx.createRadialGradient(W / 2, H + 120, 60, W / 2, H + 120, 820);
+      var glow2 = ctx.createRadialGradient(W - 120, H + 60, 40, W - 120, H + 60, 640);
       glow2.addColorStop(0, "rgba(58,20,74,.8)"); glow2.addColorStop(1, "rgba(58,20,74,0)");
       ctx.fillStyle = glow2; ctx.fillRect(0, 0, W, H);
       var rand = mulberry32(hashSeed("melunora-share"));
-      for (var i = 0; i < 170; i++) {
+      for (var i = 0; i < 120; i++) {
         ctx.globalAlpha = 0.2 + rand() * 0.6;
         ctx.fillStyle = "#f6e3b4";
         ctx.beginPath();
-        ctx.arc(rand() * W, rand() * H, 0.8 + rand() * 1.9, 0, Math.PI * 2);
+        ctx.arc(rand() * W, rand() * H, 0.8 + rand() * 1.7, 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.globalAlpha = 1;
       /* 二重の金枠＋四隅の星 */
       ctx.strokeStyle = "rgba(217,185,106,.85)"; ctx.lineWidth = 2;
-      ctx.strokeRect(34, 34, W - 68, H - 68);
+      ctx.strokeRect(26, 26, W - 52, H - 52);
       ctx.strokeStyle = "rgba(217,185,106,.35)"; ctx.lineWidth = 1;
-      ctx.strokeRect(48, 48, W - 96, H - 96);
-      [[34, 34], [W - 34, 34], [34, H - 34], [W - 34, H - 34]].forEach(function (p) {
-        drawStar4(ctx, p[0], p[1], 12, "#d9b96a");
+      ctx.strokeRect(38, 38, W - 76, H - 76);
+      [[26, 26], [W - 26, 26], [26, H - 26], [W - 26, H - 26]].forEach(function (pt) {
+        drawStar4(ctx, pt[0], pt[1], 11, "#d9b96a");
       });
 
-      /* ----- ロゴとキャッチコピー ----- */
-      drawCrescent(ctx, W / 2 - 12, 104, 32);
-      drawStar4(ctx, W / 2 + 44, 76, 17, "#f6e3b4");
-      ctx.textAlign = "center";
-      ls(ctx, 18);
-      ctx.font = '600 64px "Cormorant Garamond", serif';
-      var lg = ctx.createLinearGradient(0, 146, 0, 208);
-      lg.addColorStop(0, "#f6e3b4"); lg.addColorStop(0.55, "#d9b96a"); lg.addColorStop(1, "#a97f3d");
-      ctx.fillStyle = lg;
-      ctx.fillText("MELUNORA", W / 2 + 9, 178);
-      ornament(ctx, W / 2, 220, 175);
-      ls(ctx, 5);
-      ctx.font = '500 32px "Shippori Mincho", serif';
-      ctx.fillStyle = "#efe3cb";
-      ctx.fillText("「あなたの恋に、月が導く物語を。」", W / 2 + 2, 266);
-      ls(ctx, 0);
-
-      /* ----- カードイラスト（上部中央に大きく、名前プレート付き） ----- */
+      /* ----- カードイラスト（左に大きく、名前プレート付き） ----- */
+      var cardX = 64, cardY = 76, cardW = 382, cardH = 478;
       ctx.save();
-      ctx.shadowColor = "rgba(217,185,106,.45)"; ctx.shadowBlur = 56;
-      rrPath(ctx, cardX, headY, cardW, cardH, 20);
+      ctx.shadowColor = "rgba(217,185,106,.45)"; ctx.shadowBlur = 44;
+      rrPath(ctx, cardX, cardY, cardW, cardH, 18);
       ctx.fillStyle = "#1c0714"; ctx.fill();
       ctx.restore();
       ctx.save();
-      rrPath(ctx, cardX, headY, cardW, cardH, 20);
+      rrPath(ctx, cardX, cardY, cardW, cardH, 18);
       ctx.clip();
       var scale = Math.max(cardW / img.naturalWidth, cardH / img.naturalHeight);
       var dw = img.naturalWidth * scale, dh = img.naturalHeight * scale;
-      ctx.drawImage(img, cardX + (cardW - dw) / 2, headY + (cardH - dh) / 2, dw, dh);
+      ctx.drawImage(img, cardX + (cardW - dw) / 2, cardY + (cardH - dh) / 2, dw, dh);
       ctx.restore();
       ctx.strokeStyle = "rgba(217,185,106,.9)"; ctx.lineWidth = 2;
-      rrPath(ctx, cardX, headY, cardW, cardH, 20); ctx.stroke();
+      rrPath(ctx, cardX, cardY, cardW, cardH, 18); ctx.stroke();
       ctx.strokeStyle = "rgba(217,185,106,.35)"; ctx.lineWidth = 1;
-      rrPath(ctx, cardX + 12, headY + 12, cardW - 24, cardH - 24, 15); ctx.stroke();
-      var plateW = cardW - 84, plateX = cardX + 42, plateY = headY + cardH - 104;
-      rrPath(ctx, plateX, plateY, plateW, 72, 8);
+      rrPath(ctx, cardX + 10, cardY + 10, cardW - 20, cardH - 20, 13); ctx.stroke();
+      var plateW = cardW - 64, plateX = cardX + 32, plateY = cardY + cardH - 82;
+      rrPath(ctx, plateX, plateY, plateW, 58, 8);
       ctx.fillStyle = "rgba(20,5,18,.88)"; ctx.fill();
       ctx.strokeStyle = "rgba(217,185,106,.65)"; ctx.lineWidth = 1.5; ctx.stroke();
-      ctx.strokeStyle = "rgba(217,185,106,.3)"; ctx.lineWidth = 1;
-      rrPath(ctx, plateX + 5, plateY + 5, plateW - 10, 62, 6); ctx.stroke();
-      ls(ctx, 12);
-      ctx.font = '600 38px "Shippori Mincho", serif';
+      ls(ctx, 10);
+      ctx.font = '600 32px "Shippori Mincho", serif';
       ctx.fillStyle = "#f6e3b4"; ctx.textAlign = "center";
-      ctx.fillText(card.name, W / 2 + 6, plateY + 38);
+      ctx.fillText(card.name, cardX + cardW / 2 + 5, plateY + 31);
       ls(ctx, 0);
 
-      /* ----- カードの下: テーマ・カード名・カテゴリー・象徴 ----- */
-      var ry = headY + cardH + 44;
-      ctx.textAlign = "center";
-      if (theme) {
-        ls(ctx, 12);
-        ctx.font = '600 32px "Shippori Mincho", serif';
-        ctx.fillStyle = "#e8c578";
-        ctx.fillText(theme.name, W / 2 + 6, ry + 18);
-        ls(ctx, 0);
-        ry += themeH;
-      }
-      ls(ctx, 14);
-      ctx.font = '700 76px "Shippori Mincho", serif';
-      ctx.fillStyle = "#f6eedd";
-      ctx.fillText(card.name, W / 2 + 7, ry + 50);
-      ls(ctx, 0);
-      ry += 96;
-      ornament(ctx, W / 2, ry + 15, 190); ry += 34;
-      ls(ctx, 9);
-      ctx.font = '600 27px "Shippori Mincho", serif';
-      var catW = ctx.measureText(card.cat || "").width + 58;
-      rrPath(ctx, W / 2 - catW / 2, ry + 6, catW, 44, 22);
-      ctx.fillStyle = "rgba(30,10,32,.55)"; ctx.fill();
-      ctx.strokeStyle = "rgba(217,185,106,.55)"; ctx.lineWidth = 1.5; ctx.stroke();
-      ctx.fillStyle = "#e8c578";
-      ctx.fillText(card.cat || "", W / 2 + 4, ry + 29);
-      ls(ctx, 0);
-      ry += 58 + 34;
-      var symX = (W - symbolBoxW) / 2;
-      rrPath(ctx, symX, ry, symbolBoxW, symbolBoxH, 12);
-      ctx.fillStyle = "rgba(30,10,32,.55)"; ctx.fill();
-      ctx.strokeStyle = "rgba(217,185,106,.6)"; ctx.lineWidth = 1.5; ctx.stroke();
-      ctx.strokeStyle = "rgba(217,185,106,.2)"; ctx.lineWidth = 1;
-      rrPath(ctx, symX + 6, ry + 6, symbolBoxW - 12, symbolBoxH - 12, 9); ctx.stroke();
+      /* ----- 右側: ロゴ・テーマ・カード名・象徴・メッセージ・最後の一言 ----- */
+      var RX = 492, RW = W - RX - 64;
+      drawCrescent(ctx, RX + 26, 92, 26);
+      drawStar4(ctx, RX + 62, 70, 14, "#f6e3b4");
+      ctx.textAlign = "left";
       ls(ctx, 12);
-      ctx.font = '600 27px "Shippori Mincho", serif';
-      var capW = ctx.measureText("象徴").width + 56;
-      rrPath(ctx, W / 2 - capW / 2, ry - 22, capW, 44, 22);
-      ctx.fillStyle = "#230a20"; ctx.fill();
-      ctx.strokeStyle = "rgba(217,185,106,.6)"; ctx.lineWidth = 1.5; ctx.stroke();
-      ctx.fillStyle = "#e8c578";
-      ctx.fillText("象徴", W / 2 + 6, ry + 1);
+      ctx.font = '600 46px "Cormorant Garamond", serif';
+      var lg = ctx.createLinearGradient(0, 66, 0, 118);
+      lg.addColorStop(0, "#f6e3b4"); lg.addColorStop(0.55, "#d9b96a"); lg.addColorStop(1, "#a97f3d");
+      ctx.fillStyle = lg;
+      ctx.fillText("MELUNORA", RX + 84, 94);
+      ls(ctx, 0);
+
+      var y = 140;
+      var tag = theme ? theme.name : (card.cat || "");
+      if (tag) {
+        ls(ctx, 6);
+        ctx.font = '600 25px "Shippori Mincho", serif';
+        var tagW = ctx.measureText(tag).width + 48;
+        rrPath(ctx, RX, y, tagW, 42, 21);
+        ctx.fillStyle = "rgba(30,10,32,.55)"; ctx.fill();
+        ctx.strokeStyle = "rgba(217,185,106,.55)"; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.fillStyle = "#e8c578"; ctx.textAlign = "center";
+        ctx.fillText(tag, RX + tagW / 2 + 3, y + 22);
+        ls(ctx, 0);
+        y += 42;
+      }
+
+      ls(ctx, 12);
+      ctx.font = '700 62px "Shippori Mincho", serif';
+      ctx.fillStyle = "#f6eedd"; ctx.textAlign = "left";
+      ctx.fillText(card.name, RX, y + 48);
+      ls(ctx, 0);
+      y += 92;
+
       ls(ctx, 2);
-      ctx.font = '500 33px "Shippori Mincho", serif';
-      ctx.fillStyle = "#f3ead8";
-      symbolLines.forEach(function (line, i) {
-        ctx.fillText(line, W / 2 + 1, ry + 42 + 25 + i * 50);
+      ctx.font = '500 27px "Shippori Mincho", serif';
+      ctx.fillStyle = "rgba(243,234,216,.88)";
+      var symbolLines = wrapLines(ctx, "象徴　" + card.symbol, RW);
+      symbolLines.slice(0, 2).forEach(function (line, idx) {
+        ctx.fillText(line, RX, y + 20 + idx * 40);
+      });
+      ls(ctx, 0);
+      y += 20 + Math.min(symbolLines.length, 2) * 40 + 14;
+
+      sectionDivider(ctx, RX, RW, y);
+      y += 26;
+
+      var lead = splitMessage(messageFor(card, theme)).lead;
+      var leadSize = 36, leadLh = 52;
+      ls(ctx, 1);
+      ctx.font = '600 ' + leadSize + 'px "Shippori Mincho", serif';
+      var leadLines = wrapLines(ctx, lead, RW);
+      if (leadLines.length > 3) {
+        leadSize = 32; leadLh = 47;
+        ctx.font = '600 ' + leadSize + 'px "Shippori Mincho", serif';
+        leadLines = wrapLines(ctx, lead, RW);
+      }
+      ctx.fillStyle = "#f8efdb";
+      leadLines.slice(0, 4).forEach(function (line, idx) {
+        ctx.fillText(line, RX, y + leadLh / 2 + idx * leadLh);
+      });
+      ls(ctx, 0);
+      y += Math.min(leadLines.length, 4) * leadLh + 22;
+
+      ls(ctx, 2);
+      ctx.font = '500 29px "Shippori Mincho", serif';
+      ctx.fillStyle = "#f6e3b4";
+      var lastLines = wrapLines(ctx, card.last, RW);
+      lastLines.slice(0, 2).forEach(function (line, idx) {
+        ctx.fillText(line, RX, y + 20 + idx * 42);
       });
       ls(ctx, 0);
 
-      /* ----- 本文パネル ----- */
-      var pg = ctx.createLinearGradient(0, panelY, 0, panelY + panelH);
-      pg.addColorStop(0, "rgba(46,14,40,.6)"); pg.addColorStop(1, "rgba(24,7,26,.72)");
-      rrPath(ctx, PX, panelY, PW, panelH, 16);
-      ctx.fillStyle = pg; ctx.fill();
-      ctx.strokeStyle = "rgba(217,185,106,.6)"; ctx.lineWidth = 1.5; ctx.stroke();
-      ctx.strokeStyle = "rgba(217,185,106,.18)"; ctx.lineWidth = 1;
-      rrPath(ctx, PX + 6, panelY + 6, PW - 12, panelH - 12, 13); ctx.stroke();
-      ctx.fillStyle = "#1d081c";
-      ctx.fillRect(W / 2 - 24, panelY - 14, 48, 28);
-      drawStar4(ctx, W / 2, panelY, 14, "#e8c578");
-
-      function bodyText(lines, top, align, size, lh, weight, color, spacing) {
-        ctx.font = (weight || 500) + " " + size + 'px "Shippori Mincho", serif';
-        ls(ctx, spacing == null ? 1 : spacing);
-        ctx.fillStyle = color || "#f3ead8";
-        ctx.textAlign = align;
-        lines.forEach(function (line, i) {
-          ctx.fillText(line, align === "center" ? W / 2 + 1 : TX, top + lh / 2 + i * lh);
-        });
-        ls(ctx, 0);
-      }
-      function boxFrame(top, boxH, radius) {
-        var g = ctx.createRadialGradient(W / 2, top, 40, W / 2, top, TW * 0.75);
-        g.addColorStop(0, "rgba(122,32,54,.42)"); g.addColorStop(1, "rgba(24,7,26,.6)");
-        rrPath(ctx, TX, top, TW, boxH, radius);
-        ctx.fillStyle = g; ctx.fill();
-        ctx.strokeStyle = "rgba(217,185,106,.65)"; ctx.lineWidth = 1.5; ctx.stroke();
-        ctx.strokeStyle = "rgba(217,185,106,.18)"; ctx.lineWidth = 1;
-        rrPath(ctx, TX + 6, top + 6, TW - 12, boxH - 12, Math.max(radius - 6, 6)); ctx.stroke();
-      }
-
-      var y = panelY + 44;
-      sectionPill(ctx, "✦ 物語", TX, y);
-      y += PILL_H + 22;
-      bodyText(storyLines, y, "left", STORY, STORY_LH, 500, "rgba(243,234,216,.9)");
-      y += storyLines.length * STORY_LH;
-      sectionDivider(ctx, TX, TW, y + DIV / 2);
-      y += DIV;
-      sectionPill(ctx, "♡ あなたへのメッセージ", TX, y);
-      y += PILL_H + 20;
-      boxFrame(y, msgBoxH, 18);
-      var my = y + 32;
-      bodyText(leadLines, my, "center", LEAD, LEAD_LH, 600, "#f8efdb");
-      my += leadLines.length * LEAD_LH;
-      if (restLines.length) {
-        my += 18;
-        bodyText(restLines, my, "center", REST, REST_LH, 500, "rgba(243,234,216,.78)");
-      }
-      y += msgBoxH;
-      sectionDivider(ctx, TX, TW, y + DIV / 2);
-      y += DIV;
-      sectionPill(ctx, "✧ 意識したいこと", TX, y);
-      y += PILL_H + 22;
-      bodyText(mindLines, y, "center", MIND, MIND_LH, 500, "#f3ead8", 2);
-      y += mindLines.length * MIND_LH;
-      sectionDivider(ctx, TX, TW, y + DIV / 2);
-      y += DIV;
-      sectionPill(ctx, "✦ 最後の一言", TX, y);
-      y += PILL_H + 20;
-      boxFrame(y, lastBoxH, Math.min(64, lastBoxH / 2));
-      bodyText(lastLines, y + (lastBoxH - lastLines.length * LAST_LH) / 2,
-        "center", LAST, LAST_LH, 500, "#f6e3b4", 3);
-
-      /* ----- 日付・公開URLと下枠の星 ----- */
-      ctx.textAlign = "center";
-      if (date) {
-        ls(ctx, 4);
-        ctx.font = '500 25px "Shippori Mincho", serif';
-        ctx.fillStyle = "rgba(243,234,216,.6)";
-        ctx.fillText(formatDate(date), W / 2 + 2, panelY + panelH + 44);
-        ls(ctx, 0);
-      }
+      /* ----- 公開URL ----- */
+      ctx.textAlign = "right";
       ls(ctx, 1);
-      ctx.font = '600 27px "Cormorant Garamond", serif';
+      ctx.font = '600 24px "Cormorant Garamond", serif';
       ctx.fillStyle = "rgba(232,197,120,.88)";
-      ctx.fillText("https://youandso.github.io/mawaru-marche/melunora/",
-        W / 2 + 1, panelY + panelH + (date ? 94 : 54));
+      ctx.fillText("https://youandso.github.io/mawaru-marche/melunora/", W - 64, H - 58);
       ls(ctx, 0);
-      ctx.fillStyle = "#15061c";
-      ctx.fillRect(W / 2 - 22, H - 48, 44, 28);
-      drawStar4(ctx, W / 2, H - 34, 13, "#d9b96a");
 
       return new Promise(function (resolve, reject) {
         canvas.toBlob(function (blob) {
