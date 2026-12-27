@@ -1408,8 +1408,8 @@
 
   /* ---------- 共有画像 (1200×630 の横長画像をCanvasで生成) ----------
      X等の標準サイズ。重要なところだけ入れる: MELUNORAロゴ・
-     カードイラスト・カード名・象徴・メッセージの印象的な1文・
-     最後の一言・公開URL。物語・意識したいこと等の長文は入れない。 */
+     テーマ名・カードイラスト・カード名・象徴・メッセージの印象的な1文・
+     最後の一言。物語・意識したいこと等の長文とURLは入れない。 */
   var shareBlob = null, shareFileName = "melunora.png", shareText = "";
   function ls(ctx, v) { try { ctx.letterSpacing = v + "px"; } catch (e) {} }
   function wrapLines(ctx, text, maxWidth) {
@@ -1498,10 +1498,8 @@
     g.addColorStop(1, "rgba(217,185,106,0)");
     ctx.strokeStyle = g; ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.moveTo(x, y); ctx.lineTo(x + w / 2 - 24, y);
-    ctx.moveTo(x + w / 2 + 24, y); ctx.lineTo(x + w, y);
+    ctx.moveTo(x, y); ctx.lineTo(x + w, y);
     ctx.stroke();
-    drawStar4(ctx, x + w / 2, y, 11, "#e8c578");
   }
   function makeShareImage(theme, card, date) {
     return Promise.all([
@@ -1607,10 +1605,10 @@
       ctx.font = '500 28px "Shippori Mincho", serif';
       var lastLines = wrapLines(ctx, card.last, RW).slice(0, 2);
       ls(ctx, 0);
-      var tag = theme ? theme.name : (card.cat || "");
+      var tag = theme ? ("テーマ：" + theme.name) : (card.cat || "");
       var blockH = (tag ? 38 + 18 : 0) + 72 + 44 + 30 +
         leadLines.length * leadLh + 18 + lastLines.length * 40;
-      var y = Math.max(128, 128 + (420 - blockH) / 2);
+      var y = Math.max(128, 128 + (438 - blockH) / 2);
 
       if (tag) {
         ls(ctx, 6);
@@ -1658,14 +1656,6 @@
       lastLines.forEach(function (line, idx) {
         ctx.fillText(line, RX, y + 20 + idx * 40);
       });
-      ls(ctx, 0);
-
-      /* ----- 公開URL ----- */
-      ctx.textAlign = "right";
-      ls(ctx, 1);
-      ctx.font = '600 24px "Cormorant Garamond", serif';
-      ctx.fillStyle = "rgba(232,197,120,.88)";
-      ctx.fillText("https://youandso.github.io/mawaru-marche/melunora/", W - 64, H - 58);
       ls(ctx, 0);
 
       return new Promise(function (resolve, reject) {
